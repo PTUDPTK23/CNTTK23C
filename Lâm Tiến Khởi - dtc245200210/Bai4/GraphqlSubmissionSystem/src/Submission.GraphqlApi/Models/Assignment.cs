@@ -9,4 +9,5 @@ public sealed record Assignment(
     string Description,
     DateOnly DueDate,
     bool IsOpen,
+    int MaxPoints,
     List<Submission> Submissions);

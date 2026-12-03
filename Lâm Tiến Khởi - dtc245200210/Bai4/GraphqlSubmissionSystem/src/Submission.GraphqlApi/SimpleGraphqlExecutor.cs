@@ -16,7 +16,8 @@ public sealed class SimpleGraphqlExecutor
         "description",
         "dueDate",
         "isOpen",
-        "submissionCount"
+        "submissionCount",
+        "maxPoints"
     ];
 
     private readonly List<Assignment> _assignments;
@@ -105,6 +106,7 @@ public sealed class SimpleGraphqlExecutor
                 "dueDate" => assignment.DueDate.ToString("yyyy-MM-dd"),
                 "isOpen" => assignment.IsOpen,
                 "submissionCount" => assignment.Submissions.Count,
+                "maxPoints" => assignment.MaxPoints,
                 _ => null
             };
         }

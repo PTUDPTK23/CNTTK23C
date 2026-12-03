@@ -41,6 +41,7 @@ var assignments = new List<Assignment>
         Description: "Xay dung API quan ly bai tap va luot nop.",
         DueDate: new DateOnly(2026, 3, 15),
         IsOpen: true,
+        MaxPoints: 10,
         Submissions:
         [
             new("SV001", "received"),
@@ -52,6 +53,7 @@ var assignments = new List<Assignment>
         Description: "Thong bao trang thai cham bai theo thoi gian thuc.",
         DueDate: new DateOnly(2026, 3, 22),
         IsOpen: true,
+        MaxPoints: 10,
         Submissions:
         [
             new("SV001", "processing")
@@ -62,6 +64,7 @@ var assignments = new List<Assignment>
         Description: "Xay dung diem cuoi /graphql ho tro chon truong cho nhieu man hinh.",
         DueDate: new DateOnly(2026, 3, 29),
         IsOpen: false,
+        MaxPoints: 15,
         Submissions: [])
 };
 
