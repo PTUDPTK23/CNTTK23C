@@ -64,8 +64,25 @@ static GraphqlResponse ExecuteQuery(string? query, List<Book> books)
             $"Truong khong ho tro: {string.Join(", ", unsupported)}. " +
             $"Cac truong ho tro: {string.Join(", ", supportedFields)}");
 
-    // nấc 4: TẠM THỜI, bước 6 sẽ thay bằng ShapeBook
-    return GraphqlResponse.FromData(new() { ["books"] = books.Count });
+    var shaped = books.Select(b => ShapeBook(b, requestedFields)).ToArray();
+    return GraphqlResponse.FromData(new() { ["books"] = shaped });   // nấc 4
+}
+static Dictionary<string, object?> ShapeBook(Book book, List<string> fields)
+{
+    var shaped = new Dictionary<string, object?>();
+    foreach (var field in fields)
+    {
+        shaped[field] = field switch
+        {
+            "id"     => book.Id,
+            "title"  => book.Title,
+            "author" => book.Author,
+            "year"   => book.Year,
+            "genre"  => book.Genre,
+            _        => null
+        };
+    }
+    return shaped;
 }
 // Lược đồ SDL:  type Book { id: ID!  title: String!  author: String!  year: Int  genre: String }
 record Book(int Id, string Title, string Author, int Year, string Genre);
