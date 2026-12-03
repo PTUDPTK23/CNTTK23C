@@ -5,10 +5,15 @@ Báo cáo thực hành xây dựng và đối chiếu API theo kiến trúc **RE
 ## Cấu trúc thư mục & Cách chạy nhanh
 
 ```text
-Bai4/
+Baitap4/
 ├── .gitignore
 ├── README.md
 ├── requests.http
+├── images/
+│   ├── 01-bookgraphql-run.png
+│   ├── 02-edusubmit-run.png
+│   ├── 03-http-tests.png
+│   └── 04-git-log.png
 ├── BookGraphql/                                 # Phần A (cổng 5200)
 │   ├── BookGraphql.slnx
 │   └── src/
@@ -153,6 +158,8 @@ Phan hoi loi GraphQL (duoc xu ly an toan):
   [Error] Truong khong duoc ho tro: price. Cac truong hop le: id, title, author, year, genre.
 ```
 
+![Kết quả chạy 3 truy vấn BookGraphql](images/01-bookgraphql-run.png)
+
 ### 3.3. Kết quả chạy thực tế Phần B: `GraphqlSubmissionSystem` (Cổng `5000`) & Đo byte REST vs GraphQL
 
 Output thực tế khi chạy `Submission.GraphqlClient`:
@@ -185,6 +192,8 @@ GraphQL GV (POST /graphql - bang dieu khien)    : 270 bytes (giam 74,46%)
 Chenh lech (REST - GraphQL SV)                    : 826 bytes (giam 78,15%)
 ```
 
+![Kết quả chạy EduSubmit GraphQL và so sánh byte](images/02-edusubmit-run.png)
+
 #### Bảng tổng hợp so sánh kích thước payload đo thực tế (HTTP Body UTF-8)
 
 | Kịch bản gọi API (`http://localhost:5000`) | HTTP Status | Kích thước thực tế | So với REST (`1057 bytes`) |
@@ -206,6 +215,14 @@ Chenh lech (REST - GraphQL SV)                    : 826 bytes (giam 78,15%)
 | 6 | `POST /graphql` (truy vấn rỗng `""`) | `400 Bad Request` (`76 bytes`) | `{ "data": null, "errors": [{ "message": "Truy van GraphQL khong duoc de trong." }] }` |
 | 7 | `POST /graphql` (sai hoa thường `Title`) | `400 Bad Request` (`159 bytes`) | `{ "data": null, "errors": [{ "message": "Truong khong duoc ho tro: Title..." }] }` |
 | 8 | `POST /graphql` (thiếu `Content-Type`) | `415 Unsupported Media Type` | ASP.NET Core từ chối do thiếu `application/json` |
+
+![Kết quả kiểm thử HTTP requests.http](images/03-http-tests.png)
+
+### 3.5. Lịch sử Git (`>= 8` commit qua `git subtree`)
+
+Toàn bộ 10 commit phát triển từng bước của Bài 4 từ `E:\Code_demo\Bai4` đã được nhập nguyên vẹn lịch sử bằng `git subtree add` vào thư mục `Hoàng Đức Việt - dtc245200377/Baitap4`:
+
+![Lịch sử commit Git qua git subtree](images/04-git-log.png)
 
 ---
 
