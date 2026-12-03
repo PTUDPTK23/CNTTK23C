@@ -71,3 +71,4 @@ Content-Type: application/json
 {
   "q": "{ assignments { id title } }"
 }
+

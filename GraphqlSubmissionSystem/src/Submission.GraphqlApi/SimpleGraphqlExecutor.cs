@@ -115,3 +115,4 @@ record GraphqlResponse(
 
     public static GraphqlResponse Fail(string message) => new(null, [new GraphqlError(message)]);
 }
+
