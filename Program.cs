@@ -1,92 +1,146 @@
-﻿
-using System.Net.Http.Json;
-using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Text.Json.Serialization;
 
-var http = new HttpClient
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+// Bước 1: Tạo danh sách sách mẫu
+var books = new List<Book>
 {
-    BaseAddress = new Uri("http://localhost:5200")
+    new(1, "C# in Depth", "Jon Skeet", 2019, "Programming"),
+    new(2, "Designing Data-Intensive Applications", "Martin Kleppmann", 2017, "Architecture"),
+    new(3, "Clean Code", "Robert C. Martin", 2008, "Programming"),
+    new(4, "The Pragmatic Programmer", "Andrew Hunt", 1999, "Programming"),
+    new(5, "Refactoring", "Martin Fowler", 2018, "Software Engineering")
 };
 
-// Truy vấn 1: Chỉ lấy ID và tiêu đề
-var compactQuery = """
-query {
-    books {
-        id
-        title
-    }
-}
-""";
-
-// Truy vấn 2: Lấy đầy đủ thông tin sách
-var fullQuery = """
-query {
-    books {
-        id
-        title
-        author
-        year
-        genre
-    }
-}
-""";
-
-// Truy vấn 3: Có trường price không được hỗ trợ
-var invalidQuery = """
-query {
-    books {
-        id
-        title
-        price
-    }
-}
-""";
-
-// Gửi lần lượt 3 truy vấn
-await SendQueryAsync(http, "compactQuery", compactQuery);
-await SendQueryAsync(http, "fullQuery", fullQuery);
-await SendQueryAsync(http, "invalidQuery", invalidQuery);
-
-// Hàm gửi truy vấn đến API
-static async Task SendQueryAsync(
-    HttpClient http,
-    string title,
-    string query)
+// Bước 2: Endpoint kiểm tra API
+app.MapGet("/", () => Results.Ok(new
 {
-    Console.WriteLine($"\n===== {title} =====");
+    service = "BookGraphqlApi",
+    graphqlEndpoint = "/graphql"
+}));
 
-    var response = await http.PostAsJsonAsync(
-        "/graphql",
-        new GraphqlRequest(query)
+// Bước 3: Tạo endpoint GraphQL
+app.MapPost("/graphql", (GraphqlRequest request) =>
+{
+    var response = ExecuteQuery(request.Query, books);
+
+    return response.HasErrors
+        ? Results.BadRequest(response)
+        : Results.Ok(response);
+});
+
+// Bước 4: Phân tích tên các trường trong truy vấn
+static List<string> ParseBookFields(string query)
+{
+    var normalized = Regex.Replace(query, @"\s+", " ");
+
+    var match = Regex.Match(
+        normalized,
+        @"books\s*\{\s*(?<fields>[A-Za-z\s]+?)\s*\}",
+        RegexOptions.IgnoreCase
     );
 
-    var body = await response.Content
-        .ReadFromJsonAsync<GraphqlResponse>();
+    if (!match.Success)
+        return [];
 
-    // Kiểm tra trạng thái HTTP trước khi đọc Data
-    if (!response.IsSuccessStatusCode)
-    {
-        Console.WriteLine(
-            $"Loi {(int)response.StatusCode}: " +
-            string.Join(", ", body?.Errors ?? [])
-        );
-
-        return;
-    }
-
-    // In dữ liệu JSON
-    Console.WriteLine(
-        JsonSerializer.Serialize(
-            body?.Data,
-            new JsonSerializerOptions
-            {
-                WriteIndented = true
-            }
-        )
-    );
+    return match.Groups["fields"].Value
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries
+                      | StringSplitOptions.TrimEntries)
+        .Distinct(StringComparer.Ordinal)
+        .ToList();
 }
 
-// Kiểu dữ liệu gửi lên API
+// Bước 5: Kiểm tra và thực thi truy vấn GraphQL
+static GraphqlResponse ExecuteQuery(string? query, List<Book> books)
+{
+    // Nấc 1: Kiểm tra truy vấn rỗng
+    if (string.IsNullOrWhiteSpace(query))
+        return GraphqlResponse.FromError(
+            "Truy van GraphQL khong duoc rong.");
+
+    // Nấc 2: Kiểm tra cấu trúc truy vấn
+    var requestedFields = ParseBookFields(query);
+
+    if (requestedFields.Count == 0)
+        return GraphqlResponse.FromError(
+            "Truy van can co dang: query { books { id title } }.");
+
+    // Nấc 3: Kiểm tra các trường được hỗ trợ
+    var supportedFields = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "id", "title", "author", "year", "genre"
+    };
+
+    var unsupported = requestedFields
+        .Where(f => !supportedFields.Contains(f))
+        .ToArray();
+
+    if (unsupported.Length > 0)
+        return GraphqlResponse.FromError(
+            $"Truong khong ho tro: {string.Join(", ", unsupported)}");
+
+    // Nấc 4: Định hình dữ liệu trả về
+    var shaped = books
+        .Select(b => ShapeBook(b, requestedFields))
+        .ToArray();
+
+    return GraphqlResponse.FromData(
+        new Dictionary<string, object?>
+        {
+            ["books"] = shaped
+        });
+}
+
+// Bước 6: Định hình từng cuốn sách theo trường được yêu cầu
+static Dictionary<string, object?> ShapeBook(
+    Book book, List<string> requestedFields)
+{
+    var shaped = new Dictionary<string, object?>();
+
+    foreach (var field in requestedFields)
+    {
+        shaped[field] = field switch
+        {
+            "id" => book.Id,
+            "title" => book.Title,
+            "author" => book.Author,
+            "year" => book.Year,
+            "genre" => book.Genre,
+            _ => null
+        };
+    }
+
+    return shaped;
+}
+
+// Khởi chạy ứng dụng
+app.Run();
+
+// Bước 7: Khai báo các kiểu dữ liệu
+
+record Book(
+    int Id,
+    string Title,
+    string Author,
+    int Year,
+    string Genre
+);
+
 record GraphqlRequest(string Query);
 
-// Kiểu dữ liệu nhận phản hồi từ API
-record GraphqlResponse(JsonElement? Data, string[]? Errors);
+sealed record GraphqlResponse(
+    Dictionary<string, object?>? Data,
+    string[]? Errors)
+{
+    [JsonIgnore]
+    public bool HasErrors => Errors is { Length: > 0 };
+
+    public static GraphqlResponse FromData(
+        Dictionary<string, object?> data)
+        => new(data, null);
+
+    public static GraphqlResponse FromError(string message)
+        => new(null, [message]);
+}
