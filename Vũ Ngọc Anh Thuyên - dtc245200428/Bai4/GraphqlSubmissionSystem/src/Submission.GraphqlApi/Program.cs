@@ -1,3 +1,5 @@
+using EduSubmit.GraphqlApi;
+
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
@@ -48,6 +50,17 @@ app.MapGet("/", () => Results.Ok(new
 
 // Điểm cuối REST trả về đầy đủ 7 thuộc tính để đối chiếu với GraphQL.
 app.MapGet("/api/assignments", () => Results.Ok(assignments));
+
+// Tạo executor một lần và tái sử dụng cho mọi yêu cầu POST /graphql.
+var executor = new SimpleGraphqlExecutor(assignments);
+
+app.MapPost("/graphql", (GraphqlRequest request) =>
+{
+    var response = executor.Execute(request.Query);
+    return response.HasErrors
+        ? Results.BadRequest(response)
+        : Results.Ok(response);
+});
 
 app.Run();
 
