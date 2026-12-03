@@ -1,24 +1,51 @@
-using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 
 sealed class SimpleGraphqlExecutor
 {
-    private readonly IReadOnlyList<Assignment> _assignments;
+    private static readonly string[] SupportedAssignmentFields =
+        ["id", "title", "description", "dueDate", "isOpen", "maxPoints", "submissionCount"];
 
-    public SimpleGraphqlExecutor(IReadOnlyList<Assignment> assignments)
-        => _assignments = assignments;
+    private readonly List<Assignment> _assignments;
+
+    public SimpleGraphqlExecutor(List<Assignment> assignments)
+    {
+        _assignments = assignments;
+    }
 
     public GraphqlResponse Execute(string? query)
-        => GraphqlResponse.FromError("Chua cai dat.");
-}
+    {
+        if (string.IsNullOrWhiteSpace(query))
+            return GraphqlResponse.FromError("Truy van GraphQL khong duoc rong.");
 
-sealed record GraphqlResponse(Dictionary<string, object?>? Data, string[]? Errors)
-{
-    [JsonIgnore]
-    public bool HasErrors => Errors is { Length: > 0 };
+        var requestedFields = ParseAssignmentFields(query);
+        if (requestedFields.Count == 0)
+            return GraphqlResponse.FromError(
+                "Truy van can co dang: query { assignments { id title } }.");
 
-    public static GraphqlResponse FromData(Dictionary<string, object?> data)
-        => new(data, null);
+        var unsupportedFields = requestedFields
+            .Except(SupportedAssignmentFields, StringComparer.Ordinal)
+            .ToArray();
+        if (unsupportedFields.Length > 0)
+            return GraphqlResponse.FromError(
+                $"Truong khong ho tro: {string.Join(", ", unsupportedFields)}.");
 
-    public static GraphqlResponse FromError(string message)
-        => new(null, [message]);
+        // Buoc 5 se thay dong nay bang ShapeAssignment
+        return GraphqlResponse.FromData(new() { ["assignments"] = Array.Empty<object>() });
+    }
+
+    private static List<string> ParseAssignmentFields(string query)
+    {
+        var normalized = Regex.Replace(query, @"\s+", " ");
+        var match = Regex.Match(normalized,
+            @"assignments\s*\{\s*(?<fields>[A-Za-z\s]+?)\s*\}",
+            RegexOptions.IgnoreCase);
+
+        if (!match.Success)
+            return [];
+
+        return match.Groups["fields"].Value
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+    }
 }
