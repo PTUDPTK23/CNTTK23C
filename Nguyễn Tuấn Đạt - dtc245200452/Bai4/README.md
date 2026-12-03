@@ -12,6 +12,10 @@
 ```text
 Bai4/
 ├─ README.md
+├─ images/                                # Ảnh minh chứng kết quả chạy thật & phá thử
+│  ├─ bookgraphql_run.png
+│  ├─ edusubmit_run.png
+│  └─ pha_thu_tests.png
 ├─ BookGraphql/                           # Phần 2: Máy chủ & máy khách GraphQL tối giản (cổng 5200)
 │  ├─ BookGraphql.slnx
 │  ├─ .gitignore
@@ -95,6 +99,8 @@ dotnet run --project src/Submission.GraphqlClient -- http://localhost:5000
 
 ### 4.1. BookGraphql (`http://localhost:5200`)
 
+![Kết quả chạy BookGraphql](images/bookgraphql_run.png)
+
 `GET /` → `200 OK`:
 ```json
 {"service":"BookGraphqlApi","graphqlEndpoint":"/graphql"}
@@ -177,6 +183,8 @@ Loi 400: Truong khong ho tro: price. Cac truong ho tro: id, title, author, year,
 
 ### 4.2. EduSubmit GraphQL — `GraphqlSubmissionSystem`
 
+![Kết quả chạy EduSubmit GraphQL](images/edusubmit_run.png)
+
 `GET /` → `200 OK`:
 ```json
 {"service":"Submission.GraphqlApi","graphqlEndpoint":"/graphql","restEndpoint":"/api/assignments"}
@@ -236,6 +244,8 @@ GraphQL nho hon REST      : 70.65% (455 byte)
 ---
 
 ## 5. Thí nghiệm (Phá thử)
+
+![Kết quả kiểm thử Phá thử BookGraphql & EduSubmit](images/pha_thu_tests.png)
 
 ### 5.1. Phá thử `BookGraphql` (6 ca)
 
