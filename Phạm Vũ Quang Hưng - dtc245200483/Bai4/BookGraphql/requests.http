@@ -1,0 +1,62 @@
+@host = http://localhost:5200
+
+### 1. GET / -> 200 (Thong tin dich vu)
+GET {{host}}/
+
+### 2. Truy van rut gon (chi lay id, title) -> 200
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title } }"
+}
+
+### 3. Truy van day du (5 truong) -> 200
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title author year genre } }"
+}
+
+### 4. Truong khong ho tro (price) -> 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id price } }"
+}
+
+### 5. Truy van rong -> 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### 6. Sai hoa thuong (Title thay vi title) -> 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { Title } }"
+}
+
+### 7. Chua co argument (book(id: 3)) -> 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ book(id: 3) { title } }"
+}
+
+### 8. GET /graphql -> 405 Method Not Allowed
+GET {{host}}/graphql
+
+### 9. Thieu Content-Type -> 415 Unsupported Media Type
+POST {{host}}/graphql
+
+{
+  "query": "{ books { id title } }"
+}
