@@ -1,0 +1,39 @@
+@baseUrl = http://localhost:5000
+
+### 1. GET /
+GET {{baseUrl}}/
+
+### 2. POST /graphql - Danh sach SV
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id title isOpen } }" }
+
+### 3. POST /graphql - Bang dieu khien GV
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id title dueDate submissionCount maxPoints } }" }
+
+### 4. POST /graphql - Truong la (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id score } }" }
+
+### 5. POST /graphql - Rong (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{ "query": "" }
+
+### 6. POST /graphql - Sai hoa thuong (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { Title } }" }
+
+### 7. POST /graphql - Thieu Content-Type (415)
+POST {{baseUrl}}/graphql
+
+{ "query": "query { assignments { id } }" }
