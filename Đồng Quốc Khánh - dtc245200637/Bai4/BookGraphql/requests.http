@@ -1,0 +1,55 @@
+@baseUrl = http://localhost:5200
+@json = application/json
+
+### Service health
+GET {{baseUrl}}/
+
+### Compact book fields
+POST {{baseUrl}}/graphql
+Content-Type: {{json}}
+
+{
+  "query": "{ books { id title } }"
+}
+
+### All supported book fields
+POST {{baseUrl}}/graphql
+Content-Type: {{json}}
+
+{
+  "query": "{ books { id title author year genre } }"
+}
+
+### Unsupported field: price (400)
+POST {{baseUrl}}/graphql
+Content-Type: {{json}}
+
+{
+  "query": "{ books { id price } }"
+}
+
+### Empty query (400)
+POST {{baseUrl}}/graphql
+Content-Type: {{json}}
+
+{
+  "query": ""
+}
+
+### Field names are case-sensitive: Title (400)
+POST {{baseUrl}}/graphql
+Content-Type: {{json}}
+
+{
+  "query": "{ books { Title } }"
+}
+
+### Unsupported HTTP method (405)
+GET {{baseUrl}}/graphql
+
+### Missing Content-Type (415)
+POST {{baseUrl}}/graphql
+
+{
+  "query": "{ books { id title } }"
+}
