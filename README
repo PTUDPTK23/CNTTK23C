@@ -1,0 +1,20 @@
+# BookGraphql
+
+## Kết quả chạy
+
+### 1. Truy vấn rút gọn – compactQuery
+
+Mỗi cuốn sách trả về 2 trường id và title.
+![alt text](image.png)
+
+### 2. Truy vấn đầy đủ – fullQuery
+
+Mỗi cuốn sách trả về 5 trường id, title, author, year và genre.
+
+![alt text](image-2.png)
+
+### 3. Truy vấn không hợp lệ – invalidQuery
+
+Trường price không được hỗ trợ. Máy chủ trả về HTTP 400.
+
+![alt text](image-3.png)
