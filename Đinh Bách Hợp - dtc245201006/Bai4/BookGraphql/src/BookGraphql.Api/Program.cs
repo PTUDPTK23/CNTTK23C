@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
@@ -18,10 +19,25 @@ app.MapGet("/", () => Results.Ok(new
 }));
 
 // Tạm trả lại nguyên yêu cầu để thử; bước 5 mới gọi ExecuteQuery
-app.MapPost("/graphql", (GraphqlRequest request) => Results.Ok(request));
+app.MapPost("/graphql", (GraphqlRequest request) => Results.Ok(ParseBookFields(request.Query)));
 
 app.Run();
+static List<string> ParseBookFields(string query)
+{
+    var normalized = Regex.Replace(query, @"\s+", " ");
+    var match = Regex.Match(normalized,
+        @"books\s*\{\s*(?<fields>[A-Za-z\s]+?)\s*\}",
+        RegexOptions.IgnoreCase);
 
+    if (!match.Success)
+        return [];
+
+    return match.Groups["fields"].Value
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries
+                  | StringSplitOptions.TrimEntries)
+        .Distinct(StringComparer.Ordinal)
+        .ToList();
+}
 // Lược đồ SDL:  type Book { id: ID!  title: String!  author: String!  year: Int  genre: String }
 record Book(int Id, string Title, string Author, int Year, string Genre);
 record GraphqlRequest(string Query);

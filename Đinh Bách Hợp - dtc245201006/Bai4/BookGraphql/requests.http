@@ -8,3 +8,9 @@ POST {{host}}/graphql
 Content-Type: application/json
 
 { "query": "query { books { id title } }" }
+
+### Ca tam B4: xem ParseBookFields tach duoc gi
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { books { id title } }" }
