@@ -1,0 +1,105 @@
+@baseUrl = http://localhost:5000
+
+### 1. Health / Root endpoint
+GET {{baseUrl}}/
+
+### 2. REST endpoint (full assignments payload for byte comparison)
+GET {{baseUrl}}/api/assignments
+
+### 3. Compact GraphQL Query (id, title, isOpen)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### 4. Dashboard GraphQL Query (id, title, dueDate, submissionCount)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### 5. BT1 MaxPoints GraphQL Query (id, title, maxPoints)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title maxPoints } }"
+}
+
+### 6. Invalid Field Query (score)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### 7. Empty Query
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "   "
+}
+
+### 8. [Pha thu 1] Sai hoa/thuong ten truong (Title)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { Title } }"
+}
+
+### 9. [Pha thu 2] Truy van long nhau (nested submissions)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { title submissions { status } } }"
+}
+
+### 10. [Pha thu 3] Truy van co tham so va ten so it (assignment(id: 1))
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignment(id: 1) { title } }"
+}
+
+### 11. [Pha thu 4] Lap truong trong cung truy van (id id title)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id id title } }"
+}
+
+### 12. [Pha thu 5] Nhieu root field, co truong la dung truoc (banana + assignments)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { banana { id } assignments { id } }"
+}
+
+### 13. [Pha thu 6] POST /graphql thieu header Content-Type
+POST {{baseUrl}}/graphql
+
+{
+  "query": "query { assignments { id title } }"
+}
+
+### 14. [Pha thu 7] Gui truy van bang GET thay vi POST
+GET {{baseUrl}}/graphql?query={assignments{id}}
+
+### 15. [Pha thu 8] Sai ten thuoc tinh JSON body (q thay vi query)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "q": "{ assignments { id } }"
+}
