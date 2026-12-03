@@ -54,6 +54,17 @@ app.MapGet("/", () => Results.Ok(new
 
 app.MapGet("/api/assignments", () => Results.Ok(assignments));
 
+// Khoi tao SimpleGraphqlExecutor 1 lan duy nhat de tai su dung cho moi request
+var graphqlExecutor = new SimpleGraphqlExecutor(assignments);
+
+app.MapPost("/graphql", (GraphqlRequest request) =>
+{
+    var result = graphqlExecutor.Execute(request.Query);
+    return result.HasErrors
+        ? Results.BadRequest(result)
+        : Results.Ok(result);
+});
+
 app.Run();
 
 record Submission(string StudentCode, string Status);
