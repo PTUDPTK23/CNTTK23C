@@ -1,0 +1,69 @@
+@host = http://localhost:5000
+
+### Ca 1: GET / - thong tin dich vu (200)
+GET {{host}}/
+
+### Ca 2: Truy van hop le - danh sach gon cho sinh vien (200)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id title isOpen } }" }
+
+### Ca 3: Truy van hop le - bang dieu khien giang vien (200, co submissionCount)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id title dueDate submissionCount } }" }
+
+### Ca 4: Truong la "score" (400)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id score } }" }
+
+### Ca 5: Truy van rong (400)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "" }
+
+### Ca 6: Sai hoa thuong "Title" (400)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { Title } }" }
+
+### Ca 7: Thieu Content-Type (415)
+POST {{host}}/graphql
+
+{ "query": "query { assignments { id title } }" }
+
+### Ca 8: BT1 - truong maxPoints (200)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id title maxPoints } }" }
+
+### Ca 9: Phá thử - truy van long submissions (400, chua ho tro)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { title submissions { status } } }" }
+
+### Ca 10: Phá thử - truong trung id id (200, id chi mot lan)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id id title } }" }
+
+### Ca 11: Phá thử - GET /graphql (405)
+GET {{host}}/graphql?query=query%20%7B%20assignments%20%7B%20id%20%7D%20%7D
+
+### Ca 12: Phá thử - sai ten khoa "q" (400)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "q": "query { assignments { id } }" }
+
+### Ca 13: REST so sanh - tra du moi truong (200)
+GET {{host}}/api/assignments
