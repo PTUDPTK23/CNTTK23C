@@ -1,45 +1,63 @@
 @host = http://localhost:5000
 
-### 1. GET / - thong tin dich vu
+### 1. GET / - thong tin dich vu (200)
 GET {{host}}/
 
-### 2. Truy van gon cho danh sach (sinh vien)
+### 2. Truy van gon cho danh sach sinh vien (200)
 POST {{host}}/graphql
 Content-Type: application/json
 
 { "query": "query { assignments { id title isOpen } }" }
 
-### 3. Truy van cho bang dieu khien giang vien
+### 3. Truy van cho bang dieu khien giang vien (200)
 POST {{host}}/graphql
 Content-Type: application/json
 
 { "query": "query { assignments { id title dueDate submissionCount } }" }
 
-### 4. Truong khong ho tro (score) -> 400
+### 4. BT1 - truong maxPoints (200)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id title maxPoints } }" }
+
+### 5. Truong khong ho tro: score (400)
 POST {{host}}/graphql
 Content-Type: application/json
 
 { "query": "query { assignments { id score } }" }
 
-### 5. Truy van rong -> 400
+### 6. Truy van rong (400)
 POST {{host}}/graphql
 Content-Type: application/json
 
 { "query": "" }
 
-### 6. Sai hoa thuong (Title) -> 400
+### 7. Sai hoa thuong: Title (400)
 POST {{host}}/graphql
 Content-Type: application/json
 
 { "query": "query { assignments { Title } }" }
 
-### 7. Thieu Content-Type -> 415
+### 8. Thieu Content-Type (415)
 POST {{host}}/graphql
 
 { "query": "query { assignments { id } }" }
 
-### 8. GET /graphql -> 405
-GET {{host}}/graphql?query={ assignments { id } }
+### 9. GET /graphql (405)
+GET {{host}}/graphql?query=%7B%20assignments%20%7B%20id%20%7D%20%7D
 
-### 9. REST de so sanh (tra du truong)
+### 10. Than sai ten khoa "q" (400)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "q": "query { assignments { id } }" }
+
+### 11. Truong trung id id title (200, id chi mot lan)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id id title } }" }
+
+### 12. REST de so sanh (200, tra du truong)
 GET {{host}}/api/assignments
