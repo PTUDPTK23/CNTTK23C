@@ -1,0 +1,4 @@
+@host = http://localhost:5000
+
+### Ca 1: thong tin dich vu
+GET {{host}}/
