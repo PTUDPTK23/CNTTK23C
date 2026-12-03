@@ -14,3 +14,14 @@ POST {{host}}/graphql
 Content-Type: application/json
 
 { "query": "query { books { id title } }" }
+### Ca 4: truong khong ho tro (price) -> 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { books { id price } }" }
+
+### Ca 5: truy van rong -> 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "" }
