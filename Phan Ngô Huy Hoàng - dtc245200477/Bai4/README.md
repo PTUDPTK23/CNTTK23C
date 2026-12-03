@@ -244,11 +244,22 @@ GraphQL POST /graphql         : 189 byte (id, title, isOpen)
 GraphQL nhe hon REST          : 70,5%
 ```
 
-### 4.3. Ảnh minh chứng (Chụp từ Terminal & REST Client lưu vào `anh/`)
+### 4.3. Ảnh minh chứng kết quả chạy thực tế
 
-> *(Sau khi chạy các lệnh bên dưới và chụp màn hình lưu vào thư mục `Bai4/anh/`, các ảnh sẽ hiển thị tại đây)*
+1. **Build cả 2 solution `BookGraphql.slnx` và `GraphqlSubmissionSystem.slnx` thành công (`Build succeeded`):**
+   ![buoc1-build](anh/buoc1-build.jpg)
 
-- `![build-both](anh/buoc1-build.png)` – Build 2 solution không lỗi.
-- `![book-client](anh/book-client.png)` – Chạy `BookGraphql.Api` (5200) và `BookGraphql.Client` in đủ 3 khối kết quả.
-- `![edusubmit-client](anh/edusubmit-client.png)` – Chạy `Submission.GraphqlApi` (5000) và `Submission.GraphqlClient` (2 màn hình + BT1 `maxPoints` + lỗi 400 + so sánh byte `641` vs `189` byte).
-- `![edusubmit-requests](anh/edusubmit-requests.png)` – Kết quả chạy kiểm thử các ca trong `requests.http`.
+2. **Khởi chạy máy chủ `BookGraphql.Api` tại cổng `http://localhost:5200`:**
+   ![book-api](anh/book-api.jpg)
+
+3. **Chạy máy khách `BookGraphql.Client` (trả kết quả rút gọn, đầy đủ và bắt lỗi 400 trường `price`):**
+   ![book-client](anh/book-client.jpg)
+
+4. **Khởi chạy máy chủ `Submission.GraphqlApi` tại cổng `http://localhost:5000`:**
+   ![edusubmit-api](anh/edusubmit-api.jpg)
+
+5. **Chạy máy khách `Submission.GraphqlClient` (2 màn hình + BT1 `maxPoints` + lỗi 400 trường `score` + đo byte `641` vs `189`, nhẹ hơn `70,5%`):**
+   ![edusubmit-client](anh/edusubmit-client.jpg)
+
+6. **Kiểm thử phá thử qua `curl` (kiểm tra lỗi 400, thiếu header, gọi sai phương thức `GET /graphql` trả về `405 Method Not Allowed`):**
+   ![edusubmit-phathu](anh/edusubmit-phathu.jpg)
