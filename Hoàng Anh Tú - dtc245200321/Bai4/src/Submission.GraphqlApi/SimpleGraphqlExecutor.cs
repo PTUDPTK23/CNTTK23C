@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 public sealed class SimpleGraphqlExecutor(IReadOnlyList<Assignment> assignments)
 {
-    private static readonly string[] SupportedFields = ["id", "title", "description", "dueDate", "isOpen", "submissionCount"];
+    private static readonly string[] SupportedFields = ["id", "title", "description", "dueDate", "isOpen", "submissionCount", "maxPoints"];
     private readonly IReadOnlyList<Assignment> _assignments = assignments;
 
     public GraphqlResponse Execute(string? query)
@@ -44,6 +44,7 @@ public sealed class SimpleGraphqlExecutor(IReadOnlyList<Assignment> assignments)
                 "dueDate" => assignment.DueDate.ToString("yyyy-MM-dd"),
                 "isOpen" => assignment.IsOpen,
                 "submissionCount" => assignment.Submissions.Count,
+                "maxPoints" => assignment.MaxPoints,
                 _ => null
             };
         return shaped;
