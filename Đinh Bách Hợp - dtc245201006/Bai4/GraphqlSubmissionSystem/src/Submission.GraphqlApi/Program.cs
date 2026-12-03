@@ -18,11 +18,22 @@ var assignments = new List<Assignment>
         Submissions: [])
 };
 
+var executor = new SimpleGraphqlExecutor(assignments);
+
 app.MapGet("/", () => Results.Ok(new {
     service = "EduSubmitGraphqlApi", graphqlEndpoint = "/graphql" }));
+
+app.MapPost("/graphql", (GraphqlRequest request) =>
+{
+    var response = executor.Execute(request.Query);
+    return response.HasErrors
+        ? Results.BadRequest(response)
+        : Results.Ok(response);
+});
 
 app.Run();
 
 record Assignment(int Id, string Title, string Description,
                   DateOnly DueDate, bool IsOpen, List<Submission> Submissions);
 record Submission(string StudentCode, string Status);
+record GraphqlRequest(string Query);

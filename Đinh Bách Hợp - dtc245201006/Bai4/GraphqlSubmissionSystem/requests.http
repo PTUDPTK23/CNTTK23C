@@ -1,0 +1,10 @@
+@host = http://localhost:5000
+
+### Ca 1: thong tin dich vu
+GET {{host}}/
+
+### Ca 2: POST /graphql (tam thoi chua cai dat -> 400)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id title } }" }
