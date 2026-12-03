@@ -11,9 +11,17 @@ var books = new List<Book>
     new(5, "The Pragmatic Programmer", "Andrew Hunt", 1999, "Programming")
 };
 
-Console.WriteLine($"Da nap {books.Count} cuon sach");   // tạm, để thấy kết quả; bước 3 sẽ xóa
+app.MapGet("/", () => Results.Ok(new
+{
+    service = "BookGraphqlApi",
+    graphqlEndpoint = "/graphql"
+}));
+
+// Tạm trả lại nguyên yêu cầu để thử; bước 5 mới gọi ExecuteQuery
+app.MapPost("/graphql", (GraphqlRequest request) => Results.Ok(request));
 
 app.Run();
 
 // Lược đồ SDL:  type Book { id: ID!  title: String!  author: String!  year: Int  genre: String }
 record Book(int Id, string Title, string Author, int Year, string Genre);
+record GraphqlRequest(string Query);

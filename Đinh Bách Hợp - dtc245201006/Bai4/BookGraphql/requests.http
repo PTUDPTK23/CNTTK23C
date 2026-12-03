@@ -1,0 +1,10 @@
+@host = http://localhost:5200
+
+### Ca 1: thong tin dich vu
+GET {{host}}/
+
+### Ca 2: truy van rut gon (id, title)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { books { id title } }" }
