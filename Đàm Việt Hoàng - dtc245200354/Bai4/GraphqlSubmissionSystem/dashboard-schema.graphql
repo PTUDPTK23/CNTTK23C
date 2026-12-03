@@ -1,0 +1,32 @@
+# BT4 - Luoc do SDL cho bang dieu khien giang vien (EduSubmit Dashboard)
+
+type Assignment {
+  id: ID!
+  title: String!
+  dueDate: String!
+  submissionCount: Int!
+  gradedRate: Float!        # ti le da cham 0..1
+  lateStudents: [Student!]! # danh sach sinh vien tre han
+}
+
+type Student {
+  code: String!
+  fullName: String!
+}
+
+type Query {
+  dashboard(courseId: ID!): [Assignment!]!
+}
+
+# Vi du truy van mot luot duy nhat cho man hinh bang dieu khien:
+# query {
+#   dashboard(courseId: "PTUDPT") {
+#     title
+#     submissionCount
+#     gradedRate
+#     lateStudents {
+#       code
+#       fullName
+#     }
+#   }
+# }
