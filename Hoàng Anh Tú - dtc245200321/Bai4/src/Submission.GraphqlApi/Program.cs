@@ -8,8 +8,15 @@ var assignments = new List<Assignment>
         [new("SV001", "processing")]),
     new(3, "Bai tap GraphQL", "Xay dung diem cuoi GraphQL.", new DateOnly(2026, 5, 1), false, 15, [])
 };
+var executor = new SimpleGraphqlExecutor(assignments);
 app.MapGet("/", () => Results.Ok(new { service = "Submission.GraphqlApi", graphqlEndpoint = "/graphql" }));
+app.MapPost("/graphql", (GraphqlRequest request) =>
+{
+    var response = executor.Execute(request.Query);
+    return response.HasErrors ? Results.BadRequest(response) : Results.Ok(response);
+});
 app.Run();
 
 public sealed record Assignment(int Id, string Title, string Description, DateOnly DueDate, bool IsOpen, int MaxPoints, List<Submission> Submissions);
 public sealed record Submission(string StudentCode, string Status);
+public sealed record GraphqlRequest(string? Query);
