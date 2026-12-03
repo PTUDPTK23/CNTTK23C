@@ -1,0 +1,105 @@
+@baseUrl = http://localhost:5000
+
+### Ca 1: GET / - Thong tin dich vu (200)
+GET {{baseUrl}}/
+
+### Ca 2: GET /api/assignments - Du lieu REST day du de so sanh byte (200)
+GET {{baseUrl}}/api/assignments
+
+### Ca 3: Truy van hop le 1 - Danh sach gon cho sinh vien (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### Ca 4: Truy van hop le 2 - Bang dieu khien giang vien (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount maxPoints } }"
+}
+
+### Ca 4b (BT1): Truy van id title maxPoints (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title maxPoints } }"
+}
+
+### Ca 5: Truong la - score (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### Ca 6: Truy van rong (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Ca 7 (Pha thu 1): Sai hoa thuong - Title (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { Title } }"
+}
+
+### Ca 8 (Pha thu 2): Truy van long - submissions { status } (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { title submissions { status } } }"
+}
+
+### Ca 9 (Pha thu 3): Argument - assignment(id: 1) (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignment(id: 1) { title } }"
+}
+
+### Ca 10 (Pha thu 4): Trung truong - id id title (200, id chi xuat hien 1 lan)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id id title } }"
+}
+
+### Ca 11 (Pha thu 5): Thua khoi banana (200, bo qua banana)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { banana { id } assignments { id } }"
+}
+
+### Ca 12 (Pha thu 6): POST thieu Content-Type (415)
+POST {{baseUrl}}/graphql
+
+{
+  "query": "query { assignments { id title } }"
+}
+
+### Ca 13 (Pha thu 7): GET /graphql?query=... (405)
+GET {{baseUrl}}/graphql?query=%7B%20assignments%20%7B%20id%20%7D%20%7D
+
+### Ca 14 (Pha thu 8): Sai ten khoa JSON {"q": "..."} (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "q": "query { assignments { id } }"
+}
