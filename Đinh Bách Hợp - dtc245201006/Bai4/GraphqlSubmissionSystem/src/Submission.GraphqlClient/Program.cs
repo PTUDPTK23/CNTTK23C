@@ -38,6 +38,18 @@ await SendGraphqlQueryAsync(http, "Truy van gon cho danh sach bai tap", compactQ
 await SendGraphqlQueryAsync(http, "Truy van cho bang dieu khien giang vien", dashboardQuery);
 await SendGraphqlQueryAsync(http, "Truy van loi - truong khong ho tro", invalidQuery);
 
+Console.WriteLine("So sanh kich thuoc phan hoi cho man hinh danh sach");
+Console.WriteLine("--------------------------------------------------");
+
+var restBytes = (await http.GetByteArrayAsync("/api/assignments")).Length;
+
+var gqlResponse = await http.PostAsJsonAsync("/graphql", new GraphqlRequest(compactQuery));
+var gqlBytes = (await gqlResponse.Content.ReadAsByteArrayAsync()).Length;
+
+Console.WriteLine($"REST    GET  /api/assignments : {restBytes} byte (du moi truong)");
+Console.WriteLine($"GraphQL POST /graphql         : {gqlBytes} byte (id, title, isOpen)");
+Console.WriteLine($"GraphQL nhe hon REST khoang {100.0 * (restBytes - gqlBytes) / restBytes:F0}%");
+
 static async Task SendGraphqlQueryAsync(HttpClient http, string title, string query)
 {
     Console.WriteLine(title);
