@@ -1,0 +1,71 @@
+@baseUrl = http://localhost:5000
+
+### Ca 1: GET / - Kiểm tra thông tin dịch vụ
+GET {{baseUrl}}/
+
+### Ca 2: GET /api/assignments - Kiểm tra REST API trả đầy đủ trường để so sánh với GraphQL
+GET {{baseUrl}}/api/assignments
+
+### Ca 3: POST /graphql - Truy vấn hợp lệ dành cho sinh viên (chỉ id, title, isOpen)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### Ca 4: POST /graphql - Truy vấn hợp lệ dành cho giảng viên (id, title, dueDate, submissionCount, maxPoints)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount maxPoints } }"
+}
+
+### Ca 5 (BT1): POST /graphql - Kiểm tra trường mới maxPoints (id, title, maxPoints)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title maxPoints } }"
+}
+
+### Ca 6: POST /graphql - Yêu cầu trường không hỗ trợ (score) -> Kỳ vọng 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title score } }"
+}
+
+### Ca 7: POST /graphql - Query rỗng -> Kỳ vọng 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Ca 8: POST /graphql - Trường sai chữ hoa/chữ thường (Title) -> Kỳ vọng 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id Title } }"
+}
+
+### Ca 9: POST /graphql - Thiếu header Content-Type -> Kỳ vọng 415 Unsupported Media Type
+POST {{baseUrl}}/graphql
+
+{
+  "query": "query { assignments { id title } }"
+}
+
+### Ca 10: GET /graphql - Gọi sai phương thức HTTP -> Kỳ vọng 405 Method Not Allowed
+GET {{baseUrl}}/graphql?query=assignments
+
+### Ca 11: POST /graphql - JSON sai định dạng -> Kỳ vọng 400 Bad Request (không crash server)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id } }"
