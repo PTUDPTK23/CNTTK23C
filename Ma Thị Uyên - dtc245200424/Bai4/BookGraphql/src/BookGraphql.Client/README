@@ -1,0 +1,25 @@
+# BookGraphql
+
+## Kết quả chạy
+
+### 1. Truy vấn rút gọn – compactQuery
+
+Mỗi cuốn sách trả về 2 trường id và title.
+![alt text](image.png)
+
+### 2. Truy vấn đầy đủ – fullQuery
+
+Mỗi cuốn sách trả về 5 trường id, title, author, year và genre.
+
+![alt text](image-2.png)
+
+### 3. Truy vấn không hợp lệ – invalidQuery
+
+Trường price không được hỗ trợ. Máy chủ trả về HTTP 400.
+
+![alt text](image-3.png)
+① Trường nào? SV: id, title, isOpen. GV: id, title, dueDate, submissionCount
+② Kiểu, quan hệ? Assignment { id, title, description, dueDate, isOpen, submissionCount }; một Assignment có nhiều Submission
+③ Điểm vào? Query.assignments, qua POST /graphql
+④ Resolver? 5 trường đọc thuộc tính; dueDate định dạng yyyy-MM-dd; submissionCount đếm danh sách
+⑤ Lỗi? Truy vấn rỗng, sai dạng, trường lạ → 400 + errors; hợp lệ → 200 + data
