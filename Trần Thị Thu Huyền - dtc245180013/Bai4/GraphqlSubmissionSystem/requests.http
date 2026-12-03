@@ -1,0 +1,73 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra thong tin dich vu (GET /) -> 200 OK
+GET {{baseUrl}}/
+
+### 2. Truy van gon cho sinh vien (id, title, isOpen, maxPoints) -> 200 OK
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen maxPoints } }"
+}
+
+### 3. Truy van bang dieu khien giang vien (id, title, dueDate, submissionCount) -> 200 OK
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### 4. Truy van truong la (score) -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### 5. Truy van rong -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### 6. Truy van sai chu hoa/thuong (Title) -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { Title } }"
+}
+
+### 7. POST /graphql thieu header Content-Type -> 415 Unsupported Media Type
+POST {{baseUrl}}/graphql
+
+{
+  "query": "query { assignments { id title } }"
+}
+
+### 8. Endpoint REST de so sanh dung luong (GET /api/assignments) -> 200 OK
+GET {{baseUrl}}/api/assignments
+
+### 9. Truy van long chua ho tro -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { title submissions { status } } }"
+}
+
+### 10. Goi sai phuong thuc GET /graphql -> 405 Method Not Allowed
+GET {{baseUrl}}/graphql
+
+### 11. Sai khoa JSON trong than yeu cau -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "q": "query { assignments { id } }"
+}
