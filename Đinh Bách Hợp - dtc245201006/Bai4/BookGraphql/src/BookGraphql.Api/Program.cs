@@ -89,6 +89,7 @@ record Book(int Id, string Title, string Author, int Year, string Genre);
 record GraphqlRequest(string Query);
 sealed record GraphqlResponse(Dictionary<string, object?>? Data, string[]? Errors)
 {
+    [JsonIgnore]
     public bool HasErrors => Errors is { Length: > 0 };
 
     public static GraphqlResponse FromData(Dictionary<string, object?> data)
