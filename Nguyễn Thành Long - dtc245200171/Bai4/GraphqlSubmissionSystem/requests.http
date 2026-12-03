@@ -1,0 +1,95 @@
+@baseUrl = http://localhost:5000
+
+### Service information
+GET {{baseUrl}}/
+
+### Compact student list: three fields
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### Instructor dashboard
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### Book exercise BT1: maximum points
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title maxPoints } }"
+}
+
+### Computed submission count
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id submissionCount } }"
+}
+
+### Unsupported field
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### Empty query
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Field names are case-sensitive
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { Title } }"
+}
+
+### Duplicate field is returned once
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id id title } }"
+}
+
+### Nested submission fields (BT2)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { title submissions { studentCode status } } }"
+}
+
+### Unsupported nested field
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { submissions { score } } }"
+}
+
+### REST returns every assignment field
+GET {{baseUrl}}/api/assignments
+
+### Unsupported method
+GET {{baseUrl}}/graphql
+
+### Missing Content-Type (expected 415)
+POST {{baseUrl}}/graphql
+
+{"query":"query { assignments { id } }"}
