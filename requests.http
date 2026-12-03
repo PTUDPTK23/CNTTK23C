@@ -1,0 +1,73 @@
+@host = http://localhost:5000
+
+### 1. GET / - Kiem tra thong tin service (Mong doi: 200 OK)
+GET {{host}}/
+
+### 2. GET /api/assignments - REST lay danh sach day du tat ca truong (Mong doi: 200 OK)
+GET {{host}}/api/assignments
+
+### 3. POST /graphql - Truy van gon cho man hinh sinh vien co maxPoints (Mong doi: 200 OK)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id title isOpen maxPoints } }"
+}
+
+### 4. POST /graphql - Truy van bang dieu khien giang vien co submissionCount (Mong doi: 200 OK)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id title dueDate submissionCount } }"
+}
+
+### 5. POST /graphql - Truy van chua truong khong ho tro score (Mong doi: 400 Bad Request)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id score } }"
+}
+
+### 6. POST /graphql - Truy van rong (Mong doi: 400 Bad Request)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### 7. POST /graphql - Truy van sai hoa thuong Title (Mong doi: 400 Bad Request)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { Title } }"
+}
+
+### 8. POST /graphql - Thieu header Content-Type (Mong doi: 415 Unsupported Media Type)
+POST {{host}}/graphql
+
+{
+  "query": "{ assignments { id title } }"
+}
+
+### 9. [Pha thu] POST /graphql - Truy van long chua ho tro (Mong doi: 400 Bad Request)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id submissions { studentCode } } }"
+}
+
+### 10. [Pha thu] GET /graphql - Sai HTTP method (Mong doi: 405 Method Not Allowed)
+GET {{host}}/graphql
+
+### 11. [Pha thu] POST /graphql - Sai khoa JSON {"q": "..."} (Mong doi: 400 Bad Request)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "q": "{ assignments { id title } }"
+}
