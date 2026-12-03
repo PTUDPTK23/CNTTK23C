@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{8641C19C-02BC-4DD4-96A5-C110442F01AF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Submission.GraphqlApi", "src\Submission.GraphqlApi\Submission.GraphqlApi.csproj", "{36BFDA7E-A35E-467E-A412-6F030539AEBB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Submission.GraphqlClient", "src\Submission.GraphqlClient\Submission.GraphqlClient.csproj", "{43D0B328-7DCA-4F94-BBAC-DF3DED1EED1D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{36BFDA7E-A35E-467E-A412-6F030539AEBB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{36BFDA7E-A35E-467E-A412-6F030539AEBB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{36BFDA7E-A35E-467E-A412-6F030539AEBB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{36BFDA7E-A35E-467E-A412-6F030539AEBB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{43D0B328-7DCA-4F94-BBAC-DF3DED1EED1D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{43D0B328-7DCA-4F94-BBAC-DF3DED1EED1D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{43D0B328-7DCA-4F94-BBAC-DF3DED1EED1D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{43D0B328-7DCA-4F94-BBAC-DF3DED1EED1D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{36BFDA7E-A35E-467E-A412-6F030539AEBB} = {8641C19C-02BC-4DD4-96A5-C110442F01AF}
+		{43D0B328-7DCA-4F94-BBAC-DF3DED1EED1D} = {8641C19C-02BC-4DD4-96A5-C110442F01AF}
+	EndGlobalSection
+EndGlobal
