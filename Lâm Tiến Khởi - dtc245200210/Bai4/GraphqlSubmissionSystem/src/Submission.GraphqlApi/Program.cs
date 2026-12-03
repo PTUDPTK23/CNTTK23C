@@ -1,7 +1,36 @@
+using Submission.GraphqlApi;
+using Submission.GraphqlApi.DTOs;
 using Submission.GraphqlApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
+
+// Bắt lỗi JSON sai định dạng (HTTP 400) và thiếu/sai Content-Type (HTTP 415) để không crash máy chủ.
+app.Use(async (context, next) =>
+{
+    try
+    {
+        await next(context);
+    }
+    catch (BadHttpRequestException ex) when (ex.StatusCode == StatusCodes.Status400BadRequest)
+    {
+        if (!context.Response.HasStarted)
+        {
+            context.Response.StatusCode = StatusCodes.Status400BadRequest;
+            await context.Response.WriteAsJsonAsync(
+                GraphqlResponse.FromError("Du lieu JSON khong hop le."));
+        }
+    }
+    catch (BadHttpRequestException ex) when (ex.StatusCode == StatusCodes.Status415UnsupportedMediaType)
+    {
+        if (!context.Response.HasStarted)
+        {
+            context.Response.StatusCode = StatusCodes.Status415UnsupportedMediaType;
+            await context.Response.WriteAsJsonAsync(
+                GraphqlResponse.FromError("Thieu hoac sai header Content-Type: application/json."));
+        }
+    }
+});
 
 // Dữ liệu mẫu lưu trong bộ nhớ (List<Assignment>), không sử dụng CSDL.
 var assignments = new List<Assignment>
@@ -36,6 +65,8 @@ var assignments = new List<Assignment>
         Submissions: [])
 };
 
+var executor = new SimpleGraphqlExecutor(assignments);
+
 app.MapGet("/", () => Results.Ok(new
 {
     service = "GraphqlSubmissionSystem",
@@ -45,5 +76,14 @@ app.MapGet("/", () => Results.Ok(new
 
 // REST API trả về toàn bộ thông tin bài tập và danh sách lượt nộp để so sánh với GraphQL.
 app.MapGet("/api/assignments", () => Results.Ok(assignments));
+
+// Điểm cuối GraphQL duy nhất nhận mọi truy vấn dạng POST /graphql.
+app.MapPost("/graphql", (GraphqlRequest? request) =>
+{
+    var response = executor.Execute(request?.Query);
+    return response.HasErrors
+        ? Results.BadRequest(response)
+        : Results.Ok(response);
+});
 
 app.Run();
