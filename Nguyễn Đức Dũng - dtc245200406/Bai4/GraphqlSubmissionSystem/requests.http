@@ -1,0 +1,55 @@
+@baseUrl = http://localhost:5000
+@json = application/json
+
+### Service health (200)
+GET {{baseUrl}}/
+
+### Student compact query (200)
+POST {{baseUrl}}/graphql
+Content-Type: {{json}}
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### Instructor dashboard, including maxPoints (200)
+POST {{baseUrl}}/graphql
+Content-Type: {{json}}
+
+{
+  "query": "query { assignments { id title dueDate submissionCount maxPoints } }"
+}
+
+### Unsupported field: score (400)
+POST {{baseUrl}}/graphql
+Content-Type: {{json}}
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### Empty query (400)
+POST {{baseUrl}}/graphql
+Content-Type: {{json}}
+
+{
+  "query": ""
+}
+
+### Field names are case-sensitive: Title (400)
+POST {{baseUrl}}/graphql
+Content-Type: {{json}}
+
+{
+  "query": "query { assignments { Title } }"
+}
+
+### Missing Content-Type (415)
+POST {{baseUrl}}/graphql
+
+{
+  "query": "query { assignments { id title } }"
+}
+
+### Unsupported HTTP method (405)
+GET {{baseUrl}}/graphql
