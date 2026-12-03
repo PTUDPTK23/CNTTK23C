@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
-sealed class SimpleGraphqlExecutor(List<Assignment> assignments)
+public sealed class SimpleGraphqlExecutor(List<Assignment> assignments)
 {
     private static readonly string[] SupportedAssignmentFields =
     [
@@ -71,7 +71,7 @@ sealed class SimpleGraphqlExecutor(List<Assignment> assignments)
     }
 }
 
-sealed record GraphqlResponse(
+public sealed record GraphqlResponse(
     Dictionary<string, object?>? Data,
     string[]? Errors)
 {

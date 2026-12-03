@@ -54,7 +54,7 @@ app.MapPost("/graphql", (GraphqlRequest request) =>
 
 app.Run();
 
-record Assignment(
+public record Assignment(
     int Id,
     string Title,
     string Description,
@@ -62,6 +62,6 @@ record Assignment(
     bool IsOpen,
     List<Submission> Submissions);
 
-record Submission(string StudentCode, string Status);
+public record Submission(string StudentCode, string Status);
 
-record GraphqlRequest(string? Query);
+public record GraphqlRequest(string? Query);

@@ -21,7 +21,7 @@ app.MapGet("/", () => Results.Ok(new
 
 app.MapPost("/graphql", (GraphqlRequest request) =>
 {
-    var response = ExecuteQuery(request.Query, books);
+    var response = BookGraphqlExecutor.ExecuteQuery(request.Query, books);
     return response.HasErrors
         ? Results.BadRequest(response)
         : Results.Ok(response);
@@ -29,72 +29,75 @@ app.MapPost("/graphql", (GraphqlRequest request) =>
 
 app.Run();
 
-static List<string> ParseBookFields(string query)
+public static class BookGraphqlExecutor
 {
-    var normalized = Regex.Replace(query, @"\s+", " ");
-    var match = Regex.Match(
-        normalized,
-        @"books\s*\{\s*(?<fields>[A-Za-z\s]+?)\s*\}",
-        RegexOptions.IgnoreCase);
-
-    if (!match.Success)
-        return [];
-
-    return match.Groups["fields"].Value
-        .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-        .Distinct(StringComparer.Ordinal)
-        .ToList();
-}
-
-static GraphqlResponse ExecuteQuery(string? query, List<Book> books)
-{
-    if (string.IsNullOrWhiteSpace(query))
-        return GraphqlResponse.FromError("Truy van GraphQL khong duoc rong.");
-
-    var requestedFields = ParseBookFields(query);
-    if (requestedFields.Count == 0)
-        return GraphqlResponse.FromError("Truy van can co dang: query { books { id title } }.");
-
-    var supportedFields = new HashSet<string>(StringComparer.Ordinal)
+    public static List<string> ParseBookFields(string query)
     {
-        "id", "title", "author", "year", "genre"
-    };
+        var normalized = Regex.Replace(query, @"\s+", " ");
+        var match = Regex.Match(
+            normalized,
+            @"books\s*\{\s*(?<fields>[A-Za-z\s]+?)\s*\}",
+            RegexOptions.IgnoreCase);
 
-    var unsupported = requestedFields
-        .Where(f => !supportedFields.Contains(f))
-        .ToArray();
+        if (!match.Success)
+            return [];
 
-    if (unsupported.Length > 0)
-        return GraphqlResponse.FromError(
-            $"Truong khong ho tro: {string.Join(", ", unsupported)}. Cac truong ho tro: {string.Join(", ", supportedFields)}");
-
-    var shaped = books.Select(b => ShapeBook(b, requestedFields)).ToArray();
-    return GraphqlResponse.FromData(new() { ["books"] = shaped });
-}
-
-static Dictionary<string, object?> ShapeBook(Book book, List<string> fields)
-{
-    var shaped = new Dictionary<string, object?>();
-    foreach (var field in fields)
-    {
-        shaped[field] = field switch
-        {
-            "id" => book.Id,
-            "title" => book.Title,
-            "author" => book.Author,
-            "year" => book.Year,
-            "genre" => book.Genre,
-            _ => null
-        };
+        return match.Groups["fields"].Value
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
     }
-    return shaped;
+
+    public static GraphqlResponse ExecuteQuery(string? query, List<Book> books)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+            return GraphqlResponse.FromError("Truy van GraphQL khong duoc rong.");
+
+        var requestedFields = ParseBookFields(query);
+        if (requestedFields.Count == 0)
+            return GraphqlResponse.FromError("Truy van can co dang: query { books { id title } }.");
+
+        var supportedFields = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "id", "title", "author", "year", "genre"
+        };
+
+        var unsupported = requestedFields
+            .Where(f => !supportedFields.Contains(f))
+            .ToArray();
+
+        if (unsupported.Length > 0)
+            return GraphqlResponse.FromError(
+                $"Truong khong ho tro: {string.Join(", ", unsupported)}. Cac truong ho tro: {string.Join(", ", supportedFields)}");
+
+        var shaped = books.Select(b => ShapeBook(b, requestedFields)).ToArray();
+        return GraphqlResponse.FromData(new() { ["books"] = shaped });
+    }
+
+    public static Dictionary<string, object?> ShapeBook(Book book, List<string> fields)
+    {
+        var shaped = new Dictionary<string, object?>();
+        foreach (var field in fields)
+        {
+            shaped[field] = field switch
+            {
+                "id" => book.Id,
+                "title" => book.Title,
+                "author" => book.Author,
+                "year" => book.Year,
+                "genre" => book.Genre,
+                _ => null
+            };
+        }
+        return shaped;
+    }
 }
 
-record Book(int Id, string Title, string Author, int Year, string Genre);
+public record Book(int Id, string Title, string Author, int Year, string Genre);
 
-record GraphqlRequest(string? Query);
+public record GraphqlRequest(string? Query);
 
-sealed record GraphqlResponse(
+public sealed record GraphqlResponse(
     Dictionary<string, object?>? Data,
     string[]? Errors)
 {
