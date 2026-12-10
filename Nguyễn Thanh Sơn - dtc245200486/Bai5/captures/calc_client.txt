@@ -1,0 +1,26 @@
+Da ket noi den CalcGrpcService tai http://localhost:5200.
+Add(10, 20) = 30
+Multiply(7, 8) = 56
+Divide(100, 4) = 25
+Divide(10, 0) -> Loi RPC: InvalidArgument - Khong the chia cho 0.
+Add voi deadline qua khu -> Loi RPC: DeadlineExceeded
+Add bi huy -> Loi RPC: Cancelled
+
+Server streaming: bang cuu chuong 7
+nhan dong  1: 7 x 1 = 7
+nhan dong  2: 7 x 2 = 14
+nhan dong  3: 7 x 3 = 21
+nhan dong  4: 7 x 4 = 28
+nhan dong  5: 7 x 5 = 35
+nhan dong  6: 7 x 6 = 42
+nhan dong  7: 7 x 7 = 49
+nhan dong  8: 7 x 8 = 56
+nhan dong  9: 7 x 9 = 63
+nhan dong 10: 7 x 10 = 70
+
+Luồng co deadline 700 ms, moi dong 200 ms (bang 9):
+nhan dong  1: 9 x 1 = 9
+nhan dong  2: 9 x 2 = 18
+nhan dong  3: 9 x 3 = 27
+nhan dong  4: 9 x 4 = 36
+-> Loi RPC: DeadlineExceeded sau 4 dong

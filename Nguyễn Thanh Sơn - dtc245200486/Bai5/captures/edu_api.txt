@@ -1,0 +1,11 @@
+Using launch settings from src/Submission.GrpcApi/Properties/launchSettings.json...
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5000
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /Users/nguyenthanhson/Desktop/ktra1tiet/bai5/GrpcSubmissionSystem/src/Submission.GrpcApi
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...

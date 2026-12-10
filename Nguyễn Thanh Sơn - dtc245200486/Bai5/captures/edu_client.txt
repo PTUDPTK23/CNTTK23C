@@ -1,0 +1,12 @@
+(1) Ket qua cham bai: submissionId=1001, score=8, grader=Grading.GrpcService
+
+(2) So kich thuoc noi dung goi tin
+Yeu cau : JSON 134 | Protobuf 79
+Phan hoi : JSON 127 | Protobuf 84
+Tong     : JSON 261 | Protobuf 163
+Protobuf (hex): 08E90710011A055356303031223C67...
+
+(3) BT1 - GetSubmissionHistory(SV001): 2 ban ghi
+  bai 1001: 8 diem (2026-12-10 09:19:23)
+  bai 1001: 8 diem (2026-12-10 09:19:24)
+  student_id rong -> InvalidArgument: Thieu student_id.
