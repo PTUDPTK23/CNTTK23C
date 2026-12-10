@@ -1,0 +1,28 @@
+
+syntax = "proto3";
+
+option csharp_namespace = "Grading";
+
+package grading;
+
+// Service cham diem bai nop.
+service GradingService {
+  rpc GradeSubmission (GradeSubmissionRequest)
+      returns (GradeSubmissionReply);
+}
+
+// Thong tin bai nop gui den Grading Server.
+message GradeSubmissionRequest {
+  int32 submission_id = 1;
+  string assignment_id = 2;
+  string student_id = 3;
+  string answer_text = 4;
+}
+
+// Ket qua cham diem.
+message GradeSubmissionReply {
+  int32 submission_id = 1;
+  double score = 2;
+  string feedback = 3;
+  string grader = 4;
+}
