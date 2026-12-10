@@ -63,3 +63,23 @@ Console.WriteLine($"    Tong     : JSON {jsonTotal,3} B | Protobuf {pbTotal,3} B
 Console.WriteLine();
 Console.WriteLine("Protobuf (hex, khong gom 5 byte khung):");
 Console.WriteLine(Convert.ToHexString(req.ToByteArray()));
+
+Console.WriteLine();
+Console.WriteLine("(4) BT1 - GetSubmissionHistory(SV001):");
+var history = await grading.GetSubmissionHistoryAsync(
+    new HistoryRequest { StudentId = "SV001" },
+    deadline: DateTime.UtcNow.AddSeconds(3));
+Console.WriteLine($"    Tong so ban ghi cua {history.StudentId}: {history.Records.Count}");
+foreach (var rec in history.Records)
+{
+    Console.WriteLine($"    - bai {rec.SubmissionId} (BT {rec.AssignmentId}): {rec.Score} diem luc {rec.GradedAt}");
+}
+
+try
+{
+    await grading.GetSubmissionHistoryAsync(new HistoryRequest { StudentId = "" });
+}
+catch (RpcException ex)
+{
+    Console.WriteLine($"    student_id rong -> {ex.StatusCode}: {ex.Status.Detail}");
+}
