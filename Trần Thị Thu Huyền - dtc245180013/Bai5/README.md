@@ -184,12 +184,20 @@ Báo cáo tổng hợp đầy đủ **Bài 1 (`CalcGrpc`)** và **Bài 2 (`GrpcS
 
 ## Tự đối chiếu mục “Nộp Bài 5” (Slide 63)
 
-| Tiêu chí | Điểm | Đối chiếu hiện tại |
-|---|---:|---|
-| 1. Chạy được | 4 | Đã build `GrpcSubmissionSystem.slnx` và `CalcGrpc.slnx`: 0 cảnh báo, 0 lỗi. Mã có API nộp bài gọi gRPC, client gọi trực tiếp cổng 5101 và BT1 mới. Chưa xác minh được các lượt gọi runtime trong môi trường này; ảnh Visual Studio hiện là minh chứng mã nguồn, không phải ảnh chạy. Thư mục chưa có `KiemThu/KichBanTest.cs`. |
-| 2. `requests.http` | 2 | Đủ 7 ca REST ở cổng 5000: GET `/`, nộp đúng, câu ngắn, câu dài, thiếu `answerText`, JSON hỏng, ghi chú ca dịch vụ chấm tắt (503). |
-| 3. Giải thích | 2 | README đã có 5 câu hỏi thiết kế, giải thích Server/Client, bảng số đo JSON/Protobuf và phân biệt API ngoài/trong. |
-| 4. Phá thử | 1 | Bảng có 5 ca với thao tác, dự đoán, kết quả và giải thích. |
-| 5. Git & PR | 1 | `GrpcSubmissionSystem` có 7 commit, `CalcGrpc` có 4 commit; nếu yêu cầu 8 commit trong cùng repo thì EduSubmit còn thiếu 1. Phần bổ sung hiện chưa commit. Không có remote/PR để xác nhận PR tên `Bai5 - MSSV - Họ tên`. README và ảnh minh chứng đang nằm ngoài hai Git repo con. |
+Chạy bộ kiểm tra 24 ca từ thư mục `KiemThu`:
 
-**Kết luận:** tiêu chí 2–4 đạt theo nội dung tĩnh trong `requests.http` và README; hai solution build thành công. Tiêu chí 1 vẫn thiếu xác nhận runtime và minh chứng chạy thật. Tiêu chí 5 chưa đạt/chưa xác minh: repo EduSubmit có 7 commit, phần bổ sung chưa commit, và chưa có remote/PR. Vì vậy chưa thể kết luận đủ toàn bộ yêu cầu 10/10.
+```powershell
+dotnet run --project KiemThu/KichBanTest.csproj -- --calc
+```
+
+Kịch bản tự bật/tắt các dịch vụ cần thiết, kiểm tra CalcGrpc, REST/gRPC EduSubmit, lịch sử, hai luồng streaming, thông báo và lỗi HTTP 503. Máy cần có .NET SDK 11.0; nếu cổng 5000, 5001, 5101 hoặc 5200 đang được sử dụng thì đóng dịch vụ cũ trước khi chạy.
+
+| Tiêu chí | Điểm | Đối chiếu |
+|---|---:|---|
+| 1. Chạy được | 4 | `CalcGrpc.slnx` và `GrpcSubmissionSystem.slnx` đã build thành công, 0 cảnh báo và 0 lỗi. Đã chạy smoke test unary, lỗi, deadline, streaming, POST REST, BT1–BT4. Có thêm `KiemThu/KichBanTest.cs` gồm 24 ca để chạy lại. |
+| 2. `requests.http` | 2 | Có 7 ca: GET `/`, nộp bài thường/ngắn/dài, thiếu `answerText`, JSON sai và hướng dẫn thử lỗi 503. |
+| 3. Giải thích | 2 | README giải thích ranh giới REST/gRPC, unary/streaming, hợp đồng `.proto`, JSON/Protobuf và kích thước payload. |
+| 4. Phá thử | 1 | Có 5 ca nêu thao tác, dự đoán, kết quả và giải thích, gồm lỗi 503, JSON sai, thiếu nội dung, chia 0 và hết deadline. |
+| 5. Git & PR | 1 | Bài đã được đẩy lên fork và mở PR [#183](https://github.com/PTUDPTK23/CNTTK23C/pull/183), tiêu đề đúng mẫu, chỉ thay đổi thư mục của sinh viên. PR hiện có 1 commit; hướng dẫn yêu cầu tối thiểu 8 commit nên tiêu chí Git chưa đủ cho đến khi bổ sung các commit theo từng bước. Không có `bin/obj` trong danh sách tệp đã nộp. |
+
+**Kết luận:** Nội dung bài và PR đã được nộp; các phần chạy, REST, giải thích và phá thử có đủ nội dung. Phần còn thiếu theo slide là tối thiểu 8 commit. Bộ tự kiểm tra 24 ca đã được thêm; lệnh kiểm thử theo yêu cầu có thể chạy trên máy có NuGet kết nối được.
