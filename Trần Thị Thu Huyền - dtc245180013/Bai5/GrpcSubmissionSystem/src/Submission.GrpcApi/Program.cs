@@ -13,6 +13,22 @@ var app = builder.Build();
 
 app.MapGet("/", () => $"Submission.GrpcApi dang chay. POST /api/submissions -> gRPC {gradingUrl}");
 
+// BT3: REST endpoint voi cung quy tac cham diem de so sanh voi gRPC.
+app.MapPost("/api/grading", (GradeViaRestRequest request) =>
+{
+    var answer = request.AnswerText ?? "";
+    var score = answer.Trim().Length switch
+    {
+        >= 80 => 10,
+        >= 40 => 8,
+        >= 12 => 6,
+        _ => 3
+    };
+    return Results.Ok(new GradeViaRestReply(request.SubmissionId, score,
+        score >= 8 ? "Bai nop co cau tra loi ro rang, du thong tin chinh." : "Bai nop can bo sung lap luan va vi du cu the hon.",
+        "Submission.GrpcApi (REST)"));
+});
+
 var nextSubmissionId = 1001;
 
 app.MapPost("/api/submissions", async (
@@ -60,3 +76,5 @@ app.Run();
 public record SubmitAssignmentRequest(int AssignmentId, string? StudentId, string? AnswerText);
 public record StoredSubmission(int SubmissionId, int AssignmentId, string StudentId, string AnswerText);
 public record SubmissionResult(int SubmissionId, int Score, string Feedback, string Grader);
+public record GradeViaRestRequest(int SubmissionId, int AssignmentId, string StudentId, string? AnswerText);
+public record GradeViaRestReply(int SubmissionId, int Score, string Feedback, string Grader);

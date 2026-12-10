@@ -5,6 +5,10 @@ namespace Grading.GrpcService.Services;
 
 public sealed class GradingService : EduSubmit.Grpc.GradingService.GradingServiceBase
 {
+    private readonly GradingHistoryStore _history;
+
+    public GradingService(GradingHistoryStore history) => _history = history;
+
     public override Task<GradeSubmissionReply> GradeSubmission(
         GradeSubmissionRequest request, ServerCallContext context)
     {
@@ -22,6 +26,16 @@ public sealed class GradingService : EduSubmit.Grpc.GradingService.GradingServic
 
         Console.WriteLine($"[Grading] cham bai {request.SubmissionId} cua {request.StudentId}: {score} diem");
 
+        _history.Add(new GradeRecord
+        {
+            SubmissionId = request.SubmissionId,
+            AssignmentId = request.AssignmentId,
+            StudentId = request.StudentId,
+            Score = score,
+            Feedback = feedback,
+            GradedAt = DateTimeOffset.UtcNow.ToString("O")
+        });
+
         return Task.FromResult(new GradeSubmissionReply
         {
             SubmissionId = request.SubmissionId,
@@ -29,5 +43,22 @@ public sealed class GradingService : EduSubmit.Grpc.GradingService.GradingServic
             Feedback = feedback,
             Grader = "Grading.GrpcService"
         });
+    }
+
+    public override Task<HistoryReply> GetSubmissionHistory(HistoryRequest request, ServerCallContext context)
+    {
+        var reply = new HistoryReply { StudentId = request.StudentId };
+        reply.Records.AddRange(_history.GetForStudent(request.StudentId));
+        return Task.FromResult(reply);
+    }
+
+    public override async Task WatchSubmissions(
+        WatchRequest request, IServerStreamWriter<GradeRecord> responseStream, ServerCallContext context)
+    {
+        await foreach (var record in _history.Watch(context.CancellationToken))
+        {
+            if (record.StudentId == request.StudentId)
+                await responseStream.WriteAsync(record);
+        }
     }
 }

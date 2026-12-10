@@ -4,7 +4,21 @@ package edusubmit.grading;
 
 service GradingService {
   rpc GradeSubmission (GradeSubmissionRequest) returns (GradeSubmissionReply);
+  rpc GetSubmissionHistory (HistoryRequest) returns (HistoryReply);
+  rpc WatchSubmissions (WatchRequest) returns (stream GradeRecord);
 }
+
+message HistoryRequest { string student_id = 1; }
+message HistoryReply { string student_id = 1; repeated GradeRecord records = 2; }
+message GradeRecord {
+  int32 submission_id = 1;
+  int32 assignment_id = 2;
+  string student_id = 3;
+  int32 score = 4;
+  string feedback = 5;
+  string graded_at = 6;
+}
+message WatchRequest { string student_id = 1; }
 
 message GradeSubmissionRequest {
   int32 submission_id = 1;
