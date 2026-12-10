@@ -42,23 +42,30 @@ public class CalculatorService : Calculator.CalculatorBase
             throw new RpcException(new Status(StatusCode.InvalidArgument, "DelayMs khong duoc am."));
         }
 
-        for (var i = 1; i <= 10; i++)
+        try
         {
-            context.CancellationToken.ThrowIfCancellationRequested();
-
-            var line = $"{request.Number} x {i} = {request.Number * i}";
-            await responseStream.WriteAsync(new TableRow
+            for (var i = 1; i <= 10; i++)
             {
-                Step = i,
-                Line = line
-            }, context.CancellationToken);
+                context.CancellationToken.ThrowIfCancellationRequested();
 
-            Console.WriteLine($"[Server] da gui dong {i}: {line}");
+                var line = $"{request.Number} x {i} = {request.Number * i}";
+                await responseStream.WriteAsync(new TableRow
+                {
+                    Step = i,
+                    Line = line
+                }, context.CancellationToken);
 
-            if (i < 10 && request.DelayMs > 0)
-            {
-                await Task.Delay(request.DelayMs, context.CancellationToken);
+                Console.WriteLine($"[Server] da gui dong {i}: {line}");
+
+                if (i < 10 && request.DelayMs > 0)
+                {
+                    await Task.Delay(request.DelayMs, context.CancellationToken);
+                }
             }
+        }
+        catch (OperationCanceledException) when (context.CancellationToken.IsCancellationRequested)
+        {
+            Console.WriteLine("[Server] Service method MultiplicationTable canceled.");
         }
     }
 
@@ -82,17 +89,25 @@ public class CalculatorService : Calculator.CalculatorBase
             throw new RpcException(new Status(StatusCode.InvalidArgument, "Gia tri dem nguoc khong duoc am."));
         }
 
-        for (var i = request.From; i >= 0; i--)
+        try
         {
-            context.CancellationToken.ThrowIfCancellationRequested();
-
-            await responseStream.WriteAsync(new CountdownTick { Value = i }, context.CancellationToken);
-            Console.WriteLine($"[Server] Countdown tick: {i}");
-
-            if (i > 0)
+            for (var i = request.From; i >= 0; i--)
             {
-                await Task.Delay(1000, context.CancellationToken);
+                context.CancellationToken.ThrowIfCancellationRequested();
+
+                await responseStream.WriteAsync(new CountdownTick { Value = i }, context.CancellationToken);
+                Console.WriteLine($"[Server] Countdown tick: {i}");
+
+                if (i > 0)
+                {
+                    await Task.Delay(1000, context.CancellationToken);
+                }
             }
+        }
+        catch (OperationCanceledException) when (context.CancellationToken.IsCancellationRequested)
+        {
+            Console.WriteLine("[Server] Service method Countdown canceled.");
         }
     }
 }
+

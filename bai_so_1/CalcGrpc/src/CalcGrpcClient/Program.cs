@@ -1,4 +1,4 @@
-﻿using CalcGrpc;
+using CalcGrpc;
 using Grpc.Core;
 using Grpc.Net.Client;
 
@@ -9,7 +9,6 @@ using var channel = GrpcChannel.ForAddress(serverUrl);
 var client = new Calculator.CalculatorClient(channel);
 
 Console.WriteLine($"Da ket noi den CalcGrpcService tai {serverUrl}.");
-Console.WriteLine();
 
 // Buoc 6: Goi Unary co ban
 Console.WriteLine("=== BUOC 6: UNARY CO BAN ===");
@@ -31,8 +30,6 @@ catch (RpcException ex)
 {
     Console.WriteLine($"Loi RPC khi goi Unary: {ex.StatusCode} - {ex.Status.Detail}");
 }
-
-Console.WriteLine();
 
 // Buoc 7: Xu ly loi, Deadline va CancellationToken
 Console.WriteLine("=== BUOC 7: LOI, DEADLINE, HUY ===");
@@ -71,20 +68,22 @@ using (var cts = new CancellationTokenSource())
     }
 }
 
-Console.WriteLine();
-
 // Buoc 8: Server Streaming (Bang cuu chuong)
 Console.WriteLine("=== BUOC 8: SERVER STREAMING ===");
 Console.WriteLine("Server streaming: bang cuu chuong 7");
-using (var call = client.MultiplicationTable(new TableRequest { Number = 7, DelayMs = 200 }))
+try
 {
+    using var call = client.MultiplicationTable(new TableRequest { Number = 7, DelayMs = 200 });
     await foreach (var row in call.ResponseStream.ReadAllAsync())
     {
         Console.WriteLine($"  nhan dong {row.Step,2}: {row.Line}");
     }
 }
+catch (RpcException ex)
+{
+    Console.WriteLine($"  -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}");
+}
 
-Console.WriteLine();
 Console.WriteLine("Luon bang cuu chuong 9 voi deadline 700 ms (moi dong 200 ms):");
 var receivedRows = 0;
 try
@@ -104,7 +103,6 @@ catch (RpcException ex) when (ex.StatusCode == StatusCode.DeadlineExceeded)
     Console.WriteLine($"  -> Loi RPC: {ex.StatusCode} sau {receivedRows} dong");
 }
 
-Console.WriteLine();
 Console.WriteLine("Kiem tra MultiplicationTable voi Number = 10:");
 try
 {
@@ -119,12 +117,17 @@ catch (RpcException ex) when (ex.StatusCode == StatusCode.InvalidArgument)
     Console.WriteLine($"  -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}");
 }
 
-Console.WriteLine();
-
 // Luyen tap A: Sqrt
 Console.WriteLine("=== LUYEN TAP A: SQRT ===");
-var sqrtOk = await client.SqrtAsync(new SqrtRequest { Value = 16 });
-Console.WriteLine($"Sqrt(16) = {sqrtOk.Result}");
+try
+{
+    var sqrtOk = await client.SqrtAsync(new SqrtRequest { Value = 16 });
+    Console.WriteLine($"Sqrt(16) = {sqrtOk.Result}");
+}
+catch (RpcException ex)
+{
+    Console.WriteLine($"Sqrt(16) -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}");
+}
 
 try
 {
@@ -134,8 +137,6 @@ catch (RpcException ex) when (ex.StatusCode == StatusCode.InvalidArgument)
 {
     Console.WriteLine($"Sqrt(-4) -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}");
 }
-
-Console.WriteLine();
 
 // Luyen tap B: Countdown voi deadline 2.5s cho N = 5
 Console.WriteLine("=== LUYEN TAP B: COUNTDOWN(5) VOI DEADLINE 2.5s ===");
