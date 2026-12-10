@@ -164,6 +164,7 @@ Báo cáo tổng hợp đầy đủ **Bài 1 (`CalcGrpc`)** và **Bài 2 (`GrpcS
 - Thêm `POST /api/grading` trên REST API, dùng cùng ngưỡng chấm điểm như dịch vụ gRPC.
 - Chạy hai dịch vụ rồi chạy `dotnet run --project GrpcSubmissionSystem/src/Submission.GrpcClient -- http://localhost:5101 --benchmark http://localhost:5000` để gọi mỗi bên 100 lần, báo tổng byte payload và thời gian.
 - Bộ đếm REST dùng byte UTF-8 của JSON gửi/nhận; gRPC dùng kích thước Protobuf cộng 5 byte khung cho mỗi chiều. Đây là so sánh payload, không phải toàn bộ byte mạng (không tính header HTTP/TLS). Thời gian là thời gian thực đã đo khi chạy, vì vậy ghi kết quả của máy nộp bài sau khi chạy.
+- Kết quả một lần chạy 100 lượt trên máy hiện tại: REST `27.000 B`, `213,8 ms` tổng (`2,14 ms/lượt`); gRPC `16.600 B`, `215,2 ms` tổng (`2,15 ms/lượt`). gRPC dùng khoảng `61,5%` payload REST, nhưng thời gian gần như nhau khi chạy trên cùng máy.
 
 ### BT4 — Hợp đồng thông báo
 - Thêm `notification.proto` với `SendNotification` (unary) và `WatchNotifications` (server streaming), cùng dịch vụ nhận/gửi thông báo trong `Grading.GrpcService`.
@@ -198,6 +199,6 @@ Kịch bản tự khởi động và dừng các dịch vụ cần thiết, ki�
 | 2. `requests.http` | 2 | Có 7 ca: GET `/`, nộp bài thường/ngắn/dài, thiếu `answerText`, JSON sai và hướng dẫn thử lỗi 503. |
 | 3. Giải thích | 2 | README giải thích ranh giới REST/gRPC, unary/streaming, hợp đồng `.proto`, JSON/Protobuf và kích thước payload. |
 | 4. Phá thử | 1 | Có 5 ca nêu thao tác, dự đoán, kết quả và giải thích, gồm lỗi 503, JSON sai, thiếu nội dung, chia 0 và hết deadline. |
-| 5. Git & PR | 1 | Bài đã được đẩy lên fork và mở PR [#183](https://github.com/PTUDPTK23/CNTTK23C/pull/183), tiêu đề đúng mẫu, chỉ thay đổi thư mục của sinh viên. Nhánh PR hiện có 14 commit (đáp ứng mức tối thiểu 8 commit). Không có `bin/obj` trong danh sách tệp đã nộp. |
+| 5. Git & PR | 1 | Bài đã được đẩy lên fork và mở PR [#183](https://github.com/PTUDPTK23/CNTTK23C/pull/183), tiêu đề đúng mẫu, chỉ thay đổi thư mục của sinh viên. Nhánh PR hiện có 15 commit (đáp ứng mức tối thiểu 8 commit). Không có `bin/obj` trong danh sách tệp đã nộp. |
 
-**Kết luận:** Nội dung bài đã được nộp qua PR; nhánh có 14 commit và đáp ứng yêu cầu tối thiểu 8 commit. Hai solution build thành công và bộ kiểm tra chạy đạt 24/24 ca. README ghi rõ các phần REST, giải thích và phá thử.
+**Kết luận:** Nội dung bài đã được nộp qua PR; nhánh có 15 commit và đáp ứng yêu cầu tối thiểu 8 commit. Hai solution build thành công, bộ kiểm tra chạy đạt 24/24 ca, và BT3 có kết quả đo 100 lượt được ghi lại. README ghi rõ các phần REST, giải thích và phá thử.
