@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+option csharp_namespace = "CalcGrpc";
+
+package calculator;
+
+service Calculator {
+  rpc Add (BinaryOperationRequest) returns (CalculationReply);
+  rpc Subtract (BinaryOperationRequest) returns (CalculationReply);
+  rpc Multiply (BinaryOperationRequest) returns (CalculationReply);
+  rpc Divide (BinaryOperationRequest) returns (CalculationReply);
+  rpc MultiplicationTable (TableRequest) returns (stream CalculationReply);
+}
+
+message BinaryOperationRequest {
+  double left = 1;
+  double right = 2;
+}
+
+message TableRequest {
+  int32 number = 1;
+  int32 from = 2;
+  int32 to = 3;
+}
+
+message CalculationReply {
+  double value = 1;
+  string expression = 2;
+}
