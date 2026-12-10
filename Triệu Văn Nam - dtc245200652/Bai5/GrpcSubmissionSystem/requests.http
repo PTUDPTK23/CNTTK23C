@@ -1,0 +1,30 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra trang thai REST gateway
+GET {{baseUrl}}/
+
+### 2. Nop bai lan 1 cho SV001 (ky vong 8 diem)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Nop bai lan 2 cho SV001 (ky vong 3 diem)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV001",
+  "answerText": "ok"
+}
+
+### 4. Xem lich su nop bai cua SV001
+GET {{baseUrl}}/api/submissions/history/SV001
+
+### 5. Kiem tra loi studentId rong (ky vong HTTP 400)
+GET {{baseUrl}}/api/submissions/history/%20
