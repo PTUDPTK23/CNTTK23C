@@ -1,0 +1,64 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra API dang chay
+GET {{baseUrl}}/
+
+### 2. Nop bai dung (40-79 ky tu -> 8 diem)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Nop bai chi tiet (>= 80 ky tu -> 10 diem)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC su dung HTTP/2 va Protocol Buffers de truyen du lieu nhi phan nho gon giua Submission.GrpcApi va Grading.GrpcService."
+}
+
+### 4. Cau tra loi ngan (< 12 ky tu -> 3 diem)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "ok"
+}
+
+### 5. Thieu answerText (da sua bang request.AnswerText ?? "" -> khong con 500 ArgumentNullException)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003"
+}
+
+### 6. JSON hong -> 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": 
+}
+
+### 7. Ca tat dich vu cham (Grading.GrpcService tat) -> 503 Service Unavailable
+# Ghi chu: Tat cua so Grading.GrpcService (cong 5101) roi gui lai request nay de thay ma 503
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Thu nghiem khi Grading.GrpcService da tat de kiem tra ma 503."
+}
