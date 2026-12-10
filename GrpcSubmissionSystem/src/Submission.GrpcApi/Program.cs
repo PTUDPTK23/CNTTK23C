@@ -80,6 +80,48 @@ app.MapPost("/api/submissions", async (
     }
 });
 
+app.MapGet("/api/submissions/history/{studentId}", async (
+    string studentId,
+    GradingService.GradingServiceClient gradingClient,
+    HttpContext httpContext) =>
+{
+    try
+    {
+        var reply = await gradingClient.GetSubmissionHistoryAsync(
+            new HistoryRequest { StudentId = studentId },
+            deadline: DateTime.UtcNow.AddSeconds(3),
+            cancellationToken: httpContext.RequestAborted);
+
+        return Results.Ok(new
+        {
+            studentId = reply.StudentId,
+            records = reply.Records.Select(r => new
+            {
+                r.SubmissionId,
+                r.AssignmentId,
+                r.StudentId,
+                r.Score,
+                r.Feedback,
+                r.GradedAt
+            })
+        });
+    }
+    catch (RpcException ex) when (ex.StatusCode == StatusCode.InvalidArgument)
+    {
+        return Results.Problem(
+            title: "Du lieu khong hop le",
+            detail: ex.Status.Detail,
+            statusCode: 400);
+    }
+    catch (RpcException ex)
+    {
+        return Results.Problem(
+            title: "Dich vu cham bai khong phan hoi",
+            detail: $"gRPC {ex.StatusCode}: {ex.Status.Detail}",
+            statusCode: 503);
+    }
+});
+
 app.Run();
 
 public record SubmitAssignmentRequest(int AssignmentId, string? StudentId, string? AnswerText);
