@@ -1,0 +1,65 @@
+﻿@baseUrl = http://localhost:5000
+
+### 1. GET / kiem tra API
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le (>= 40 ky tu -> 8 diem)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Nop bai xuat sac (>= 80 ky tu -> 10 diem)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC su dung giao thuc HTTP/2 ket hop dinh dang nhi phan Protobuf va tep hop dong .proto de sinh ma tu dong cho ca phia may chu lan may khach."
+}
+
+### 4. Nop bai cau tra loi ngan (< 12 ky tu -> 3 diem)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV002",
+  "answerText": "ok"
+}
+
+### 5. Ca loi: Thieu answerText -> Tra ve 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 6. Ca loi: JSON hong cu phap -> Tra ve 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "thieu dau ngoac dong"
+
+### 7. Lay lich su cham bai (BT1)
+GET {{baseUrl}}/api/submissions/SV001/history
+
+### 8. Ghi chu ca tat dich vu cham (Grading.GrpcService cong 5101 tat -> tra ve 503)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Thu gui bai khi dich vu cham noi bo da tat."
+}
