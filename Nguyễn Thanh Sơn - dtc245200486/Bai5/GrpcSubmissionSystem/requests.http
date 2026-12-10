@@ -1,0 +1,55 @@
+### 1. Kiểm tra API đang chạy
+GET http://localhost:5000/
+
+### 2. Nộp bài hợp lệ (40–79 ký tự -> 8 điểm)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Nộp bài câu trả lời ngắn (< 12 ký tự -> 3 điểm)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "ok"
+}
+
+### 4. Nộp bài câu trả lời dài (>= 80 ký tự -> 10 điểm)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "gRPC su dung HTTP/2 va Protocol Buffers giup giao tiep noi bo giua cac dich vu nhanh gon va chat che hon REST JSON."
+}
+
+### 5. Thiếu trường answerText (đã xử lý ?? "" -> 3 điểm, không bị 500 ArgumentNullException)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV004"
+}
+
+### 6. JSON hỏng (400 Bad Request)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV005",
+  "answerText":
+}
+
+### 7. Ghi chú ca tắt dịch vụ chấm (Grading.GrpcService tắt -> API trả 503 Service Unavailable)
+# Tắt terminal Grading.GrpcService (cổng 5101) rồi gửi lại ca số 2 -> nhận 503:
+# {"title":"Dich vu cham bai khong phan hoi","status":503,"detail":"gRPC Unavailable: Error connecting to subchannel."}

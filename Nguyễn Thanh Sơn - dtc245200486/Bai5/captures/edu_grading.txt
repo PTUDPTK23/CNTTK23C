@@ -1,0 +1,16 @@
+Using launch settings from src/Grading.GrpcService/Properties/launchSettings.json...
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5101
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /Users/nguyenthanhson/Desktop/ktra1tiet/bai5/GrpcSubmissionSystem/src/Grading.GrpcService
+[Grading] cham bai 1001 cua SV001: 8 diem
+[Grading] cham bai 1002 cua SV002: 3 diem
+[Grading] cham bai 1001 cua SV001: 8 diem
+info: Grpc.AspNetCore.Server.ServerCallHandler[7]
+      Error status code 'InvalidArgument' with detail 'Thieu student_id.' raised.
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
