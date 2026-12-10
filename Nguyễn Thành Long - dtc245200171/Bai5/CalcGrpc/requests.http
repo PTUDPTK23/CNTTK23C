@@ -1,0 +1,4 @@
+@grpcServiceUrl = http://localhost:5200
+
+### Dich vu chay tren HTTP/2
+GET {{grpcServiceUrl}}/

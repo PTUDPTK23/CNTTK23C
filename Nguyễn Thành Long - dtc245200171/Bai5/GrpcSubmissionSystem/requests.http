@@ -1,0 +1,65 @@
+@baseUrl = http://localhost:5000
+
+# Ca 503: dung Grading.GrpcService, sau do gui lai ca POST hop le.
+# API phai tra HTTP 503; bat lai grading service de chay cac ca con lai.
+
+### GET trang chu
+GET {{baseUrl}}/
+
+### Nop bai hop le
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### Nop bai ngan
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "ok"
+}
+
+### Thieu answerText
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### Thieu studentId
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "answerText": "Cau tra loi day du cho bai tap."
+}
+
+### JSON hong
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001",
+
+### lich su BT1
+GET {{baseUrl}}/api/submissions/history/SV001
+
+### BT3 REST grading
+POST {{baseUrl}}/api/grading
+Content-Type: application/json
+
+{
+  "submissionId": 2001,
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
