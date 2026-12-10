@@ -1,0 +1,57 @@
+@api = http://localhost:5000
+
+### 1. Kiểm tra REST API
+GET {{api}}/
+
+### 2. Nộp bài hợp lệ (API gọi dịch vụ chấm qua gRPC)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Câu trả lời ngắn
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "ok"
+}
+
+### 4. Thiếu answerText (400)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003"
+}
+
+### 5. JSON không hợp lệ (400)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV004","answerText":
+
+### 6. Sai phương thức (405)
+GET {{api}}/api/submissions
+
+### 7. Lịch sử chấm bài qua API (API gọi RPC GetSubmissionHistory)
+GET {{api}}/api/submissions/history/SV001
+
+### 8. Gửi REST baseline để so sánh với gRPC
+POST {{api}}/api/grading
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 9. Ca dịch vụ chấm tắt: dừng Grading.GrpcService rồi gửi lại ca 2; API mong đợi trả 503.
