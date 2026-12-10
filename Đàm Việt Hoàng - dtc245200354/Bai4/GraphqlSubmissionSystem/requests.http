@@ -1,0 +1,136 @@
+@baseUrl = http://localhost:5000
+
+### 1. GET thong tin dich vu
+GET {{baseUrl}}/
+
+### 2. GET luoc do SDL
+GET {{baseUrl}}/graphql/schema
+
+### 3. GET REST danh sach bai tap (de so sanh kich thuoc)
+GET {{baseUrl}}/api/assignments
+
+### 4. Truy van danh sach sinh vien (id, title, isOpen) -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### 5. Truy van bang dieu khien giang vien (id, title, dueDate, submissionCount) -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### 6. Truy van truong khong ho tro (score) -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### 7. Truy van rong -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### 8. Truy van sai hoa thuong (Title) -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { Title } }"
+}
+
+### 9. Thieu header Content-Type -> 415 Unsupported Media Type
+POST {{baseUrl}}/graphql
+
+{
+  "query": "{ assignments { id } }"
+}
+
+### 10. GET /graphql -> 405 Method Not Allowed
+GET {{baseUrl}}/graphql?query={assignments{id}}
+
+### 11. [BT1] Truy van truong maxPoints -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title maxPoints } }"
+}
+
+### 12. [BT2] Truy van long assignments -> submissions -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title submissions { studentCode status } } }"
+}
+
+### 13. [Phan 2] Argument + Variable ($id: ID!) -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query ChiTiet($id: ID!) { assignment(id: $id) { title dueDate submissions { studentCode status } } }",
+  "variables": { "id": 2 },
+  "operationName": "ChiTiet"
+}
+
+### 14. [Phan 2] Khong tim thay du lieu (assignment id=99) -> 200 voi data.assignment = null
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignment(id: 99) { title } }"
+}
+
+### 15. [Phan 2] Alias dangMo va daDong -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { dangMo: assignments(isOpen: true) { id title } daDong: assignments(isOpen: false) { id title } }"
+}
+
+### 16. [Phan 2] Mutation submitAssignment thanh cong -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "mutation Nop($a: ID!, $c: String!) { submitAssignment(assignmentId: $a, studentCode: $c) { studentCode status } }",
+  "variables": { "a": 2, "c": "SV003" }
+}
+
+### 17. [Phan 2] Mutation loi nghiep vu (bai 3 da dong) -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "mutation Nop($a: ID!, $c: String!) { submitAssignment(assignmentId: $a, studentCode: $c) { studentCode status } }",
+  "variables": { "a": 3, "c": "SV003" }
+}
+
+### 18. [Phan 2] Loi cu phap (thieu dau '}') -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id }"
+}
+
+### 19. [Phan 2] Loi kiem tra luoc do o kieu con -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { title submissions { score } } }"
+}
