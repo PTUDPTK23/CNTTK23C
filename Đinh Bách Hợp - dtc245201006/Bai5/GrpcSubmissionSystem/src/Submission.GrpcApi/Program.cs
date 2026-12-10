@@ -18,6 +18,10 @@ app.MapPost("/api/submissions", async (
     SubmitAssignmentRequest request,
     GradingService.GradingServiceClient gradingClient) =>
 {
+    // SUA LOI: thieu studentId hoac answerText thi tra 400, khong de Protobuf nem ArgumentNullException (500)
+    if (string.IsNullOrWhiteSpace(request.StudentId) || request.AnswerText is null)
+        return Results.BadRequest(new { error = "Thieu studentId hoac answerText." });
+
     var submission = new StoredSubmission(1001, request.AssignmentId,
         request.StudentId, request.AnswerText);
     try
