@@ -55,6 +55,12 @@ async Task WaitForTcp(int port)
 {
     for (var i = 0; i < 60; i++)
     {
+        foreach (var process in processes.Where(p => p.HasExited))
+        {
+            var stdout = await process.StandardOutput.ReadToEndAsync();
+            var stderr = await process.StandardError.ReadToEndAsync();
+            throw new InvalidOperationException($"Dịch vụ đã thoát ({process.ExitCode}). {stdout} {stderr}");
+        }
         try { using var tcp = new TcpClient(); await tcp.ConnectAsync("localhost", port); return; }
         catch (SocketException) { await Task.Delay(500); }
     }
