@@ -1,0 +1,96 @@
+# Kiểm thử REST API của Submission.GrpcApi (cổng 5000)
+# Lưu ý: REST Client trong VS Code chỉ gửi được HTTP REST tới cổng 5000,
+# KHÔNG gửi trực tiếp được gRPC nhị phân tới cổng 5101 hay 5200.
+# Trước khi chạy Ca 1 - Ca 5, hãy chạy đồng thời:
+#   Terminal 1: dotnet run --project GrpcSubmissionSystem/src/Grading.GrpcService --urls http://localhost:5101
+#   Terminal 2: dotnet run --project GrpcSubmissionSystem/src/Submission.GrpcApi --urls http://localhost:5000
+
+@baseUrl = http://localhost:5000
+
+### Ca 1 - GET /: Kiểm tra Web API Submission.GrpcApi đang chạy (Mong đợi: 200 OK)
+GET {{baseUrl}}/
+
+###
+
+### Ca 2 - POST /api/submissions: Nộp bài hợp lệ (60 ký tự -> Mong đợi: 200 OK, score = 8)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+###
+
+### Ca 3 - POST /api/submissions: Câu trả lời ngắn "ok" (Mong đợi: 200 OK, score = 3)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "ok"
+}
+
+###
+
+### Ca 4 - POST /api/submissions: Thiếu trường answerText (Mong đợi: 400 Bad Request, không để lỗi 500)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+###
+
+### Ca 5 - POST /api/submissions: JSON sai định dạng (Mong đợi: 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "thieu dau ngoac kep va dau phay
+}
+
+###
+
+### Ca 6 - POST /api/submissions: Dịch vụ chấm gRPC bị tắt (Mong đợi: 503 Service Unavailable)
+# LƯU Ý QUAN TRỌNG: Trước khi bấm "Send Request" cho Ca 6,
+# hãy TẮT cửa sổ terminal đang chạy Grading.GrpcService (cổng 5101) bằng Ctrl+C!
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Kiem thu khi dich vu cham bai noi bo bi tat"
+}
+
+###
+
+### Ca 7 (Mở rộng) - POST /api/submissions: Câu trả lời dài >= 80 ký tự (Mong đợi: 200 OK, score = 10)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV002",
+  "answerText": "gRPC su dung giao thuc HTTP/2 va dinh dang nhi phan Protocol Buffers de toi uu giao tiep giua cac dich vu noi bo."
+}
+
+###
+
+### Ca 8 (Mở rộng) - POST /api/submissions: studentId rỗng (Mong đợi: 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "",
+  "answerText": "Noi dung hop le nhung thieu ma sinh vien"
+}
