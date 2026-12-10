@@ -10,6 +10,8 @@ service Calculator {
   rpc Multiply (CalcRequest) returns (CalcReply);
   rpc Divide (CalcRequest) returns (CalcReply);
   rpc MultiplicationTable (TableRequest) returns (stream TableRow);
+  rpc Sqrt (SqrtRequest) returns (CalcReply);
+  rpc Countdown (CountdownRequest) returns (stream CountdownTick);
 }
 
 message CalcRequest {
@@ -29,4 +31,16 @@ message TableRequest {
 message TableRow {
   int32 step = 1;
   string line = 2;
+}
+
+message SqrtRequest {
+  double value = 1;
+}
+
+message CountdownRequest {
+  int32 from = 1;
+}
+
+message CountdownTick {
+  int32 value = 1;
 }
