@@ -1,0 +1,68 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra dich vu API bien dang chay (ky vong: 200 OK)
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le - cau tra loi ro rang >= 40 ky tu (ky vong: 200 OK, score = 8, grader = Grading.GrpcService)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Nop bai hop le - cau tra loi dai >= 80 ky tu (ky vong: 200 OK, score = 10)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC su dung HTTP/2 va Protocol Buffers voi hop dong .proto duy nhat de sinh ma client stub va server stub cho giao tiep noi bo."
+}
+
+### 4. Nop bai hop le - cau tra loi ngan < 12 ky tu (ky vong: 200 OK, score = 3)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "ok"
+}
+
+### 5. Loi nghiep vu - thieu truong answerText (ky vong: 400 Bad Request - da sua loi null Protobuf)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 6. Loi dinh dang - JSON hong (ky vong: 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "thieu dau ngoac
+}
+
+### 7. Lay lich su cham bai cua SV001 qua REST -> gRPC BT1 (ky vong: 200 OK, danh sach cac lan nop)
+GET {{baseUrl}}/api/submissions/history/SV001
+
+### 8. Ghi chu ca pha thu: Tat dich vu Grading.GrpcService (:5101) roi goi lai ca #2
+# Ky vong: 503 Service Unavailable
+# Noi dung ProblemDetails: "Dich vu cham bai khong phan hoi" - "gRPC Unavailable: Error connecting to subchannel."
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Thu nop bai khi Grading.GrpcService o cong 5101 da tat."
+}
