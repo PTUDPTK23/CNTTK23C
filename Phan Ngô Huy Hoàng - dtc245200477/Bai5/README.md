@@ -147,3 +147,35 @@ Phan Ngô Huy Hoàng - dtc245200477/
 - **Nội dung hiển thị:** Gọi trực tiếp `GradeSubmission` tới `http://localhost:5101` trả về `SubmissionId = 1001`, `Score = 8`, `Grader = Grading.GrpcService`; đo kích thước gói tin cho thấy **Yêu cầu: JSON 134 B vs Protobuf 79 B (59%)**, **Phản hồi: JSON 127 B vs Protobuf 84 B (66%)**, **Tổng: JSON 261 B vs Protobuf 163 B (62%)**, kèm chuỗi byte Protobuf dạng hex.
 
 ![Submission.GrpcClient](anh/edusubmit-client.jpg)
+
+---
+
+### 4.6. Phần 3 – BT1 `GetSubmissionHistory` (Lịch sử chấm bài & kiểm tra `InvalidArgument` · Câu hỏi ② ④)
+- **Kết quả của phần nào:** Bài tập cuối chương **BT1 (bắt buộc)** trong `GradingService` và `Submission.GrpcClient` (Bước E8).
+- **Nội dung hiển thị:** Gọi `GetSubmissionHistory("SV001")` trả về danh sách `repeated GradeRecord` gồm 3 bản ghi đã chấm (`8 diem`); gọi `GetSubmissionHistory("")` với `student_id` rỗng bị máy chủ từ chối bằng `InvalidArgument: Thieu student_id.`.
+
+![BT1 GetSubmissionHistory](anh/edusubmit-bt1-history.jpg)
+
+---
+
+### 4.7. Phần 3 – `requests.http` ca hợp lệ `POST /api/submissions` (`200 OK` · Câu hỏi ①)
+- **Kết quả của phần nào:** Tiêu chí 2 (`requests.http` – ca #4 gửi bài có `answerText: "ok"` ở cổng REST `5000`).
+- **Nội dung hiển thị:** `Submission.GrpcApi` nhận JSON, chuyển sang Protobuf gọi `Grading.GrpcService` chấm và trả về `HTTP/1.1 200 OK` với `submissionId: 1002`, `score: 3`, `grader: "Grading.GrpcService"`.
+
+![requests.http 200 OK](anh/edusubmit-requests-ok.jpg)
+
+---
+
+### 4.8. Phần 3 – `requests.http` ca thiếu `answerText` (`400 Bad Request` · Câu hỏi ④ & Sửa lỗi Slide 59)
+- **Kết quả của phần nào:** Tiêu chí 2 (`requests.http` – ca #5 gửi JSON thiếu trường `answerText`) và sửa lỗi `500 ArgumentNullException` của code giáo trình.
+- **Nội dung hiển thị:** API biên kiểm tra đầu vào hợp lệ trước khi tạo `GradeSubmissionRequest`, trả về `HTTP/1.1 400 Bad Request` với `{ "error": "Thieu studentId hoac answerText." }`.
+
+![requests.http 400 Bad Request](anh/edusubmit-requests-400.jpg)
+
+---
+
+### 4.9. Phần 3 – Phá thử tắt `Grading.GrpcService` (`503 Service Unavailable` · Câu hỏi ④)
+- **Kết quả của phần nào:** Tiêu chí 4 – Bảng phá thử ca #1 & `requests.http` ca #9 (tắt `Grading.GrpcService` ở cổng `5101` rồi gửi bài qua cổng REST `5000`).
+- **Nội dung hiển thị:** Terminal dưới hiển thị dịch vụ chấm đã tắt (`Application is shutting down...`); `Submission.GrpcApi` bắt `RpcException` và trả về `HTTP/1.1 503 Service Unavailable` với `"detail": "gRPC Unavailable: Error connecting to subchannel."`.
+
+![Pha thu 503 Service Unavailable](anh/edusubmit-phathu-503.jpg)
