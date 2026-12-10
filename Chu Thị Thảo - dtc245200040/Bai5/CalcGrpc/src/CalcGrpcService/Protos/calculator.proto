@@ -1,0 +1,47 @@
+
+syntax = "proto3";
+
+option csharp_namespace = "CalcGrpc";
+
+package calc;
+
+// Service cung cấp các phép tính và bảng cửu chương.
+service Calculator {
+  // Unary RPC: phép cộng.
+  rpc Add (CalcRequest) returns (CalcReply);
+
+  // Unary RPC: phép trừ.
+  rpc Subtract (CalcRequest) returns (CalcReply);
+
+  // Unary RPC: phép nhân.
+  rpc Multiply (CalcRequest) returns (CalcReply);
+
+  // Unary RPC: phép chia.
+  rpc Divide (CalcRequest) returns (CalcReply);
+
+  // Server streaming RPC: gửi lần lượt các dòng bảng cửu chương.
+  rpc MultiplicationTable (TableRequest) returns (stream TableRow);
+}
+
+// Dữ liệu đầu vào cho các phép tính.
+message CalcRequest {
+  double a = 1;
+  double b = 2;
+}
+
+// Kết quả phép tính.
+message CalcReply {
+  double result = 1;
+}
+
+// Yêu cầu tạo bảng cửu chương.
+message TableRequest {
+  int32 number = 1;
+  int32 delay_ms = 2;
+}
+
+// Một dòng trong bảng cửu chương.
+message TableRow {
+  int32 step = 1;
+  string line = 2;
+}
