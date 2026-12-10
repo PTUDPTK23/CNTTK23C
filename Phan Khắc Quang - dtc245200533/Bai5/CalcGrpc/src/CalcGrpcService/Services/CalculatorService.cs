@@ -25,4 +25,22 @@ public class CalculatorService : Calculator.CalculatorBase
                 StatusCode.InvalidArgument, "Khong the chia cho 0."));
         return Task.FromResult(new CalcReply { Result = request.A / request.B });
     }
+
+    public override async Task MultiplicationTable(
+        TableRequest request,
+        IServerStreamWriter<TableRow> responseStream,
+        ServerCallContext context)
+    {
+        for (var i = 1; i <= 10; i++)
+        {
+            var line = $"{request.Number} x {i} = {request.Number * i}";
+            await responseStream.WriteAsync(new TableRow
+            {
+                Step = i,
+                Line = line
+            });
+            Console.WriteLine($"[Server] da gui dong {i}: {line}");
+            await Task.Delay(request.DelayMs, context.CancellationToken);
+        }
+    }
 }
