@@ -1,0 +1,86 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "1. CalcGrpcService (5200)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build calc",
+      "program": "${workspaceFolder}/CalcGrpc/src/CalcGrpcService/bin/Debug/net10.0/CalcGrpcService.dll",
+      "cwd": "${workspaceFolder}/CalcGrpc/src/CalcGrpcService",
+      "env": { "ASPNETCORE_URLS": "http://localhost:5200" },
+      "console": "integratedTerminal",
+      "serverReadyAction": { "pattern": "Now listening on: (http://\\S+)", "uriFormat": "%s" }
+    },
+    {
+      "name": "2. CalcGrpcClient",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build calc",
+      "program": "${workspaceFolder}/CalcGrpc/src/CalcGrpcClient/bin/Debug/net10.0/CalcGrpcClient.dll",
+      "cwd": "${workspaceFolder}/CalcGrpc/src/CalcGrpcClient",
+      "args": ["http://localhost:5200"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "3. Grading.GrpcService (5101)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build edusubmit",
+      "program": "${workspaceFolder}/GrpcSubmissionSystem/src/Grading.GrpcService/bin/Debug/net10.0/Grading.GrpcService.dll",
+      "cwd": "${workspaceFolder}/GrpcSubmissionSystem/src/Grading.GrpcService",
+      "env": { "ASPNETCORE_URLS": "http://localhost:5101" },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "4. Submission.GrpcApi (5000)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build edusubmit",
+      "program": "${workspaceFolder}/GrpcSubmissionSystem/src/Submission.GrpcApi/bin/Debug/net10.0/Submission.GrpcApi.dll",
+      "cwd": "${workspaceFolder}/GrpcSubmissionSystem/src/Submission.GrpcApi",
+      "env": { "ASPNETCORE_URLS": "http://localhost:5000" },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "5. Submission.GrpcClient - demo",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build edusubmit",
+      "program": "${workspaceFolder}/GrpcSubmissionSystem/src/Submission.GrpcClient/bin/Debug/net10.0/Submission.GrpcClient.dll",
+      "cwd": "${workspaceFolder}/GrpcSubmissionSystem/src/Submission.GrpcClient",
+      "args": ["demo"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "6. Submission.GrpcClient - BT2 watch",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build edusubmit",
+      "program": "${workspaceFolder}/GrpcSubmissionSystem/src/Submission.GrpcClient/bin/Debug/net10.0/Submission.GrpcClient.dll",
+      "cwd": "${workspaceFolder}/GrpcSubmissionSystem/src/Submission.GrpcClient",
+      "args": ["watch"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "7. Submission.GrpcClient - BT3 bench",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build edusubmit",
+      "program": "${workspaceFolder}/GrpcSubmissionSystem/src/Submission.GrpcClient/bin/Debug/net10.0/Submission.GrpcClient.dll",
+      "cwd": "${workspaceFolder}/GrpcSubmissionSystem/src/Submission.GrpcClient",
+      "args": ["bench"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "8. Submission.GrpcClient - BT4 notify",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build edusubmit",
+      "program": "${workspaceFolder}/GrpcSubmissionSystem/src/Submission.GrpcClient/bin/Debug/net10.0/Submission.GrpcClient.dll",
+      "cwd": "${workspaceFolder}/GrpcSubmissionSystem/src/Submission.GrpcClient",
+      "args": ["notify"],
+      "console": "integratedTerminal"
+    }
+  ]
+}
