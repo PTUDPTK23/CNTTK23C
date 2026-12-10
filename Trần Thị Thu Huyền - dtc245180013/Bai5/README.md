@@ -190,7 +190,7 @@ Chạy bộ kiểm tra 24 ca từ thư mục `KiemThu`:
 dotnet run --project KiemThu/KichBanTest.csproj -- --calc
 ```
 
-Kịch bản tự bật/tắt các dịch vụ cần thiết, kiểm tra CalcGrpc, REST/gRPC EduSubmit, lịch sử, hai luồng streaming, thông báo và lỗi HTTP 503. Máy cần có .NET SDK 11.0; nếu cổng 5000, 5001, 5101 hoặc 5200 đang được sử dụng thì đóng dịch vụ cũ trước khi chạy.
+Kịch bản được thiết kế để tự bật/tắt các dịch vụ cần thiết, kiểm tra CalcGrpc, REST/gRPC EduSubmit, lịch sử, hai luồng streaming, thông báo và lỗi HTTP 503. Máy cần có .NET SDK 11.0; nếu cổng 5000, 5001, 5101 hoặc 5200 đang được sử dụng thì đóng dịch vụ cũ trước khi chạy. Lần thử trong môi trường Codex dừng tại bước chờ cổng gRPC 5200 nên chưa xác nhận đủ 24 ca; cần chạy lại tại máy trước khi nộp chính thức.
 
 | Tiêu chí | Điểm | Đối chiếu |
 |---|---:|---|
@@ -200,4 +200,4 @@ Kịch bản tự bật/tắt các dịch vụ cần thiết, kiểm tra CalcGrp
 | 4. Phá thử | 1 | Có 5 ca nêu thao tác, dự đoán, kết quả và giải thích, gồm lỗi 503, JSON sai, thiếu nội dung, chia 0 và hết deadline. |
 | 5. Git & PR | 1 | Bài đã được đẩy lên fork và mở PR [#183](https://github.com/PTUDPTK23/CNTTK23C/pull/183), tiêu đề đúng mẫu, chỉ thay đổi thư mục của sinh viên. PR hiện có 1 commit; hướng dẫn yêu cầu tối thiểu 8 commit nên tiêu chí Git chưa đủ cho đến khi bổ sung các commit theo từng bước. Không có `bin/obj` trong danh sách tệp đã nộp. |
 
-**Kết luận:** Nội dung bài và PR đã được nộp; các phần chạy, REST, giải thích và phá thử có đủ nội dung. Phần còn thiếu theo slide là tối thiểu 8 commit. Bộ tự kiểm tra 24 ca đã được thêm; lệnh kiểm thử theo yêu cầu có thể chạy trên máy có NuGet kết nối được.
+**Kết luận:** Nội dung bài và PR đã được nộp; các phần chạy, REST, giải thích và phá thử có đủ nội dung. Phần còn thiếu theo slide là tối thiểu 8 commit. Bộ tự kiểm tra 24 ca đã được thêm nhưng chưa chạy hoàn tất trong môi trường Codex; cần chạy lại và lưu kết quả trước khi chốt tiêu chí chạy.
