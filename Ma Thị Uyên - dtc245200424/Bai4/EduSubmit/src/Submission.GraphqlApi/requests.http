@@ -1,0 +1,52 @@
+@host = http://localhost:5000
+
+### 1. GET / - thong tin dich vu
+GET {{host}}/
+
+### 2. Truy van hop le - danh sach cho sinh vien
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id title isOpen } }" }
+
+### 3. Truy van hop le - bang dieu khien giang vien
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id title dueDate submissionCount } }" }
+
+### 4. Truong khong ho tro score -> 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id score } }" }
+
+### 5. Truong khong ho tro maxPoints -> 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id title maxPoints } }" }
+
+### 6. Truy van rong -> 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "" }
+
+### 7. Sai dang truy van -> 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "this is invalid" }
+
+### 8. Truong description hop le -> 200
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { description } }" }
+
+### 9. Truong lap bi rut gon -> 200
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { assignments { id id title } }" }
