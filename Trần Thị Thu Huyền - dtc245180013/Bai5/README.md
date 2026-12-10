@@ -11,7 +11,7 @@ Báo cáo tổng hợp đầy đủ **Bài 1 (`CalcGrpc`)** và **Bài 2 (`GrpcS
 
 ### Bước 1 (Slide 32): Tạo solution hai project và cài gói gRPC
 - Tạo `CalcGrpc.slnx`, `CalcGrpcService` (`web`, `Grpc.AspNetCore 2.85.0`), `CalcGrpcClient` (`console`, `Google.Protobuf 3.37.0`, `Grpc.Net.Client 2.85.0`, `Grpc.Tools 2.86.0`), `.gitignore`.
-- `dotnet build` → `0 Error(s)`, commit `6c39e89` (`Bai5 - B1: tao solution`).
+- `dotnet build` → `0 Error(s)`, commit `939a265` (`Bai5 - B1: tao solution`).
 
 ![B1](minh_chung/Bai1_CalcGrpc/B1_tao_solution.png)
 
@@ -23,7 +23,7 @@ Báo cáo tổng hợp đầy đủ **Bài 1 (`CalcGrpc`)** và **Bài 2 (`GrpcS
 ### Bước 3 (Slide 34): Khai báo `<Protobuf>` trong `.csproj` và sinh mã
 - `CalcGrpcService.csproj`: `GrpcServices="Server"`
 - `CalcGrpcClient.csproj`: `GrpcServices="Client"`
-- `dotnet build` sinh `Calculator.cs` và `CalculatorGrpc.cs` trong `obj/Debug/net11.0/`, commit `619f31b` (`Bai5 - B3: sinh ma tu proto`).
+- `dotnet build` sinh `Calculator.cs` và `CalculatorGrpc.cs` trong `obj/Debug/net11.0/`, commit `114c1ea` (`Bai5 - B3: sinh ma tu proto`).
 
 ![B3](minh_chung/Bai1_CalcGrpc/B3_sinh_ma_proto.png)
 
@@ -42,7 +42,7 @@ Báo cáo tổng hợp đầy đủ **Bài 1 (`CalcGrpc`)** và **Bài 2 (`GrpcS
 - Unary: `Add(10, 20) = 30`, `Multiply(7, 8) = 56`, `Divide(100, 4) = 25`.
 - Lỗi / Deadline / Hủy: `InvalidArgument`, `DeadlineExceeded`, `Cancelled`.
 - Server streaming: bảng 7 đủ 10 dòng; bảng 9 dừng sau 4 dòng do deadline `700 ms`.
-- Commit `e5b0c37` (`Bai5 - B6: may khach goi unary`) và `9e0aad6` (`Bai5 - B8: server streaming`).
+- Commit `50947a1` (`Bai5 - B6: may khach goi unary`) và `f659b75` (`Bai5 - B8: server streaming`).
 
 ![B6-B8 Client](minh_chung/Bai1_CalcGrpc/B6_B8_client_output.png)
 
@@ -57,26 +57,26 @@ Báo cáo tổng hợp đầy đủ **Bài 1 (`CalcGrpc`)** và **Bài 2 (`GrpcS
 
 ### E1 (Slide 52): Tạo solution 3 project và cài gói gRPC
 - Tạo `GrpcSubmissionSystem.slnx`, `Grading.GrpcService` (`web`, cổng `5101`, `Grpc.AspNetCore 2.85.0`), `Submission.GrpcApi` (`web`, cổng `5000`, `Google.Protobuf`, `Grpc.Net.Client`, `Grpc.Tools`), `Submission.GrpcClient` (`console`, bộ 3 gói client), `.gitignore`.
-- `dotnet build GrpcSubmissionSystem.slnx` → `0 Error(s)`, commit `7a4e2b2` (`Bai5 - E1: tao solution`).
+- `dotnet build GrpcSubmissionSystem.slnx` → `0 Error(s)`, commit `4b7fb0e` (`Bai5 - E1: tao solution`).
 
 ![E1](minh_chung/Bai2_EduSubmit/E1_tao_solution.png)
 
 ### E2 (Slide 53): Hợp đồng `grading.proto` và `<Protobuf>`
 - Tệp `GrpcSubmissionSystem/src/Grading.GrpcService/Protos/grading.proto` (`package edusubmit.grading;`, `option csharp_namespace = "EduSubmit.Grpc";`, `rpc GradeSubmission`).
-- Khai báo `<Protobuf>` (`Server` cho `Grading.GrpcService`, `Client` cho `Submission.GrpcApi` và `Submission.GrpcClient`), sinh `Grading.cs` & `GradingGrpc.cs`, commit `8fd3d84` (`Bai5 - E2: grading.proto`).
+- Khai báo `<Protobuf>` (`Server` cho `Grading.GrpcService`, `Client` cho `Submission.GrpcApi` và `Submission.GrpcClient`), sinh `Grading.cs` & `GradingGrpc.cs`, commit `b25fde1` (`Bai5 - E2: grading.proto`).
 
 ![E2](minh_chung/Bai2_EduSubmit/E2_grading_proto.png)
 
 ### E3 (Slide 54): Dịch vụ chấm bài `GradingService` + HTTP/2
 - `GradingService` kế thừa `EduSubmit.Grpc.GradingService.GradingServiceBase`, chấm điểm theo độ dài `AnswerText.Trim()` (`>=80 -> 10`, `>=40 -> 8`, `>=12 -> 6`, còn lại `3`).
-- `appsettings.json` cấu hình `"Kestrel": { "EndpointDefaults": { "Protocols": "Http2" } }`, chạy `:5101`, commit `27ac9d4` (`Bai5 - E3: GradingService`).
+- `appsettings.json` cấu hình `"Kestrel": { "EndpointDefaults": { "Protocols": "Http2" } }`, chạy `:5101`, commit `20c3bd3` (`Bai5 - E3: GradingService`).
 
 ![E3](minh_chung/Bai2_EduSubmit/E3_grading_service.png)
 
 ### E4–E5 (Slide 55–56, 59): `Submission.GrpcApi` — DI & `POST /api/submissions`
 - Đăng ký `GrpcChannel` và `GradingService.GradingServiceClient` (`AddSingleton`) từ `"GradingUrl": "http://localhost:5101"`.
 - `POST /api/submissions` chuyển JSON sang `GradeSubmissionRequest` (xử lý `request.AnswerText ?? ""` tránh `ArgumentNullException`), đặt `deadline: DateTime.UtcNow.AddSeconds(3)`, bắt `RpcException` trả `503`.
-- Commit `565017b` (`Bai5 - E4: GrpcChannel DI`) và `7c879fb` (`Bai5 - E5: POST api submissions`).
+- Commit `e2ff9dc` (`Bai5 - E4: GrpcChannel DI`) và `1d0f6b4` (`Bai5 - E5: POST api submissions`).
 
 ![E4-E5](minh_chung/Bai2_EduSubmit/E4_E5_submission_api.png)
 
@@ -92,14 +92,14 @@ Báo cáo tổng hợp đầy đủ **Bài 1 (`CalcGrpc`)** và **Bài 2 (`GrpcS
 - Yêu cầu: `JSON 134 B | Protobuf 79 B (59,0%)`
 - Phản hồi: `JSON 127 B | Protobuf 84 B (66,1%)`
 - Tổng: `JSON 261 B | Protobuf 163 B (62,5%)`
-- Commit `a87b868` (`Bai5 - E7: do JSON va Protobuf`).
+- Commit `db45adc` (`Bai5 - E7: do JSON va Protobuf`).
 
 ![E7](minh_chung/Bai2_EduSubmit/E7_do_json_protobuf.png)
 
 ### E8 (Slide 59, 63): Phá thử `503` & `requests.http`
 - Tắt `Grading.GrpcService` (`:5101`) rồi gọi `POST /api/submissions` → `503 ServiceUnavailable`.
 - JSON hỏng → `400 BadRequest`.
-- Tạo `GrpcSubmissionSystem/requests.http` (7 ca kiểm thử), commit `27d85ad` (`Bai5 - E8: pha thu va requests.http`).
+- Tạo `GrpcSubmissionSystem/requests.http` (7 ca kiểm thử), commit `383d420` (`Bai5 - E8: pha thu va requests.http`).
 
 ![E8](minh_chung/Bai2_EduSubmit/E8_pha_thu_503.png)
 
@@ -198,6 +198,6 @@ Kịch bản được thiết kế để tự bật/tắt các dịch vụ cần
 | 2. `requests.http` | 2 | Có 7 ca: GET `/`, nộp bài thường/ngắn/dài, thiếu `answerText`, JSON sai và hướng dẫn thử lỗi 503. |
 | 3. Giải thích | 2 | README giải thích ranh giới REST/gRPC, unary/streaming, hợp đồng `.proto`, JSON/Protobuf và kích thước payload. |
 | 4. Phá thử | 1 | Có 5 ca nêu thao tác, dự đoán, kết quả và giải thích, gồm lỗi 503, JSON sai, thiếu nội dung, chia 0 và hết deadline. |
-| 5. Git & PR | 1 | Bài đã được đẩy lên fork và mở PR [#183](https://github.com/PTUDPTK23/CNTTK23C/pull/183), tiêu đề đúng mẫu, chỉ thay đổi thư mục của sinh viên. PR hiện có 1 commit; hướng dẫn yêu cầu tối thiểu 8 commit nên tiêu chí Git chưa đủ cho đến khi bổ sung các commit theo từng bước. Không có `bin/obj` trong danh sách tệp đã nộp. |
+| 5. Git & PR | 1 | Bài đã được đẩy lên fork và mở PR [#183](https://github.com/PTUDPTK23/CNTTK23C/pull/183), tiêu đề đúng mẫu, chỉ thay đổi thư mục của sinh viên. Nhánh PR hiện có 12 commit (đáp ứng mức tối thiểu 8 commit). Không có `bin/obj` trong danh sách tệp đã nộp. |
 
-**Kết luận:** Nội dung bài và PR đã được nộp; các phần chạy, REST, giải thích và phá thử có đủ nội dung. Phần còn thiếu theo slide là tối thiểu 8 commit. Bộ tự kiểm tra 24 ca đã được thêm nhưng chưa chạy hoàn tất trong môi trường Codex; cần chạy lại và lưu kết quả trước khi chốt tiêu chí chạy.
+**Kết luận:** Nội dung bài đã được nộp qua PR; nhánh PR có 12 commit, đáp ứng yêu cầu tối thiểu 8 commit. README ghi rõ các phần chạy, REST, giải thích và phá thử. Bộ tự kiểm tra 24 ca đã được thêm nhưng chưa chạy hoàn tất trong môi trường Codex, nên tiêu chí chạy 24 ca chưa được xác nhận bằng lần chạy này.
