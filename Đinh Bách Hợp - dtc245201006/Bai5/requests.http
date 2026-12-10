@@ -1,0 +1,37 @@
+@host = http://localhost:5000
+
+### 1. GET / - kiem tra API dang chay
+GET {{host}}/
+
+### 2. Nop bai dung -> 200, score 8
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}
+
+### 3. Cau tra loi ngan -> 200, score 3
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+
+### 4. Thieu answerText -> 400
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001"}
+
+### 5. JSON hong -> 400
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,
+
+### 6. GET vao endpoint POST -> 405
+GET {{host}}/api/submissions
+
+### 7. Tat Grading.GrpcService roi gui lai -> 503 (gRPC Unavailable)
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}
