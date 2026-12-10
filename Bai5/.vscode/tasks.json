@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build calc",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/CalcGrpc/CalcGrpc.slnx"],
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    },
+    {
+      "label": "build edusubmit",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/GrpcSubmissionSystem/GrpcSubmissionSystem.slnx"],
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    }
+  ]
+}
