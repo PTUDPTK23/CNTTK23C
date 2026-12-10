@@ -1,0 +1,71 @@
+@apiUrl = http://localhost:5000
+
+### 1. Kiem tra cong REST (GET /) -> 200 OK
+GET {{apiUrl}}/
+
+### 2. Nop bai hop le (>= 40 ky tu -> 8 diem, grader: Grading.GrpcService)
+POST {{apiUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Cau tra loi dai (>= 80 ky tu -> 10 diem)
+POST {{apiUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC su dung HTTP/2 va Protocol Buffers de giao tiep noi bo giua cac dich vu voi do tre thap, kieu du lieu chat che va ho tro streaming."
+}
+
+### 4. Cau tra loi ngan (< 12 ky tu -> 3 diem)
+POST {{apiUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "ok"
+}
+
+### 5. Thieu answerText -> 400 Bad Request (da sua loi 500 ArgumentNullException)
+POST {{apiUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 6. JSON hong cu phap -> 400 Bad Request
+POST {{apiUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "thieu dau ngoac dong"
+
+### 7. Thieu Content-Type -> 415 Unsupported Media Type
+POST {{apiUrl}}/api/submissions
+
+{"assignmentId":1,"studentId":"SV001","answerText":"test thieu header"}
+
+### 8. Sai phuong thuc HTTP (GET /api/submissions) -> 405 Method Not Allowed
+GET {{apiUrl}}/api/submissions
+
+### 9. (Pha thu) Tat Grading.GrpcService (cong 5101) roi chay lai ca #2 -> 503 Service Unavailable
+# Luu y: Tat terminal dang chay Grading.GrpcService truoc khi bam Send Request o day.
+POST {{apiUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Thu nghiem khi dich vu cham bai noi bo bi tat."
+}
