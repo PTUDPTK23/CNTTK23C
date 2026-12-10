@@ -67,3 +67,23 @@ catch (RpcException ex)
 {
     Console.WriteLine($"-> Loi RPC: {ex.StatusCode} sau {count} dong");
 }
+var sqrt = await client.SqrtAsync(new SqrtRequest { Value = 16 });
+Console.WriteLine($"Sqrt(16) = {sqrt.Result}");
+
+try { await client.SqrtAsync(new SqrtRequest { Value = -4 }); }
+catch (RpcException ex)
+{
+    Console.WriteLine($"Sqrt(-4) -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}");
+}
+
+try
+{
+    using var call3 = client.Countdown(new CountdownRequest { From = 5 },
+        deadline: DateTime.UtcNow.AddSeconds(2.5));
+    await foreach (var tick in call3.ResponseStream.ReadAllAsync())
+        Console.WriteLine($"Countdown: {tick.Value}");
+}
+catch (RpcException ex)
+{
+    Console.WriteLine($"Countdown -> Loi RPC: {ex.StatusCode}");
+}

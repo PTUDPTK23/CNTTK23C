@@ -39,4 +39,21 @@ public class CalculatorService : Calculator.CalculatorBase
             await Task.Delay(request.DelayMs, context.CancellationToken);
         }
     }
+        public override Task<CalcReply> Sqrt(SqrtRequest request, ServerCallContext context)
+    {
+        if (request.Value < 0)
+            throw new RpcException(new Status(
+                StatusCode.InvalidArgument, "So am khong co can bac hai."));
+        return Task.FromResult(new CalcReply { Result = Math.Sqrt(request.Value) });
+    }
+
+    public override async Task Countdown(CountdownRequest request,
+        IServerStreamWriter<CountdownTick> responseStream, ServerCallContext context)
+    {
+        for (var i = request.From; i >= 0; i--)
+        {
+            await responseStream.WriteAsync(new CountdownTick { Value = i });
+            await Task.Delay(1000, context.CancellationToken);
+        }
+    }
 }
