@@ -3,7 +3,7 @@ option csharp_namespace = "CalcGrpc";
 package calc;
 
 service Calculator {
-  rpc Add      (CalcRequest) returns (CalcReply);
+  rpc Add    (CalcRequest) returns (CalcReply);
   rpc Subtract (CalcRequest) returns (CalcReply);
   rpc Multiply (CalcRequest) returns (CalcReply);
   rpc Divide   (CalcRequest) returns (CalcReply);
