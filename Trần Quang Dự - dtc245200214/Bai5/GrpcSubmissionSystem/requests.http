@@ -1,0 +1,37 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiểm tra trạng thái API nộp bài
+GET {{baseUrl}}/
+
+### 2. Nộp bài thành công (Bài 1 - câu trả lời đầy đủ -> 8 điểm)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Nộp bài ngắn (< 12 ký tự -> 3 điểm)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "Em nop bai"
+}
+
+### 4. Nộp bài thiếu nội dung (Lỗi 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": ""
+}
+
+### 5. Lấy lịch sử chấm bài của sinh viên SV001 (BT1 - GetSubmissionHistory)
+GET {{baseUrl}}/api/submissions/history/SV001
