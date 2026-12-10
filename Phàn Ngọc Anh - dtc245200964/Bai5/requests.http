@@ -1,0 +1,66 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra API dang chay (mong doi: 200 OK)
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le - cau tra loi >= 40 ky tu (mong doi: 200 OK, score = 8, grader = Grading.GrpcService)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Nop bai cau tra loi ngan < 12 ky tu (mong doi: 200 OK, score = 3)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "ok"
+}
+
+### 4. Nop bai cau tra loi dai >= 80 ky tu (mong doi: 200 OK, score = 10)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV002",
+  "answerText": "gRPC su dung giao thuc HTTP/2 de ghep kenh va Protocol Buffers dang nhi phan giup giao tiep noi bo nhanh va chat che."
+}
+
+### 5. Tra cuu lich su cham bai qua gRPC - BT1 (mong doi: 200 OK, danh sach bai cua SV001)
+GET {{baseUrl}}/api/submissions/history/SV001
+
+### 6. Thieu truong answerText (mong doi: 400 Bad Request - da sua loi 500 ArgumentNullException)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 7. JSON sai cu phap (mong doi: 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "thieu dau ngoac
+
+### 8. Ca pha thu: Tat Grading.GrpcService (cong 5101) roi chay lai ca nay
+# Ket qua mong doi: 503 Service Unavailable ("Dich vu cham bai khong phan hoi - gRPC Unavailable")
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Kiem tra khi dich vu cham bai noi bo bi tat."
+}
