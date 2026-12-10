@@ -14,5 +14,7 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
   </ItemGroup>
-
+<ItemGroup>
+    <Protobuf Include="..\Grading.GrpcService\Protos\grading.proto" GrpcServices="Client" />
+  </ItemGroup>
 </Project>
