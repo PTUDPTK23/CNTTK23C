@@ -42,14 +42,14 @@ catch (RpcException ex) when (ex.StatusCode == StatusCode.DeadlineExceeded)
     Console.WriteLine($"Loi deadline qua han -> {ex.StatusCode}");
 }
 
-using (var badChannel = GrpcChannel.ForAddress("http://localhost:5999"))
+using (var badChannel = GrpcChannel.ForAddress("http://127.0.0.1:5999"))
 {
     var badClient = new GradingService.GradingServiceClient(badChannel);
     try
     {
         await badClient.GradeSubmissionAsync(
             sampleReq,
-            deadline: DateTime.UtcNow.AddSeconds(2));
+            deadline: DateTime.UtcNow.AddSeconds(5));
     }
     catch (RpcException ex)
     {
@@ -96,3 +96,49 @@ Console.WriteLine("Giai thich ngan:");
 Console.WriteLine("- Protobuf nho hon JSON vi ma hoa nhi phan va KHONG gui ten truong (chi gui so thu tu truong + kieu day + gia tri).");
 Console.WriteLine("- Khong duoc tuy y doi so thu tu truong trong .proto vi hai ben giai ma dua tren field number, doi se lech/hong du lieu.");
 Console.WriteLine("- gRPC khong luon nhanh hon REST trong moi tinh huong (vi du goi tuan tu goi nho tren cung may localhost do chi phi framing HTTP/2 + HPACK).");
+
+Console.WriteLine();
+Console.WriteLine("=== 4. BT1: KIEM THU GetSubmissionHistory ===");
+
+// Nộp thêm bài cho SV002 và bài thứ 2 cho SV001 để kiểm tra tách biệt lịch sử
+await gradingClient.GradeSubmissionAsync(new GradeSubmissionRequest
+{
+    SubmissionId = 1002,
+    AssignmentId = 1,
+    StudentId = "SV002",
+    AnswerText = "ok"
+});
+
+await gradingClient.GradeSubmissionAsync(new GradeSubmissionRequest
+{
+    SubmissionId = 1003,
+    AssignmentId = 2,
+    StudentId = "SV001",
+    AnswerText = "gRPC dung HTTP/2 va Protocol Buffers de tao kenh truyen nhi phan hieu nang cao giua cac dich vu noi bo."
+});
+
+var sv001History = await gradingClient.GetSubmissionHistoryAsync(new HistoryRequest { StudentId = "SV001" });
+Console.WriteLine($"Lich su SV001 ({sv001History.Records.Count} bai):");
+foreach (var rec in sv001History.Records)
+{
+    Console.WriteLine($"  - Bai {rec.SubmissionId} | BT {rec.AssignmentId} | SV {rec.StudentId} | {rec.Score} diem | {rec.GradedAt} | {rec.Feedback}");
+}
+
+var sv002History = await gradingClient.GetSubmissionHistoryAsync(new HistoryRequest { StudentId = "SV002" });
+Console.WriteLine($"Lich su SV002 ({sv002History.Records.Count} bai):");
+foreach (var rec in sv002History.Records)
+{
+    Console.WriteLine($"  - Bai {rec.SubmissionId} | BT {rec.AssignmentId} | SV {rec.StudentId} | {rec.Score} diem | {rec.GradedAt} | {rec.Feedback}");
+}
+
+var sv999History = await gradingClient.GetSubmissionHistoryAsync(new HistoryRequest { StudentId = "SV999" });
+Console.WriteLine($"Lich su SV999 (chua nop bai): {sv999History.Records.Count} bai (danh sach rong)");
+
+try
+{
+    await gradingClient.GetSubmissionHistoryAsync(new HistoryRequest { StudentId = "" });
+}
+catch (RpcException ex) when (ex.StatusCode == StatusCode.InvalidArgument)
+{
+    Console.WriteLine($"Truy van student_id rong -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}");
+}
