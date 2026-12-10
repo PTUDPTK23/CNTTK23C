@@ -40,7 +40,15 @@ public class CalculatorService : Calculator.CalculatorBase
                 Line = line
             });
             Console.WriteLine($"[Server] da gui dong {i}: {line}");
-            await Task.Delay(request.DelayMs, context.CancellationToken);
+            try
+            {
+                await Task.Delay(request.DelayMs, context.CancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                Console.WriteLine("[Server] Service method MultiplicationTable canceled");
+                throw;
+            }
         }
     }
 }
