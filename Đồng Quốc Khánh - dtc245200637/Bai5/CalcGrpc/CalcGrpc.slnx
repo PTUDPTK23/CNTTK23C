@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CalcGrpcService/CalcGrpcService.csproj" />
+    <Project Path="src/CalcGrpcClient/CalcGrpcClient.csproj" />
+  </Folder>
+</Solution>
