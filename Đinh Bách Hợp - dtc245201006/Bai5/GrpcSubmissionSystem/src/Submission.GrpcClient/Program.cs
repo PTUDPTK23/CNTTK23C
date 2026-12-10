@@ -38,3 +38,15 @@ Console.WriteLine($"Tong    : JSON {jsReq + jsRep,4} | Protobuf {pbReq + pbRep,4
 Console.WriteLine($"Protobuf nho hon khoang {100 - 100.0 * (pbReq + pbRep) / (jsReq + jsRep):F0}%");
 Console.WriteLine();
 Console.WriteLine("Protobuf (hex): " + Convert.ToHexString(req.ToByteArray()));
+
+// BT1: GetSubmissionHistory
+Console.WriteLine();
+Console.WriteLine("BT1 - GetSubmissionHistory(SV001)");
+var history = await grading.GetSubmissionHistoryAsync(new HistoryRequest { StudentId = "SV001" });
+foreach (var r in history.Records)
+    Console.WriteLine($"  bai {r.SubmissionId}: {r.Score} diem luc {r.GradedAt}");
+try { await grading.GetSubmissionHistoryAsync(new HistoryRequest { StudentId = "" }); }
+catch (Grpc.Core.RpcException ex)
+{
+    Console.WriteLine($"  student_id rong -> {ex.StatusCode}: {ex.Status.Detail}");
+}
