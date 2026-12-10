@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SubmissionApi/SubmissionApi.csproj" />
+    <Project Path="src/SubmissionClient/SubmissionClient.csproj" />
+  </Folder>
+</Solution>
