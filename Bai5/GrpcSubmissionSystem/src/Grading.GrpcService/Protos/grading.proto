@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+option csharp_namespace = "EduSubmit.Grpc";
+
+package edusubmit.grading;
+
+// Hop dong giua Submission.GrpcApi (client) va Grading.GrpcService (server).
+service GradingService {
+  // Unary bat buoc cua bai hoc.
+  rpc GradeSubmission (GradeSubmissionRequest) returns (GradeSubmissionReply);
+
+  // BT1: lich su cham bai cua mot sinh vien (unary, tra repeated).
+  rpc GetSubmissionHistory (HistoryRequest) returns (HistoryReply);
+
+  // BT2: theo doi bai vua cham cua dung sinh vien (server streaming).
+  rpc WatchSubmissions (WatchRequest) returns (stream GradeRecord);
+}
+
+message GradeSubmissionRequest {
+  int32 submission_id = 1;
+  int32 assignment_id = 2;
+  string student_id = 3;
+  string answer_text = 4;
+}
+
+message GradeSubmissionReply {
+  int32 submission_id = 1;
+  int32 score = 2;
+  string feedback = 3;
+  string grader = 4;
+}
+
+// BT1 - dung dung ten va so thu tu theo de bai.
+message HistoryRequest {
+  string student_id = 1;
+}
+
+message HistoryReply {
+  string student_id = 1;
+  repeated GradeRecord records = 2;
+}
+
+message GradeRecord {
+  int32 submission_id = 1;
+  int32 assignment_id = 2;
+  string student_id = 3;
+  int32 score = 4;
+  string feedback = 5;
+  string graded_at = 6;
+}
+
+// BT2 - dieu kien loc luong theo sinh vien.
+message WatchRequest {
+  string student_id = 1;
+}
