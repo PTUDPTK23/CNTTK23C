@@ -1,0 +1,70 @@
+@host = http://localhost:5000
+
+### 1. GET / - kiem tra Submission.GrpcApi dang chay
+GET {{host}}/
+
+### 2. Nop bai dung -> 200, score 8, grader Grading.GrpcService
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Cau tra loi ngan (< 12 ky tu) -> 200, score 3
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "ok"
+}
+
+### 4. Cau tra loi 80 ky tu -> 200, score 10
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+}
+
+### 5. Thieu answerText -> 400 (da sua loi 500 cua giao trinh)
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 6. JSON hong -> 400
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1,
+
+### 7. Thieu Content-Type -> 415
+POST {{host}}/api/submissions
+
+{"assignmentId":1,"studentId":"SV001","answerText":"abc"}
+
+### 8. Sai phuong thuc GET -> 405
+GET {{host}}/api/submissions
+
+### 9. Ca tat dich vu cham (chay thu cong)
+# Tat cua so Grading.GrpcService (Ctrl+C) roi gui lai ca so 2.
+# Ket qua mong doi: 503 "Dich vu cham bai khong phan hoi",
+# detail "gRPC Unavailable: ..." hoac "gRPC DeadlineExceeded" (deadline 3 giay).
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
