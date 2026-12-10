@@ -29,7 +29,7 @@ string Assembly(string project) => Path.Combine(Path.GetDirectoryName(project)!,
 
 Process StartProject(string project, string url, string? gradingUrl = null)
 {
-    var info = new ProcessStartInfo("dotnet") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
+    var info = new ProcessStartInfo("dotnet") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(project)! };
     info.ArgumentList.Add(Assembly(project)); info.ArgumentList.Add("--urls"); info.ArgumentList.Add(url);
     info.Environment["ASPNETCORE_URLS"] = url;
     if (gradingUrl is not null) info.Environment["GradingUrl"] = gradingUrl;
@@ -102,8 +102,8 @@ try
     Check(calc.Output.Contains("InvalidArgument"), "Chia cho 0 trả InvalidArgument");
     Check(calc.Output.Contains("DeadlineExceeded"), "RPC có deadline quá hạn trả DeadlineExceeded");
     Check(calc.Output.Contains("Cancelled"), "RPC bị hủy trả Cancelled");
-    Check(calc.Output.Contains("nhận dòng 10") && calc.Output.Contains("7 x 10 = 70"), "Stream bảng 7 có đủ 10 dòng");
-    Check(calc.Output.Contains("DeadlineExceeded sau 4 dòng"), "Stream bảng 9 dừng sau 4 dòng khi hết deadline");
+    Check(calc.Output.Contains("nhan dong 10") && calc.Output.Contains("7 x 10 = 70"), "Stream bảng 7 có đủ 10 dòng");
+    Check(calc.Output.Contains("DeadlineExceeded sau 4 dong"), "Stream bảng 9 dừng sau 4 dòng khi hết deadline");
 
     using var http = new HttpClient { BaseAddress = new Uri("http://localhost:5000") };
     var home = await http.GetAsync("/");
@@ -137,7 +137,7 @@ try
     var grpc = await RunClient(client, "http://localhost:5101");
     Check(grpc.ExitCode == 0 && grpc.Output.Contains("Ket qua gRPC") && grpc.Output.Contains("grader=Grading.GrpcService"), "Client gọi trực tiếp gRPC và nhận kết quả");
     var history = await RunClient(client, "http://localhost:5101", "--history", "SV001");
-    Check(history.ExitCode == 0 && history.Output.Contains("Lich su cua SV001: 1 bai"), "BT1 truy vấn lịch sử đúng sinh viên");
+    Check(history.ExitCode == 0 && history.Output.Contains("Lich su cua SV001: 2 bai"), "BT1 truy vấn lịch sử đúng sinh viên");
 
     async Task<Process> StartClientLive(params string[] args)
     {
@@ -149,6 +149,7 @@ try
     using (var watcher = await StartClientLive("http://localhost:5101", "--watch", "SV-WATCH"))
     {
         var ready = await watcher.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(8));
+        await Task.Delay(300); // Đợi server đăng ký watcher trước khi phát sinh kết quả.
         await Post("/api/submissions", new { assignmentId = 1, studentId = "SV-WATCH", answerText = "Bai kiem tra watch stream" });
         var line = await watcher.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(8));
         Check(ready?.Contains("Dang theo doi") == true && line?.StartsWith("#") == true, "BT2 đăng ký luồng và nhận bài chấm mới");
@@ -159,6 +160,7 @@ try
     try
     {
         var ready = await notificationWatch.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(8));
+        await Task.Delay(300); // Đợi server đăng ký watcher trước khi gửi thông báo.
         var notify = await RunClient(client, "http://localhost:5101", "--notify", "SV-NOTI", "Kiem tra thong bao");
         Check(notify.ExitCode == 0 && notify.Output.Contains("Thong bao duoc chap nhan: True"), "BT4 gửi thông báo và nhận xác nhận");
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));

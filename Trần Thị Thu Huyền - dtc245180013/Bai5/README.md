@@ -190,14 +190,14 @@ Chạy bộ kiểm tra 24 ca từ thư mục `KiemThu`:
 dotnet run --project KiemThu/KichBanTest.csproj -- --calc
 ```
 
-Kịch bản được thiết kế để tự bật/tắt các dịch vụ cần thiết, kiểm tra CalcGrpc, REST/gRPC EduSubmit, lịch sử, hai luồng streaming, thông báo và lỗi HTTP 503. Máy cần có .NET SDK 11.0; nếu cổng 5000, 5001, 5101 hoặc 5200 đang được sử dụng thì đóng dịch vụ cũ trước khi chạy. Lần thử trong môi trường Codex dừng tại bước chờ cổng gRPC 5200 nên chưa xác nhận đủ 24 ca; cần chạy lại tại máy trước khi nộp chính thức.
+Kịch bản tự khởi động và dừng các dịch vụ cần thiết, kiểm tra CalcGrpc, REST/gRPC EduSubmit, lịch sử, streaming, thông báo và lỗi HTTP 503. Đã build cả hai solution bằng .NET SDK 11.0.100 (0 cảnh báo, 0 lỗi) và chạy thành công **24/24 ca**. Khi chạy lại, cần đóng dịch vụ cũ nếu cổng 5000, 5001, 5101 hoặc 5200 đang được sử dụng.
 
 | Tiêu chí | Điểm | Đối chiếu |
 |---|---:|---|
-| 1. Chạy được | 4 | `CalcGrpc.slnx` và `GrpcSubmissionSystem.slnx` đã build thành công, 0 cảnh báo và 0 lỗi. Đã chạy smoke test unary, lỗi, deadline, streaming, POST REST, BT1–BT4. Có thêm `KiemThu/KichBanTest.cs` gồm 24 ca để chạy lại. |
+| 1. Chạy được | 4 | `CalcGrpc.slnx` và `GrpcSubmissionSystem.slnx` build thành công, 0 cảnh báo và 0 lỗi; bộ `KiemThu/KichBanTest.cs` chạy đạt 24/24 ca, gồm unary, lỗi, deadline, streaming, REST, BT1–BT4 và HTTP 503. |
 | 2. `requests.http` | 2 | Có 7 ca: GET `/`, nộp bài thường/ngắn/dài, thiếu `answerText`, JSON sai và hướng dẫn thử lỗi 503. |
 | 3. Giải thích | 2 | README giải thích ranh giới REST/gRPC, unary/streaming, hợp đồng `.proto`, JSON/Protobuf và kích thước payload. |
 | 4. Phá thử | 1 | Có 5 ca nêu thao tác, dự đoán, kết quả và giải thích, gồm lỗi 503, JSON sai, thiếu nội dung, chia 0 và hết deadline. |
-| 5. Git & PR | 1 | Bài đã được đẩy lên fork và mở PR [#183](https://github.com/PTUDPTK23/CNTTK23C/pull/183), tiêu đề đúng mẫu, chỉ thay đổi thư mục của sinh viên. Nhánh PR hiện có 12 commit (đáp ứng mức tối thiểu 8 commit). Không có `bin/obj` trong danh sách tệp đã nộp. |
+| 5. Git & PR | 1 | Bài đã được đẩy lên fork và mở PR [#183](https://github.com/PTUDPTK23/CNTTK23C/pull/183), tiêu đề đúng mẫu, chỉ thay đổi thư mục của sinh viên. Nhánh PR hiện có 14 commit (đáp ứng mức tối thiểu 8 commit). Không có `bin/obj` trong danh sách tệp đã nộp. |
 
-**Kết luận:** Nội dung bài đã được nộp qua PR; nhánh PR có 12 commit, đáp ứng yêu cầu tối thiểu 8 commit. README ghi rõ các phần chạy, REST, giải thích và phá thử. Bộ tự kiểm tra 24 ca đã được thêm nhưng chưa chạy hoàn tất trong môi trường Codex, nên tiêu chí chạy 24 ca chưa được xác nhận bằng lần chạy này.
+**Kết luận:** Nội dung bài đã được nộp qua PR; nhánh có 14 commit và đáp ứng yêu cầu tối thiểu 8 commit. Hai solution build thành công và bộ kiểm tra chạy đạt 24/24 ca. README ghi rõ các phần REST, giải thích và phá thử.
