@@ -110,14 +110,40 @@ Phan Ngô Huy Hoàng - dtc245200477/
 
 ## 4. Minh chứng kết quả chạy (Ảnh chụp màn hình)
 
-> Chạy các lệnh trong Visual Studio Code và lưu ảnh chụp màn hình vào thư mục `Bai5/anh/` theo danh sách dưới đây:
+### 4.1. Phần 2 – `CalcGrpcService` (Máy chủ gRPC cổng `5200` · Câu hỏi ② ④ ⑤)
+- **Kết quả của phần nào:** Phần 2 – Bước 4, 5, 8 (`src/CalcGrpcService`).
+- **Nội dung hiển thị:** Máy chủ ghi nhận ngoại lệ `InvalidArgument` khi chia cho `0`, đẩy lần lượt 10 dòng bảng cửu chương `7` (`[Server] da gui dong 1..10`) và tự hủy luồng bảng cửu chương `9` sau 4 dòng (`Service method 'MultiplicationTable' canceled`) khi phía máy khách hết `deadline` 700 ms.
 
-1. **Phần 2 – `CalcGrpc` (2 terminal: `CalcGrpcService` cổng 5200 và `CalcGrpcClient`):**
-   - `anh/calc-grpc.jpg` *(hoặc tách `anh/calc-service.jpg` & `anh/calc-client.jpg`)*
-2. **Phần 3 – `GrpcSubmissionSystem` (3 terminal: `Grading.GrpcService` :5101, `Submission.GrpcApi` :5000, PowerShell `Invoke-RestMethod`):**
-   - `anh/edusubmit-3cuaso.jpg`
-3. **Phần 3 – `Submission.GrpcClient` (đo JSON vs Protobuf + BT1 `GetSubmissionHistory`):**
-   - `anh/edusubmit-client.jpg`
-4. **Kiểm thử `requests.http` & Phá thử (tắt dịch vụ chấm -> 503):**
-   - `anh/edusubmit-requests.jpg`
-   - `anh/edusubmit-phathu.jpg`
+![CalcGrpcService](anh/calc-service.jpg)
+
+---
+
+### 4.2. Phần 2 – `CalcGrpcClient` (Máy khách gRPC · Câu hỏi ① ② ④)
+- **Kết quả của phần nào:** Phần 2 – Bước 6, 7, 8 (`src/CalcGrpcClient`).
+- **Nội dung hiển thị:** Máy khách nhận mã lỗi `Cancelled` khi hủy bằng `CancellationToken`, nhận đủ 10 dòng server streaming bảng cửu chương `7`, và nhận `DeadlineExceeded sau 4 dong` ở bảng cửu chương `9` (mỗi dòng trễ 200 ms, `deadline` 700 ms).
+
+![CalcGrpcClient](anh/calc-client.jpg)
+
+---
+
+### 4.3. Phần 3 – `Grading.GrpcService` (Dịch vụ chấm nội bộ cổng `5101` · Câu hỏi ② ⑤)
+- **Kết quả của phần nào:** Phần 3 – Bước E3 (`src/Grading.GrpcService`).
+- **Nội dung hiển thị:** Dịch vụ chấm bài gRPC khởi động thành công và lắng nghe HTTP/2 tại `http://localhost:5101`.
+
+![Grading.GrpcService](anh/edusubmit-grading-service.jpg)
+
+---
+
+### 4.4. Phần 3 – `Submission.GrpcApi` (Cổng REST/JSON biên ngoài cổng `5000` · Câu hỏi ① ⑤)
+- **Kết quả của phần nào:** Phần 3 – Bước E4, E5 (`src/Submission.GrpcApi`).
+- **Nội dung hiển thị:** Cổng API hướng máy khách khởi động thành công tại `http://localhost:5000`, sẵn sàng nhận REST `POST /api/submissions` và chuyển tiếp gRPC sang `http://localhost:5101`.
+
+![Submission.GrpcApi](anh/edusubmit-api.jpg)
+
+---
+
+### 4.5. Phần 3 – `Submission.GrpcClient` (Gọi gRPC trực tiếp & Đo kích thước JSON vs Protobuf · Câu hỏi ③)
+- **Kết quả của phần nào:** Phần 3 – Bước E7 (`src/Submission.GrpcClient`).
+- **Nội dung hiển thị:** Gọi trực tiếp `GradeSubmission` tới `http://localhost:5101` trả về `SubmissionId = 1001`, `Score = 8`, `Grader = Grading.GrpcService`; đo kích thước gói tin cho thấy **Yêu cầu: JSON 134 B vs Protobuf 79 B (59%)**, **Phản hồi: JSON 127 B vs Protobuf 84 B (66%)**, **Tổng: JSON 261 B vs Protobuf 163 B (62%)**, kèm chuỗi byte Protobuf dạng hex.
+
+![Submission.GrpcClient](anh/edusubmit-client.jpg)
