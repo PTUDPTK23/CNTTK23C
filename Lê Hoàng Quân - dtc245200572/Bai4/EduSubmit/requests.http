@@ -1,0 +1,76 @@
+@submitApi = http://localhost:5000
+
+### Kiểm soát: GET / thông tin dịch vụ
+GET {{submitApi}}/
+Accept: application/json
+
+### Kiểm soát: REST trả toàn bộ assignment
+GET {{submitApi}}/api/assignments
+Accept: application/json
+
+### Kiểm soát: GraphQL hợp lệ
+POST {{submitApi}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### Phá thử 1/8: tên trường sai hoa-thường
+POST {{submitApi}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { Title } }"
+}
+
+### Phá thử 2/8: selection lồng không hỗ trợ
+POST {{submitApi}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { title submissions { status } } }"
+}
+
+### Phá thử 3/8: root field assignment(id: 1) không được hỗ trợ
+POST {{submitApi}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignment(id: 1) { title } }"
+}
+
+### Phá thử 4/8: trường id bị lặp (hợp lệ, kết quả chỉ có id một lần)
+POST {{submitApi}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id id title } }"
+}
+
+### Phá thử 5/8: root field banana không được hỗ trợ
+POST {{submitApi}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { banana { id } assignments { id } }"
+}
+
+### Phá thử 6/8: POST thiếu Content-Type
+POST {{submitApi}}/graphql
+
+{
+  "query": "{ assignments { id } }"
+}
+
+### Phá thử 7/8: GET /graphql?query=...
+GET {{submitApi}}/graphql?query=%7B%20assignments%20%7B%20id%20%7D%20%7D
+Accept: application/json
+
+### Phá thử 8/8: body dùng q thay vì query
+POST {{submitApi}}/graphql
+Content-Type: application/json
+
+{
+  "q": "{ assignments { id } }"
+}
