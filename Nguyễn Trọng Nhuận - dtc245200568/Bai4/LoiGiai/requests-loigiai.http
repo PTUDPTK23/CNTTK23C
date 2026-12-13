@@ -1,0 +1,77 @@
+@baseUrl = http://localhost:5000
+
+### Ca 1: Kiem tra dich vu (GET /) -> 200
+GET {{baseUrl}}/
+
+### Ca 2: Xem luoc do SDL (GET /graphql/schema) -> 200
+GET {{baseUrl}}/graphql/schema
+
+### Ca 3: BT1 + BT2 - Truy van long kem maxPoints -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments(isOpen: true) { id title maxPoints submissions { studentCode status } } }"
+}
+
+### Ca 4: Variable - Chi tiet bai tap theo id -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query ChiTiet($id: ID!) { assignment(id: $id) { title submissionCount submissions { studentCode status } } }",
+  "variables": { "id": 2 },
+  "operationName": "ChiTiet"
+}
+
+### Ca 5: Alias - Hai danh sach dangMo va daDong trong mot luot di-ve -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { dangMo: assignments(isOpen: true) { id title } daDong: assignments(isOpen: false) { id title } }"
+}
+
+### Ca 6: Mutation - Nop bai tap 2 (dang mo) -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "mutation Nop($a: ID!, $c: String!) { submitAssignment(assignmentId: $a, studentCode: $c) { studentCode status } }",
+  "variables": { "a": 2, "c": "SV003" },
+  "operationName": "Nop"
+}
+
+### Ca 7: Mutation loi nghiep vu - Nop vao bai tap 3 (da dong) -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "mutation Nop($a: ID!, $c: String!) { submitAssignment(assignmentId: $a, studentCode: $c) { studentCode status } }",
+  "variables": { "a": 3, "c": "SV003" },
+  "operationName": "Nop"
+}
+
+### Ca 8: Loi cu phap (thieu dau }) -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id }"
+}
+
+### Ca 9: Loi kiem tra luoc do (truong score khong co trong Submission) -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { title submissions { score } } }"
+}
+
+### Ca 10: Khong tim thay assignment(id: 99) -> 200 (data.assignment = null)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignment(id: 99) { title } }"
+}
