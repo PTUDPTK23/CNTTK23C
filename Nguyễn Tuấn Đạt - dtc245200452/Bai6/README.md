@@ -14,6 +14,7 @@ Bai6/
 ├─ README.md                                  # Báo cáo thiết kế, giải thích kỹ thuật, log thật, ảnh minh chứng, bảng BT2/BT4 & phá thử
 ├─ requests.http                              # 10 ca kiểm thử REST cổng 5000 (đủ 6+ ca bắt buộc, BT1 priority 3/9 & ghi chú tắt RabbitMQ)
 ├─ images/                                    # 34 ảnh chụp thật từ VS Code, terminal và RabbitMQ Management UI (http://localhost:15672)
+├─ anh/                                       # 8 ảnh chuẩn theo thông báo 17/12/2026 (CD1, CD2, PT1, PT2, PT3a/b, PT4a/b)
 ├─ TaskQueueDemo/                             # Phần 2 + Luyện tập PI 6.2 (hàng đợi demo.task.queue)
 │  ├─ TaskQueueDemo.slnx
 │  ├─ .gitignore
@@ -170,7 +171,11 @@ Cơ chế: **competing consumers** (nhiều worker cùng lắng nghe một hàng
 
 ## 3. Kết quả chạy thật (log và ảnh chụp thực tế)
 
-Toàn bộ ảnh chụp thật từ VS Code, REST Client, terminal và RabbitMQ Management UI (`http://localhost:15672`) được lưu trong thư mục [`images/`](images/) (`01_code_sender.png` → `34_tq_tat_rabbitmq.png`).
+Toàn bộ ảnh chụp thật từ VS Code, REST Client, terminal và RabbitMQ Management UI (`http://localhost:15672`) được lưu trong thư mục [`anh/`](anh/) (`CD1.png`, `CD2.png`, `PT1.png`–`PT4b.png`) và [`images/`](images/) (`01_code_sender.png` → `34_tq_tat_rabbitmq.png`).
+
+- **Ảnh chạy đúng chuẩn (`CD1`, `CD2` — có đường dẫn `dtc245200452` và `git rev-parse --short HEAD`):**
+  ![Chạy đúng CD1 - API, Worker và REST Client](anh/CD1.png)
+  ![Chạy đúng CD2 - RabbitMQ Management UI tab Queues](anh/CD2.png)
 
 - **Ảnh mã nguồn & build (0 Warning, 0 Error):**
   ![Build cả 2 solution thành công](images/06_build.png)
@@ -293,13 +298,15 @@ edusubmit.grading.jobs	Ready=1	Unacked=0	Consumers=0
 
 ### 4.1. Phá thử `AsyncQueueSubmissionSystem` (EduSubmit)
 
-| Thao tác | Dự đoán (trước khi chạy) | Kết quả thật | Giải thích |
-| :--- | :--- | :--- | :--- |
-| **`POST` thiếu `answerText`** *(bắt buộc)* | Ở bản gốc chưa kiểm tra đầu vào: trả `202` rồi làm worker lỗi trước khi ACK (`Unacked = 1` kẹt mãi). Sau khi thêm validate BT1 ở API: trả `400`, không vào hàng đợi | Sau khi sửa: `400 Bad Request` (`{"error":"studentId va answerText la bat buoc."}`), queue không tăng; `Grading.Worker` cũng đã thêm kiểm tra `string.IsNullOrWhiteSpace(job.AnswerText)` → `BasicNackAsync(..., requeue: false)` | Bản gốc tin cậy dữ liệu đầu vào nên để lọt payload rỗng vào queue; chặn ở biên API giúp trả lỗi sớm và tránh làm kẹt worker |
-| `POST` với `priority: 9` (ngoài `1..3`) | API từ chối với `400 Bad Request`, không publish vào queue | `400 Bad Request` (`{"error":"priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."}`) | Kiểm tra ràng buộc miền giá trị tại `POST /api/submissions` (BT1) |
-| `POST` JSON hỏng `{ abc` | Minimal API trả `400`, thông điệp không vào RabbitMQ | `400 Bad Request` (`BadHttpRequestException: Failed to read parameter ... as JSON`), queue không đổi | ASP.NET Core từ chối ngay ở bước deserialize HTTP body trước khi chạy handler |
-| Tắt RabbitMQ rồi `POST /api/submissions` | API văng lỗi `500` vì không kết nối được broker | `500 Internal Server Error` (`BrokerUnreachableException: Connection failed, host 127.0.0.1:5672`); `SubmissionStore.Remove` gỡ mã đã cấp | Phụ thuộc thời gian chuyển từ dịch vụ chấm sang RabbitMQ; broker là hạ tầng phải vận hành sẵn sàng |
-| Chạy `Notification.Worker` nghe chung `edusubmit.grading.jobs` | Hai worker chia nhau 4 bài nên `Grading.Worker` bị mất bài phải chấm | `Grading.Worker` chỉ chấm `1012`; `Notification.Worker` lấy `1013`–`1015` chỉ ghi log rồi ACK | Một hàng đợi chia theo competing consumers; muốn cả hai cùng nhận cần `fanout exchange` (BT4) |
+| Thao tác | Dự đoán (trước khi chạy) | Kết quả thật | Giải thích | Ảnh |
+| :--- | :--- | :--- | :--- | :---: |
+| **`POST` thiếu `answerText` (PT1)** *(bắt buộc)* | Ở bản gốc chưa kiểm tra đầu vào: trả `202` rồi làm worker lỗi trước khi ACK (`Unacked = 1` kẹt mãi). Sau khi thêm validate BT1 ở API: trả `400`, không vào hàng đợi | Sau khi sửa: `400 Bad Request` (`{"error":"studentId va answerText la bat buoc."}`), queue không tăng; `Grading.Worker` cũng đã thêm kiểm tra `string.IsNullOrWhiteSpace(job.AnswerText)` → `BasicNackAsync(..., requeue: false)` | Bản gốc tin cậy dữ liệu đầu vào nên để lọt payload rỗng vào queue; chặn ở biên API giúp trả lỗi sớm và tránh làm kẹt worker | ![PT1](anh/PT1.png) |
+| **Tắt RabbitMQ rồi `POST /api/submissions` (PT2)** | API văng lỗi `500` vì không kết nối được broker | `500 Internal Server Error` (`BrokerUnreachableException: Connection failed, host 127.0.0.1:5672`); `SubmissionStore.Remove` gỡ mã đã cấp | Phụ thuộc thời gian chuyển từ dịch vụ chấm sang RabbitMQ; broker là hạ tầng phải vận hành sẵn sàng | ![PT2](anh/PT2.png) |
+| **Tắt `Grading.Worker` giữa lúc chấm, bật worker khác (PT3)** | Tin đang chấm chưa ACK (`Unacked = 1`) sẽ quay về `Ready = 1` và được worker mới nhận với `Redelivered = true` | Trước khi tắt: `Ready=0, Unacked=1`; sau khi tắt: `Ready=1, Unacked=0`; `W2` nhận lại và in `GIAO LAI` rồi chấm xong | `autoAck: false` bảo vệ thông điệp khi worker sập giữa chừng (at-least-once) | ![PT3a](anh/PT3a.png) ![PT3b](anh/PT3b.png) |
+| **Tắt worker, nộp 3 bài, bật lại (PT4)** | 3 bài nằm chờ ở `Ready = 3`; khi bật lại worker sẽ chấm đủ 3 bài và `Ready` về `0` | Khi tắt worker: `Ready = 3, Unacked = 0`; sau khi bật lại `Grading.Worker`: chấm đủ 3 bài, `Ready = 0` | Hàng đợi `durable: true` tách rời thời gian giữa API và Worker | ![PT4a](anh/PT4a.png) ![PT4b](anh/PT4b.png) |
+| `POST` với `priority: 9` (ngoài `1..3`) | API từ chối với `400 Bad Request`, không publish vào queue | `400 Bad Request` (`{"error":"priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."}`) | Kiểm tra ràng buộc miền giá trị tại `POST /api/submissions` (BT1) | — |
+| `POST` JSON hỏng `{ abc` | Minimal API trả `400`, thông điệp không vào RabbitMQ | `400 Bad Request` (`BadHttpRequestException: Failed to read parameter ... as JSON`), queue không đổi | ASP.NET Core từ chối ngay ở bước deserialize HTTP body trước khi chạy handler | — |
+| Chạy `Notification.Worker` nghe chung `edusubmit.grading.jobs` | Hai worker chia nhau 4 bài nên `Grading.Worker` bị mất bài phải chấm | `Grading.Worker` chỉ chấm `1012`; `Notification.Worker` lấy `1013`–`1015` chỉ ghi log rồi ACK | Một hàng đợi chia theo competing consumers; muốn cả hai cùng nhận cần `fanout exchange` (BT4) | — |
 
 ### 4.2. Phá thử `TaskQueueDemo`
 
