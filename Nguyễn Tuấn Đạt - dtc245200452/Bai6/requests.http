@@ -1,9 +1,11 @@
 @apiUrl = http://localhost:5000
 
-### 1. GET / - Kiem tra Submission.Api dang chay (200 OK)
+### 1. GET / - Kiem tra Submission.Api dang chay
+# Mong đợi: 200 OK, tra ve thong bao "Submission.Api dang chay. POST /api/submissions -> queue edusubmit.grading.jobs".
 GET {{apiUrl}}/
 
-### 2. POST /api/submissions - Nop bai hop le, khong truyen priority (mac dinh 1 -> 202 Accepted)
+### 2. POST /api/submissions - Nop bai hop le, khong truyen priority
+# Mong đợi: 202 Accepted, co header Location: /api/submissions/{id}, JSON {"status":"Processing","statusUrl":"/api/submissions/{id}"}.
 POST {{apiUrl}}/api/submissions
 Content-Type: application/json
 
@@ -13,7 +15,8 @@ Content-Type: application/json
   "answerText": "RabbitMQ giup tach API va worker cham bai o nen hieu qua."
 }
 
-### 3. POST /api/submissions - BT1: Nop bai uu tien khan priority=3 (202 Accepted; worker in priority=3)
+### 3. POST /api/submissions - BT1: Nop bai uu tien khan priority=3
+# Mong đợi: 202 Accepted; Grading.Worker nhan job va in priority=3, sau do in "Da cham submission ...".
 POST {{apiUrl}}/api/submissions
 Content-Type: application/json
 
@@ -24,7 +27,8 @@ Content-Type: application/json
   "priority": 3
 }
 
-### 4. POST /api/submissions - Cau tra loi dai >= 80 ky tu (202 Accepted; worker cham score=10)
+### 4. POST /api/submissions - Cau tra loi dai >= 80 ky tu
+# Mong đợi: 202 Accepted; Grading.Worker cham score=10.
 POST {{apiUrl}}/api/submissions
 Content-Type: application/json
 
@@ -35,15 +39,16 @@ Content-Type: application/json
   "priority": 2
 }
 
-### 5. GET /api/submissions/1001 - Hoi trang thai luot nop vua gui (200 OK, status="Processing")
+### 5. GET /api/submissions/1001 - Hoi trang thai luot nop vua gui
+# Mong đợi: 200 OK, JSON {"submissionId":1001,"status":"Processing"}.
 GET {{apiUrl}}/api/submissions/1001
 
-### 6. GET /api/submissions/9999 - Hoi trang thai ma khong ton tai (404 Not Found)
+### 6. GET /api/submissions/9999 - Hoi trang thai ma khong ton tai
+# Mong đợi: 404 Not Found.
 GET {{apiUrl}}/api/submissions/9999
 
-### 7. POST /api/submissions - BT1 & Pha thu bat buoc: thieu answerText (400 Bad Request, khong vao hang doi)
-# Ghi chu: o ban goc giao trinh chua kiem tra dau vao, request nay tra 202 roi lam Grading.Worker loi
-# truoc khi ACK khien Unacked = 1 ket mai. Sau khi them kiem tra o API (BT1) va nack o worker, loi bi chan ngay.
+### 7. POST /api/submissions - BT1 & Pha thu PT1: thieu answerText
+# Mong đợi: 400 Bad Request {"error":"studentId va answerText la bat buoc."}, khong day vao hang doi.
 POST {{apiUrl}}/api/submissions
 Content-Type: application/json
 
@@ -52,7 +57,8 @@ Content-Type: application/json
   "studentId": "SV001"
 }
 
-### 8. POST /api/submissions - BT1: priority ngoai khoang 1..3 (400 Bad Request)
+### 8. POST /api/submissions - BT1: priority ngoai khoang 1..3
+# Mong đợi: 400 Bad Request {"error":"priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."}.
 POST {{apiUrl}}/api/submissions
 Content-Type: application/json
 
@@ -63,20 +69,15 @@ Content-Type: application/json
   "priority": 9
 }
 
-### 9. POST /api/submissions - JSON hong cu phap (400 Bad Request, khong vao hang doi)
+### 9. POST /api/submissions - JSON hong cu phap
+# Mong đợi: 400 Bad Request (BadHttpRequestException), khong vao hang doi.
 POST {{apiUrl}}/api/submissions
 Content-Type: application/json
 
 { abc
 
-### 10. Pha thu tat RabbitMQ - Tat container roi gui request nay (500 BrokerUnreachableException)
-# Cach thu:
-#   1. Chay: docker stop edusubmit-rabbitmq
-#      (Luu y: neu chay bang --rm thi container se bi xoa; sau khi thu xong chay lai:
-#       docker run -d --name edusubmit-rabbitmq --rm -p 5672:5672 -p 15672:15672 rabbitmq:3-management)
-#   2. Giu Submission.Api (cong 5000) dang chay va gui request ben duoi.
-#   3. Ket qua thuc te: HTTP 500 RabbitMQ.Client.Exceptions.BrokerUnreachableException
-#      (Connection failed, host 127.0.0.1:5672). SubmissionStore tu go submissionId da cap khi publish loi.
+### 10. Pha thu PT2 - Tat RabbitMQ roi gui request
+# Mong đợi: 500 Internal Server Error (RabbitMQ.Client.Exceptions.BrokerUnreachableException), SubmissionStore tu go ma da cap.
 POST {{apiUrl}}/api/submissions
 Content-Type: application/json
 
