@@ -50,7 +50,6 @@ public sealed class QueueWorker(
             }
             catch (JsonException)
             {
-                // Keep task null so malformed JSON is nacked without requeue.
             }
 
             if (task is null)
@@ -93,7 +92,6 @@ public sealed class QueueWorker(
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
-                // Leave message unacked when shutting down mid-processing so broker requeues it.
                 return;
             }
 

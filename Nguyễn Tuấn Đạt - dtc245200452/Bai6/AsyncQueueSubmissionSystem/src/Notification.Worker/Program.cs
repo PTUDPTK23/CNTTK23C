@@ -46,7 +46,6 @@ consumer.ReceivedAsync += async (_, ea) =>
     }
     catch (JsonException)
     {
-        // Reject malformed JSON without requeue.
     }
 
     if (job is null)
