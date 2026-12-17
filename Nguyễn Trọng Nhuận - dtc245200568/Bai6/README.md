@@ -12,6 +12,11 @@
 Bai6/
 ├── .gitignore
 ├── README.md
+├── docs/                                   # Ảnh chụp minh chứng trang quản trị RabbitMQ (localhost:15672)
+│   ├── 01_taskqueue_ready5.png             # TaskQueueDemo: demo.task.queue Ready = 5
+│   ├── 02_edusubmit_ready3.png             # Thí nghiệm 1: edusubmit.grading.jobs Ready = 3
+│   ├── 03_bt3_unacked1.png                 # BT3 (trước khi kill W1): Ready = 0, Unacked = 1
+│   └── 04_bt3_ready1_after_kill.png        # BT3 (sau khi kill W1): Ready = 1, Unacked = 0
 ├── TaskQueueDemo/                          # Phần 2 (Slide 26–45)
 │   ├── TaskQueueDemo.slnx
 │   └── src/
@@ -97,9 +102,25 @@ flowchart LR
 5. **Bước 5 (Xác nhận – ACK):** `Grading.Worker` chấm điểm (giả lập 2 giây), in kết quả `"Da cham submission ..."`, rồi mới gửi `BasicAckAsync` để broker xóa thông điệp khỏi hàng đợi.
 
 ### 3.3. Ý nghĩa `Ready` và `Unacked` trong RabbitMQ Management (`localhost:15672`)
-- **`Ready`:** Số thông điệp đang nằm chờ trong hàng đợi, chưa được giao cho bất kỳ consumer nào. Ví dụ khi tắt `Grading.Worker` rồi gửi 3 bài, `Ready = 3`, `Unacked = 0`.
+- **`Ready`:** Số thông điệp đang nằm chờ trong hàng đợi, chưa được giao cho bất kỳ consumer nào.
 - **`Unacked` (Unacknowledged):** Số thông điệp broker **đã giao** cho worker nhưng **chưa nhận được ACK/NACK**. Trong lúc 1 worker có `prefetchCount = 1` đang chấm bài (2 giây), `Unacked = 1`.
 - Khi worker xử lý xong và gọi `BasicAckAsync`, thông điệp bị xóa khỏi broker (`Unacked` giảm về 0). Nếu worker sập hoặc bị tắt trước khi ACK, kết nối TCP đóng lại và broker tự động chuyển thông điệp từ `Unacked` quay về `Ready` để giao lại cho worker khác.
+
+#### Ảnh minh chứng `TaskQueueDemo` – Gửi 5 việc khi chưa có worker (`Ready = 5, Unacked = 0`)
+![TaskQueueDemo Ready = 5](docs/01_taskqueue_ready5.png)
+
+#### Ảnh minh chứng Thí nghiệm 1 (EduSubmit) – Tắt worker, nộp 3 bài (`Ready = 3, Unacked = 0`)
+![EduSubmit Ready = 3](docs/02_edusubmit_ready3.png)
+
+Log chạy thật khi bật lại `Grading.Worker` chấm 3 bài tồn:
+```text
+[15:48:42] [W1] Nhan #1001 (priority=1), cham 2s...
+[15:48:44] [W1] Da cham submission 1001: score=8, student=SV001, priority=1 (tong 1)
+[15:48:44] [W1] Nhan #1002 (priority=2), cham 2s...
+[15:48:46] [W1] Da cham submission 1002: score=8, student=SV002, priority=2 (tong 2)
+[15:48:46] [W1] Nhan #1003 (priority=3), cham 2s...
+[15:48:48] [W1] Da cham submission 1003: score=8, student=SV003, priority=3 (tong 3)
+```
 
 ---
 
@@ -116,13 +137,13 @@ flowchart LR
   - `POST` thiếu `answerText` -> `400 {"error":"studentId va answerText la bat buoc."}`
 
 ### BT2: Chạy 3 `Grading.Worker` cùng lúc với 10 bài nộp (Competing Consumers)
-Chạy 3 tiến trình worker ở 3 cửa sổ (`WORKER_NAME=W1`, `W2`, `W3`, mỗi worker đặt `BasicQosAsync(0, 1, false)`), sau đó gửi 10 bài liên tiếp (`1001` → `1010`):
+Chạy thật 3 tiến trình worker ở 3 cửa sổ (`WORKER_NAME=W1`, `W2`, `W3`, mỗi worker đặt `BasicQosAsync(0, 1, false)`), sau đó gửi 10 bài liên tiếp (`1008` → `1017`, chạy từ `15:51:07` đến `15:51:15`, tổng ~8 giây):
 
-| Worker | Bài đã chấm (mẫu phân phối) | Số bài |
+| Worker | Bài đã chấm (số đo thật) | Số bài |
 | :--- | :--- | :---: |
-| **W1** | `1002`, `1006`, `1009` | 3 |
-| **W2** | `1003`, `1005`, `1008` | 3 |
-| **W3** | `1001`, `1004`, `1007`, `1010` | 4 |
+| **W1** | `1009`, `1012`, `1015` | 3 |
+| **W2** | `1008`, `1011`, `1014`, `1017` | 4 |
+| **W3** | `1010`, `1013`, `1016` | 3 |
 | **Tổng** | **Không bài nào bị trùng** | **10** |
 
 **Giải thích:**
@@ -130,16 +151,31 @@ Chạy 3 tiến trình worker ở 3 cửa sổ (`WORKER_NAME=W1`, `W2`, `W3`, m�
 - Nhờ `prefetchCount = 1`, mỗi worker chỉ giữ tối đa 1 việc chưa ACK; ai chấm xong sớm thì nhận tiếp việc mới, giúp chia tải công bằng theo tốc độ thực tế. Tổng thời gian chấm 10 bài giảm từ ~20 giây (1 worker) xuống ~8 giây (3 worker) mà **không cần sửa bất kỳ dòng code nào của `Submission.Api`**.
 
 ### BT3: Tắt worker trước khi ACK và quan sát giao lại
-1. Đặt `$env:GRADING_DELAY_SECONDS="10"; $env:WORKER_NAME="W1"` rồi chạy `Grading.Worker`, gửi 1 bài `#1011`.
-2. **Trước khi tắt W1:** W1 in `Nhan #1011 (priority=1), cham 10s...`. Trang `15672` / `rabbitmqctl list_queues` hiển thị `Ready = 0, Unacked = 1`.
-3. **Tắt đột ngột W1 (`Ctrl+C` / kill):** Kênh/kết nối đóng trước khi `BasicAckAsync` được gọi. RabbitMQ lập tức đưa thông điệp quay lại hàng đợi: `Ready = 1, Unacked = 0`.
-4. **Bật W2 (`$env:WORKER_NAME="W2"`):** W2 nhận lại bài `#1011` với thuộc tính `ea.Redelivered == true`, in `[W2] Nhan #1011 (priority=1) GIAO LAI, cham 2s...`, chấm xong rồi ACK -> `Ready = 0, Unacked = 0`.
+1. Đặt `$env:GRADING_DELAY_SECONDS="25"; $env:WORKER_NAME="W1"` rồi chạy `Grading.Worker`, gửi 1 bài `#1007`.
+2. **Trước khi tắt W1:** W1 in `[15:50:10] [W1] Nhan #1007 (priority=1), cham 25s...`. Trang `15672` hiển thị `Ready = 0, Unacked = 1`:
+
+   ![BT3 trước khi kill W1 - Ready 0 Unacked 1](docs/03_bt3_unacked1.png)
+
+3. **Tắt đột ngột W1 (kill trước khi ACK):** Kênh/kết nối đóng trước khi `BasicAckAsync` được gọi. RabbitMQ lập tức đưa thông điệp quay lại hàng đợi: `Ready = 1, Unacked = 0`:
+
+   ![BT3 sau khi kill W1 - Ready 1 Unacked 0](docs/04_bt3_ready1_after_kill.png)
+
+4. **Bật W2 (`$env:WORKER_NAME="W2"`):** W2 nhận lại bài `#1007` với cờ `ea.Redelivered == true`, chấm xong rồi ACK:
+   ```text
+   [15:50:34] [W2] Nhan #1007 (priority=1) GIAO LAI, cham 2s...
+   [15:50:36] [W2] Da cham submission 1007: score=8, student=SV777, priority=1 (tong 1)
+   ```
 - **Kết luận:** Cơ chế `autoAck: false` đảm bảo ngữ nghĩa **at-least-once** (không mất việc khi worker sập, nhưng có thể giao lại nên ứng dụng cần xử lý chống trùng / idempotent ở hệ thống thật).
 
 ### BT4: `Notification.Worker` nghe cùng hàng đợi `edusubmit.grading.jobs`
-- **Hiện tượng:** Khi chạy đồng thời `Grading.Worker` và `Notification.Worker` cùng lắng nghe chung hàng đợi `edusubmit.grading.jobs` và gửi 4 bài:
-  - **Cả hai KHÔNG cùng nhận mỗi bài.** Vì RabbitMQ chia đều thông điệp cho các consumer trên cùng một queue (competing consumers), `Notification.Worker` (không có delay 2s nên lấy rất nhanh) sẽ "cướp" mất phần lớn bài (ví dụ lấy 3/4 bài), ghi log rồi gửi `BasicAckAsync` làm xóa luôn thông điệp.
-  - Hậu quả: những bài `Notification.Worker` lấy đi sẽ **không bao giờ được `Grading.Worker` chấm** và kẹt mãi ở trạng thái `Processing`.
+- **Kết quả chạy thật (gửi 4 bài `1018` → `1021`):**
+  ```text
+  [15:51:20] [W1] Da cham submission 1018: score=8, student=SV101, priority=1 (tong 1)
+  [Notification] Ghi nhat ky: submission 1019 cua SV102 (priority=1)
+  [Notification] Ghi nhat ky: submission 1020 cua SV103 (priority=1)
+  [Notification] Ghi nhat ky: submission 1021 cua SV104 (priority=1)
+  ```
+- **Hiện tượng:** **Cả hai KHÔNG cùng nhận mỗi bài.** Vì RabbitMQ chia đều thông điệp cho các consumer trên cùng một queue (competing consumers), `Notification.Worker` (không có delay 2s nên lấy rất nhanh) đã "cướp" mất **3/4 bài** (`1019`, `1020`, `1021`), ghi log rồi gửi `BasicAckAsync` làm xóa luôn thông điệp. Những bài đó **không bao giờ được `Grading.Worker` chấm** và kẹt mãi ở trạng thái `Processing`.
 - **Đề xuất cách sửa (Fanout Exchange – Bài 7):**
   - Không để hai dịch vụ có vai trò khác nhau nghe chung một queue.
   - Thay vào đó, giữ hàng đợi `edusubmit.grading.jobs` chỉ cho các bản sao của `Grading.Worker`. Khi chấm xong (hoặc khi có sự kiện bài nộp mới), producer phát sự kiện vào một **`fanout` exchange** (ví dụ `edusubmit.events`).
