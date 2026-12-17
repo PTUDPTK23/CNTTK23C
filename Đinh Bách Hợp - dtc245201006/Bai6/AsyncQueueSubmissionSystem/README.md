@@ -119,3 +119,47 @@ Tắt `Submission.Api` rồi chạy song song 3 tiến trình `Grading.Worker` (
 | Publish JSON hỏng `{ hong` từ RabbitMQ UI             | Worker loại bỏ thông điệp, không treo vòng lặp | `nack (requeue=false): { hong`, queue sạch `0 / 0 / 0`                              | `requeue=false` xóa bỏ thông điệp hỏng khi chưa cấu hình DLQ            |
 | Nhấn `Ctrl+C` tắt `W2` khi đang chấm dở bài `#4`      | Bài không bị mất, quay lại `Ready`             | `khong ack` → queue nhảy `Ready = 1` (`146 B`); bật lại `W2` → `(GIAO LAI)` → `ack` | Với `autoAck: false`, broker chỉ xóa thông điệp sau khi nhận `ack`      |
 | Build toàn solution khi `Submission.Api` đang chạy    | Dễ bị khóa file `.dll` trên Windows            | Lỗi `MSB3027` / `MSB3021` tại `EduSubmit.Contracts.dll`                             | Tiến trình đang chạy giữ file `.dll`; cần tắt API hoặc dùng `--no-build |
+
+### Kiểm thử `requests.http` (8 ca đầy đủ)
+
+![Ca 1: GET / trả 200 OK](anh/b7-1-get-root-200.jpg)
+![Ca 2: POST hợp lệ trả 202 Accepted](anh/b7-2-post-202.jpg)
+![Ca 3: POST priority=3 trả 202 Accepted](anh/b7-3-post-priority3-202.jpg)
+![Ca 4: GET trạng thái trả 200 Processing](anh/b7-4-get-status-200.jpg)
+![Ca 5: GET ID không tồn tại trả 404 Not Found](anh/b7-5-get-notfound-404.jpg)
+![Ca 6: POST thiếu answerText trả 400 Bad Request](anh/b7-6-post-empty-answer-400.jpg)
+![Ca 7: POST priority=9 trả 400 Bad Request](anh/b7-7-post-priority9-400.jpg)
+![Ca 8: POST JSON hỏng trả 400 Bad Request](anh/b7-8-post-bad-json-400.jpg)
+
+## 5. Bài tập cuối chương (BT1 – BT4)
+
+### BT1 (bắt buộc) – Thêm trường `Priority` (1..3)
+
+- **Hợp đồng (`EduSubmit.Contracts/Messages.cs`):** Bổ sung `int Priority = 1` vào **cuối** `SubmitAssignmentRequest` và `GradingJobMessage` để giữ tương thích ngược với các request cũ không truyền `priority`.
+- **Kiểm tra đầu vào (`Submission.Api`, cổng `http://localhost:5000`):** Bổ sung `GET /`, đổi trạng thái sang `"Processing"`, kiểm tra `request.Priority is < 1 or > 3` → trả `400 Bad Request` (`"priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."`).
+- **Worker (`Grading.Worker`):** In `priority` khi nhận và chấm xong (`Da cham submission ... priority=...`), áp dụng thang điểm theo độ dài câu trả lời (`>= 80 → 10`, `>= 40 → 8`, `>= 12 → 6`, ngắn hơn → `3`).
+- **Minh chứng:** Kiểm thử qua PowerShell và `requests.http` (`priority = 3` trả `202 Processing`, `W1` in `Da cham submission 1: score=8, student=dtc245201006, priority=3 (tong 1)`; `priority = 9` trả `400 Bad Request`, không đẩy vào queue).
+
+![Kiểm thử BT1: cổng 5000, priority=3 (Da cham) và priority=9 (400 Bad Request)](anh/b6-bt1-priority.png)
+
+### BT2 – 3 `Grading.Worker` chia 10 bài
+
+Đã thực hiện ở mục **E5 (5b)**: 3 worker `W1`, `W2`, `W3` cùng nghe `edusubmit.grading.jobs` (`prefetchCount = 1`, `autoAck = false`), chia đều 10 bài không trùng lặp theo tỷ lệ **4 – 3 – 3** (`W1: #1, #4, #7, #10`; `W2: #2, #5, #8`; `W3: #3, #6, #9`).
+
+### BT3 – Tắt worker trước khi `ack` và quan sát giao lại
+
+Đã thực hiện ở mục **E5 (5c – Ca 3)**: ngắt ngang `W2` bằng `Ctrl+C` khi đang chấm dở bài `#4` (chưa `ack`) → trên RabbitMQ bài quay về `Ready = 1`, `Unacked = 0`; bật lại `W2` thì bài được giao lại kèm nhãn `(GIAO LAI)` và chấm xong bình thường (đảm bảo _at-least-once_).
+
+### BT4 – `Notification.Worker` nghe chung hàng đợi và đề xuất `fanout`
+
+- **Hiện tượng nếu `Notification.Worker` nghe CÙNG hàng đợi `edusubmit.grading.jobs` với `Grading.Worker`:**
+  Hai bên sẽ **không cùng nhận** một thông điệp. Do RabbitMQ áp dụng mô hình _competing consumers_ trên cùng một hàng đợi (mỗi thông điệp chỉ giao cho duy nhất **một** consumer), `Notification.Worker` sẽ lấy mất một phần bài nộp. Những bài bị `Notification.Worker` nhận mất sẽ không bao giờ tới tay `Grading.Worker` và bị kẹt mãi ở trạng thái `Processing`.
+- **Đề xuất cách sửa (chuyển sang `fanout` exchange – mô hình Pub/Sub):**
+  Không dùng chung một hàng đợi cho hai dịch vụ có nhiệm vụ khác nhau. Tạo một **`fanout` exchange** (ví dụ cho sự kiện `SubmissionGraded` sau khi `Grading.Worker` chấm xong) và tạo **mỗi dịch vụ một hàng đợi riêng** (`queue.notification`, `queue.audit-log`) gắn vào `fanout` exchange đó. Khi có thông điệp mới, `fanout` exchange sao chép thông điệp tới mọi hàng đợi đã gắn kết để các dịch vụ nhận đủ mà không tranh giành nhau.
+
+```text
+                                 ┌──▶ [queue.notification] ──▶ Notification.Worker
+Grading.Worker ──▶ [fanout] ─────┤
+                (SubmissionGraded)
+                                 └──▶ [queue.audit-log]    ──▶ Audit.Worker
+```

@@ -147,6 +147,34 @@ _(Ghi chú phạm vi: `SubmissionStore` đang lưu trong RAM nên khởi động
 
 ---
 
+### 2.5. Kiểm thử `requests.http` (8 ca đầy đủ)
+
+![Ca 1: GET / trả 200 OK](AsyncQueueSubmissionSystem/anh/b7-1-get-root-200.png)
+![Ca 2: POST hợp lệ trả 202 Accepted](AsyncQueueSubmissionSystem/anh/b7-2-post-202.png)
+![Ca 3: POST priority=3 trả 202 Accepted](AsyncQueueSubmissionSystem/anh/b7-3-post-priority3-202.png)
+![Ca 4: GET trạng thái trả 200 Processing](AsyncQueueSubmissionSystem/anh/b7-4-get-status-200.png)
+![Ca 5: GET ID không tồn tại trả 404 Not Found](AsyncQueueSubmissionSystem/anh/b7-5-get-notfound-404.png)
+![Ca 6: POST thiếu answerText trả 400 Bad Request](AsyncQueueSubmissionSystem/anh/b7-6-post-empty-answer-400.png)
+![Ca 7: POST priority=9 trả 400 Bad Request](AsyncQueueSubmissionSystem/anh/b7-7-post-priority9-400.png)
+![Ca 8: POST JSON hỏng trả 400 Bad Request](AsyncQueueSubmissionSystem/anh/b7-8-post-bad-json-400.png)
+
+### 2.6. Bài tập cuối chương (BT1 – BT4)
+
+- **BT1 (bắt buộc) – `Priority` (1..3):** Đã thêm `int Priority = 1` ở cuối `SubmitAssignmentRequest` và `GradingJobMessage`; `Submission.Api` (`http://localhost:5000`) bổ sung `GET /`, đổi trạng thái thành `"Processing"`, kiểm tra `Priority` ngoài `1..3` trả `400 Bad Request`; `Grading.Worker` in `Da cham submission ... priority=...`.
+
+![Kiểm thử BT1: cổng 5000, priority=3 (Da cham) và priority=9 (400 Bad Request)](AsyncQueueSubmissionSystem/anh/b6-bt1-priority.png)
+
+- **BT2 (3 worker chia 10 bài):** Xem bảng chia bài `4 – 3 – 3` của `W1`, `W2`, `W3` ở mục **2.3 (E5 – 5b)**.
+- **BT3 (tắt worker trước khi `ack`):** Xem Ca 3 mục **2.3 (E5 – 5c)** (bài `#4` quay về `Ready = 1` rồi được giao lại với nhãn `(GIAO LAI)`).
+- **BT4 (`Notification.Worker` nghe chung queue & đề xuất `fanout`):** Nếu hai dịch vụ nghe chung `edusubmit.grading.jobs`, cơ chế _competing consumers_ khiến mỗi thông điệp chỉ tới 1 bên nên `Notification.Worker` sẽ lấy mất một phần bài nộp, làm các bài đó không được chấm và kẹt `Processing` mãi. Cách sửa: dùng **`fanout` exchange** (ví dụ sự kiện `SubmissionGraded`) gắn với **mỗi dịch vụ một hàng đợi riêng** (`queue.notification`, `queue.audit-log`) để broker sao chép thông điệp tới mọi bên cùng nhận.
+
+```text
+                                 ┌──▶ [queue.notification] ──▶ Notification.Worker
+Grading.Worker ──▶ [fanout] ─────┤
+                (SubmissionGraded)
+                                 └──▶ [queue.audit-log]    ──▶ Audit.Worker
+```
+
 ## 3. Tổng hợp các mốc commit (`bai6-dtc245201006`)
 
 | Commit    | Nội dung                                                   |
