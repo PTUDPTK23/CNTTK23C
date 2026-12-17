@@ -21,11 +21,52 @@ if (int.TryParse(Environment.GetEnvironmentVariable("GRADING_DELAY_SECONDS"), ou
     delaySeconds = parsedDelay;
 }
 
+var windowTitle = Environment.GetEnvironmentVariable("WORKER_WINDOW_TITLE");
+if (!string.IsNullOrWhiteSpace(windowTitle))
+{
+    try { Console.Title = windowTitle; } catch { }
+}
+
+var logFilePath = Environment.GetEnvironmentVariable("WORKER_LOG_FILE");
+var logLock = new object();
+
+void WriteLog(string message, bool isError = false)
+{
+    if (isError)
+    {
+        Console.Error.WriteLine(message);
+    }
+    else
+    {
+        Console.WriteLine(message);
+    }
+
+    if (!string.IsNullOrWhiteSpace(logFilePath))
+    {
+        try
+        {
+            lock (logLock)
+            {
+                var dir = Path.GetDirectoryName(logFilePath);
+                if (!string.IsNullOrEmpty(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                }
+                File.AppendAllText(logFilePath, message + Environment.NewLine, Encoding.UTF8);
+            }
+        }
+        catch
+        {
+            // Ignore optional file logging errors
+        }
+    }
+}
+
 using var cts = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) =>
 {
     e.Cancel = true;
-    Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Nhan tin hieu dung (Ctrl+C)...");
+    WriteLog($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Nhan tin hieu dung (Ctrl+C)...");
     cts.Cancel();
 };
 
@@ -70,7 +111,7 @@ try
         }
         catch (JsonException)
         {
-            Console.WriteLine(
+            WriteLog(
                 $"[{DateTime.Now:HH:mm:ss}] [{workerName}] Thong diep JSON hong -> NACK (requeue=false): {rawJson}");
             await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false);
             return;
@@ -78,14 +119,14 @@ try
 
         if (job is null || string.IsNullOrWhiteSpace(job.StudentId) || string.IsNullOrWhiteSpace(job.AnswerText))
         {
-            Console.WriteLine(
+            WriteLog(
                 $"[{DateTime.Now:HH:mm:ss}] [{workerName}] Thong diep thieu du lieu -> NACK (requeue=false): {rawJson}");
             await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false);
             return;
         }
 
         var redeliveredText = ea.Redelivered ? " GIAO LAI" : string.Empty;
-        Console.WriteLine(
+        WriteLog(
             $"[{DateTime.Now:HH:mm:ss}] [{workerName}] Nhan #{job.SubmissionId} (student={job.StudentId}, priority={job.Priority}){redeliveredText}, cham {delaySeconds}s...");
 
         try
@@ -95,21 +136,24 @@ try
             var score = Grade(job.AnswerText);
             var total = Interlocked.Increment(ref gradedCount);
 
-            Console.WriteLine(
+            WriteLog(
                 $"[{DateTime.Now:HH:mm:ss}] [{workerName}] Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}, priority={job.Priority}{(ea.Redelivered ? ", GIAO LAI" : string.Empty)} (tong {total})");
 
             await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
+            WriteLog(
+                $"[{DateTime.Now:HH:mm:ss}] [{workerName}] Da ACK submission {job.SubmissionId} (deliveryTag={ea.DeliveryTag}).");
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
-            Console.WriteLine(
+            WriteLog(
                 $"[{DateTime.Now:HH:mm:ss}] [{workerName}] Dung giua chung khi dang cham #{job.SubmissionId} -> chua ACK, broker se giao lai.");
         }
         catch (Exception ex)
         {
             var shouldRequeue = !ea.Redelivered;
-            Console.Error.WriteLine(
-                $"[{DateTime.Now:HH:mm:ss}] [{workerName}] Loi cham #{job.SubmissionId}: {ex.Message} -> NACK (requeue={shouldRequeue})");
+            WriteLog(
+                $"[{DateTime.Now:HH:mm:ss}] [{workerName}] Loi cham #{job.SubmissionId}: {ex.Message} -> NACK (requeue={shouldRequeue})",
+                isError: true);
             await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: shouldRequeue);
         }
     };
@@ -120,9 +164,9 @@ try
         consumer: consumer,
         cancellationToken: cts.Token);
 
-    Console.WriteLine(
+    WriteLog(
         $"[{DateTime.Now:HH:mm:ss}] [{workerName}] Grading.Worker dang lang nghe hang doi '{MessagingNames.GradingQueue}' tai {hostName} (delay={delaySeconds}s, prefetch=1).");
-    Console.WriteLine("Nhan Ctrl+C de dung worker.");
+    WriteLog("Nhan Ctrl+C de dung worker.");
 
     try
     {
@@ -146,7 +190,7 @@ try
             // Ignore shutdown cancel errors
         }
 
-        Console.WriteLine(
+        WriteLog(
             $"[{DateTime.Now:HH:mm:ss}] [{workerName}] Da dung Grading.Worker. Tong so bai da cham: {Volatile.Read(ref gradedCount)}.");
     }
 
@@ -154,8 +198,9 @@ try
 }
 catch (BrokerUnreachableException ex)
 {
-    Console.Error.WriteLine(
-        $"[{DateTime.Now:HH:mm:ss}] [{workerName}] [LOI] {ex.GetType().Name}: Khong the ket noi RabbitMQ tai '{hostName}': {ex.Message}");
+    WriteLog(
+        $"[{DateTime.Now:HH:mm:ss}] [{workerName}] [LOI] {ex.GetType().Name}: Khong the ket noi RabbitMQ tai '{hostName}': {ex.Message}",
+        isError: true);
     return 1;
 }
 

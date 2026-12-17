@@ -1,6 +1,12 @@
 using RabbitMQ.Client;
 using TaskProcessor;
 
+var windowTitle = Environment.GetEnvironmentVariable("WORKER_WINDOW_TITLE");
+if (!string.IsNullOrWhiteSpace(windowTitle))
+{
+    try { Console.Title = windowTitle; } catch { }
+}
+
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.AddSingleton<IConnection>(sp =>

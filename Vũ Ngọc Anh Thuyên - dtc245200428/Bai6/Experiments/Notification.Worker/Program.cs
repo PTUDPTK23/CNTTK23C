@@ -9,11 +9,52 @@ var hostName = Environment.GetEnvironmentVariable("RabbitMq__HostName")
     ?? Environment.GetEnvironmentVariable("RabbitMQ__HostName")
     ?? "localhost";
 
+var windowTitle = Environment.GetEnvironmentVariable("WORKER_WINDOW_TITLE");
+if (!string.IsNullOrWhiteSpace(windowTitle))
+{
+    try { Console.Title = windowTitle; } catch { }
+}
+
+var logFilePath = Environment.GetEnvironmentVariable("WORKER_LOG_FILE");
+var logLock = new object();
+
+void WriteLog(string message, bool isError = false)
+{
+    if (isError)
+    {
+        Console.Error.WriteLine(message);
+    }
+    else
+    {
+        Console.WriteLine(message);
+    }
+
+    if (!string.IsNullOrWhiteSpace(logFilePath))
+    {
+        try
+        {
+            lock (logLock)
+            {
+                var dir = Path.GetDirectoryName(logFilePath);
+                if (!string.IsNullOrEmpty(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                }
+                File.AppendAllText(logFilePath, message + Environment.NewLine, Encoding.UTF8);
+            }
+        }
+        catch
+        {
+            // Ignore optional file logging errors
+        }
+    }
+}
+
 using var cts = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) =>
 {
     e.Cancel = true;
-    Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [Notification] Nhan Ctrl+C, dang dung...");
+    WriteLog($"[{DateTime.Now:HH:mm:ss}] [Notification] Nhan Ctrl+C, dang dung...");
     cts.Cancel();
 };
 
@@ -57,7 +98,7 @@ try
         }
         catch (JsonException)
         {
-            Console.WriteLine(
+            WriteLog(
                 $"[{DateTime.Now:HH:mm:ss}] [Notification] Thong diep JSON hong -> NACK (requeue=false): {rawJson}");
             await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false);
             return;
@@ -70,10 +111,12 @@ try
         }
 
         var count = Interlocked.Increment(ref handledCount);
-        Console.WriteLine(
+        WriteLog(
             $"[{DateTime.Now:HH:mm:ss}] [Notification] Ghi nhat ky: submission {job.SubmissionId} cua {job.StudentId} (priority={job.Priority}) -> ACK (tong {count})");
 
         await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
+        WriteLog(
+            $"[{DateTime.Now:HH:mm:ss}] [Notification] Da ACK submission {job.SubmissionId} (deliveryTag={ea.DeliveryTag}).");
     };
 
     var consumerTag = await channel.BasicConsumeAsync(
@@ -82,9 +125,9 @@ try
         consumer: consumer,
         cancellationToken: cts.Token);
 
-    Console.WriteLine(
+    WriteLog(
         $"[{DateTime.Now:HH:mm:ss}] [Notification] THI NGHIEM BT4: dang nghe CUNG hang doi '{MessagingNames.GradingQueue}' tai {hostName}.");
-    Console.WriteLine("Nhan Ctrl+C de dung Notification.Worker sau khi thu nghiem.");
+    WriteLog("Nhan Ctrl+C de dung Notification.Worker sau khi thu nghiem.");
 
     try
     {
@@ -108,7 +151,7 @@ try
             // Ignore shutdown cancel errors
         }
 
-        Console.WriteLine(
+        WriteLog(
             $"[{DateTime.Now:HH:mm:ss}] [Notification] Da dung. Tong so thong diep da lay mat va ACK: {Volatile.Read(ref handledCount)}.");
     }
 
@@ -116,7 +159,8 @@ try
 }
 catch (BrokerUnreachableException ex)
 {
-    Console.Error.WriteLine(
-        $"[{DateTime.Now:HH:mm:ss}] [Notification] [LOI] {ex.GetType().Name}: Khong the ket noi RabbitMQ tai '{hostName}': {ex.Message}");
+    WriteLog(
+        $"[{DateTime.Now:HH:mm:ss}] [Notification] [LOI] {ex.GetType().Name}: Khong the ket noi RabbitMQ tai '{hostName}': {ex.Message}",
+        isError: true);
     return 1;
 }
