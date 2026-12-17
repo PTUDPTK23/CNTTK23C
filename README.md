@@ -1,3 +1,67 @@
+<<<<<<< HEAD
+# Báo cáo thực hành: Hệ thống hàng đợi bất đồng bộ với RabbitMQ & .NET
+
+## 1. Thông tin sinh viên
+* **Họ và tên:** Nguyễn Ngọc Linh
+* **Mã sinh viên:** DTC245200048
+* **Môn học / Chủ đề:** Hệ thống phân tán / Hàng đợi bất đồng bộ (RabbitMQ & .NET)
+
+---
+
+## 2. Tổng quan hệ thống & Cấu trúc dự án
+Dự án triển khai mô hình xử lý tác vụ bất đồng bộ sử dụng **RabbitMQ** (chạy qua Docker trên cổng `5672` cho AMQP và `15672` cho Management UI) kết hợp với các ứng dụng **.NET** (`MessageSender`, `TaskProcessor`, `Grading.Worker`, cùng các thư mục `AsyncQueueSubmissionSystem` và `TaskQueueDemo`).
+
+Trong giao diện VS Code, người dùng có thể theo dõi cấu trúc thư mục dự án, chỉnh sửa mã nguồn (`Program.cs`, `QueueWorker.cs`, `TaskMessage.cs`, `Messages.cs`, `appsettings.json`, `requests.http`) và chạy trực tiếp các tiến trình trên Terminal.
+
+![Tổng quan workspace VS Code và tiến trình Worker](anh/anh-1.jpg)
+
+---
+
+## 3. Khởi chạy RabbitMQ & Gửi tác vụ vào hàng đợi
+
+### 3.1. Khởi chạy RabbitMQ bằng Docker và gửi 5 tác vụ đầu tiên
+Chạy container `rabbitmq:3-management` ánh xạ cổng `5672:5672` và `15672:15672`, sau đó thực thi `MessageSender` gửi 5 công việc `"Cham bai"` vào hàng đợi `demo.task.queue` tại `localhost` (`TASK-0001` đến `TASK-0005`, mỗi tin nhắn khoảng 106–107 byte).
+
+![Khởi chạy RabbitMQ Docker và gửi 5 tác vụ](anh/anh-2.jpg)
+
+### 3.2. Gửi thêm loạt 8 tác vụ `"Cham bai"`
+Tiếp tục chạy `dotnet run --project src/MessageSender --no-build -- "Cham bai" 8 1` để đưa 8 công việc (`TASK-0001` đến `TASK-0008`, mỗi tin nhắn 107 byte) vào hàng đợi `demo.task.queue`.
+
+![Gửi 8 tác vụ vào hàng đợi demo.task.queue](anh/anh-3.jpg)
+
+---
+
+## 4. Xử lý tác vụ bằng Worker (`TaskProcessor`)
+Khởi chạy `TaskProcessor` với các biến môi trường trong PowerShell:
+* `Worker__Name="W2"`
+* `Worker__DelaySeconds="2"`
+* `Worker__PrefetchCount="1"`
+
+Worker `W2` lắng nghe hàng đợi `demo.task.queue` (`prefetch=1`), nhận từng tác vụ ưu tiên (`uu tien 1`), xử lý trong `2s` và gửi `ack` sau khi hoàn tất (`TASK-0002`, `TASK-0004`, `TASK-0006`, `TASK-0008` — tổng cộng đã xử lý 4 tác vụ trong ảnh).
+
+![Worker W2 xử lý tác vụ và gửi ack](anh/anh-4.jpg)
+
+---
+
+## 5. Kiểm thử gửi các nhóm tác vụ khác nhau
+
+### 5.1. Gửi 8 tác vụ `"Cham bai"` và 3 tác vụ `"Uu tien cao"`
+Thực thi `MessageSender` gửi 8 tác vụ `"Cham bai"` (mỗi tin 107 byte) và tiếp tục gửi 3 tác vụ `"Uu tien cao"` (`TASK-0001` đến `TASK-0003`, mỗi tin 110 byte) vào hàng đợi `demo.task.queue` tại `localhost`.
+
+![Gửi tác vụ Cham bai và Uu tien cao](anh/anh-5.jpg)
+
+### 5.2. Gửi tác vụ `"tam-thoi"`
+Thực thi `MessageSender` gửi 1 tác vụ `"tam-thoi"` (`TASK-0001`, 107 byte) vào hàng đợi `demo.task.queue` tại `localhost`.
+
+![Gửi tác vụ tam-thoi vào hàng đợi](anh/anh-6.jpg)
+
+---
+
+## 6. Giao diện quản trị RabbitMQ Management UI
+Truy cập trình duyệt tại địa chỉ `http://localhost:15672` để mở trang đăng nhập **RabbitMQ Management** (nhập `Username` và `Password` để theo dõi queues, connections, channels và message rates).
+
+![Trang đăng nhập RabbitMQ Management tại localhost:15672](anh/anh-7.jpg)
+=======
 # Phát triển ứng dụng phân tán (CNTT K23C)
 ### Trường Đại học Công nghệ Thông tin & Truyền thông - Đại học Thái Nguyên
 
@@ -243,3 +307,4 @@ Sinh viên không có tên trong bảng (chưa đăng ký đề tài) liên hệ
 | 43 | dtc245200587 | Ma Thị Thanh Tú | 20 – Hệ thống thư viện đặt mượn sách phân tán | `Ma Thị Thanh Tú - dtc245200587/DuAn/DT20_HeThongThuVienDatMuonSachPhanTan/Tuan1/` |
 | 44 | dtc245200424 | Ma Thị Uyên | 12 – Hệ thống phê duyệt tài liệu phân tán | `Ma Thị Uyên - dtc245200424/DuAn/DT12_HeThongPheDuyetTaiLieuPhanTan/Tuan1/` |
 | 45 | dtc245200377 | Hoàng Đức Việt | 03 – Hệ thống đặt vé sự kiện phân tán | `Hoàng Đức Việt - dtc245200377/DuAn/DT03_HeThongDatVeSuKienPhanTan/Tuan1/` |
+>>>>>>> upstream/main
