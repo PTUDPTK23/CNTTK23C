@@ -4,12 +4,20 @@ using EduSubmit.Contracts;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
-// Tham so dong lenh tuy chon (chay sau dau --):
-//   args[0]: ten worker (mac dinh "W1")
-//   args[1]: thoi gian cham gia lap theo giay (mac dinh 3)
-var workerName = args.Length > 0 && !string.IsNullOrWhiteSpace(args[0]) ? args[0].Trim() : "W1";
-var delaySeconds = args.Length > 1 && int.TryParse(args[1], out var parsed) && parsed >= 0 ? parsed : 3;
-var rabbitHost = Environment.GetEnvironmentVariable("RABBITMQ_HOST") ?? "localhost";
+// Ho tro ca doi so dong lenh (args) lan bien moi truong (WORKER_NAME, GRADING_DELAY_SECONDS)
+var workerName = args.Length > 0 && !string.IsNullOrWhiteSpace(args[0])
+    ? args[0].Trim()
+    : Environment.GetEnvironmentVariable("WORKER_NAME") ?? "W1";
+
+var delaySeconds = args.Length > 1 && int.TryParse(args[1], out var argDelay) && argDelay >= 0
+    ? argDelay
+    : int.TryParse(Environment.GetEnvironmentVariable("GRADING_DELAY_SECONDS"), out var envDelay) && envDelay >= 0
+        ? envDelay
+        : 2;
+
+var rabbitHost = Environment.GetEnvironmentVariable("RabbitMq__HostName")
+    ?? Environment.GetEnvironmentVariable("RABBITMQ_HOST")
+    ?? "localhost";
 
 var factory = new ConnectionFactory
 {
@@ -20,7 +28,6 @@ var factory = new ConnectionFactory
 await using var connection = await factory.CreateConnectionAsync();
 await using var channel = await connection.CreateChannelAsync();
 
-// Khai bao trung khop tham so voi Submission.Api (durable: true) de tranh 406 PRECONDITION_FAILED
 await channel.QueueDeclareAsync(
     queue: MessagingNames.GradingQueue,
     durable: true,
@@ -28,7 +35,6 @@ await channel.QueueDeclareAsync(
     autoDelete: false,
     arguments: null);
 
-// Moi worker chi giu toi da 1 bai chua ack -> chia deu viec khi chay nhieu worker
 await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false);
 
 using var cts = new CancellationTokenSource();
@@ -43,7 +49,7 @@ var consumer = new AsyncEventingBasicConsumer(channel);
 
 consumer.ReceivedAsync += async (_, ea) =>
 {
-    var json = Encoding.UTF8.GetString(ea.Body.ToArray());
+    var json = Encoding.UTF8.GetString(ea.Body.Span);
     GradingJobMessage? job;
 
     try
@@ -64,14 +70,14 @@ consumer.ReceivedAsync += async (_, ea) =>
 
     if (job.AnswerText.Contains("tam-thoi", StringComparison.OrdinalIgnoreCase) && !ea.Redelivered)
     {
-        Console.WriteLine($"[{workerName}] Bai #{job.SubmissionId} loi tam thoi -> nack (requeue=true)");
+        Console.WriteLine($"[{workerName}] Bai #{job.SubmissionId} (priority={job.Priority}) loi tam thoi -> nack (requeue=true)");
         await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: true);
         return;
     }
 
-    var redeliveredTag = ea.Redelivered ? " (GIAO LAI)" : string.Empty;
+    var redeliveredTag = ea.Redelivered ? " GIAO LAI" : string.Empty;
     Console.WriteLine(
-        $"[{workerName}] Nhan bai #{job.SubmissionId} (SV: {job.StudentId}, BT: {job.AssignmentId}){redeliveredTag} -> dang cham {delaySeconds}s...");
+        $"[{workerName}] Nhan #{job.SubmissionId} (SV={job.StudentId}, BT={job.AssignmentId}, priority={job.Priority}){redeliveredTag}, cham {delaySeconds}s...");
 
     try
     {
@@ -79,16 +85,16 @@ consumer.ReceivedAsync += async (_, ea) =>
     }
     catch (OperationCanceledException)
     {
-        // Bi ngat Ctrl+C khi dang cham: khong ack de broker tra bai ve Ready khi dong kenh
         Console.WriteLine($"[{workerName}] Dung dot ngot khi dang cham bai #{job.SubmissionId}, khong ack.");
         return;
     }
 
-    var score = Math.Clamp(5.0 + (job.AnswerText.Length % 6), 5.0, 10.0);
+    var score = Grade(job.AnswerText);
     await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
     var total = Interlocked.Increment(ref processedCount);
 
-    Console.WriteLine($"[{workerName}] Xong bai #{job.SubmissionId} -> diem {score:0.0} -> ack. Tong da cham: {total}");
+    Console.WriteLine(
+        $"[{workerName}] Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}, priority={job.Priority} (tong {total})");
 };
 
 await channel.BasicConsumeAsync(
@@ -96,7 +102,7 @@ await channel.BasicConsumeAsync(
     autoAck: false,
     consumer: consumer);
 
-Console.WriteLine($"[{workerName}] Dang lang nghe '{MessagingNames.GradingQueue}' tai {rabbitHost} (delay={delaySeconds}s). Nhan Ctrl+C de dung...");
+Console.WriteLine($"[{workerName}] Grading.Worker dang lang nghe '{MessagingNames.GradingQueue}' tai {rabbitHost} (delay={delaySeconds}s). Nhan Ctrl+C de dung...");
 
 try
 {
@@ -106,3 +112,11 @@ catch (OperationCanceledException)
 {
     Console.WriteLine($"[{workerName}] Da dung worker. Tong so bai da cham: {processedCount}");
 }
+
+static int Grade(string answerText) => answerText.Length switch
+{
+    >= 80 => 10,
+    >= 40 => 8,
+    >= 12 => 6,
+    _ => 3
+};

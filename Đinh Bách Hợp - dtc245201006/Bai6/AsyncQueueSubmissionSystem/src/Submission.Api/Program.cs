@@ -21,6 +21,18 @@ builder.Services.AddSingleton<RabbitMqPublisher>();
 
 var app = builder.Build();
 
+app.MapGet("/", () => Results.Ok(new
+{
+    service = "EduSubmit Submission.Api",
+    queue = MessagingNames.GradingQueue,
+    endpoints = new[]
+    {
+        "GET /",
+        "POST /api/submissions",
+        "GET /api/submissions/{id}"
+    }
+}));
+
 app.MapPost("/api/submissions", async (
     SubmitAssignmentRequest request,
     SubmissionStore store,
@@ -33,17 +45,26 @@ app.MapPost("/api/submissions", async (
     {
         return Results.BadRequest(new
         {
-            error = "Du lieu khong hop le: AssignmentId > 0, StudentId va AnswerText khong duoc rong."
+            error = "assignmentId > 0, studentId va answerText la bat buoc."
         });
     }
 
-    var submissionId = store.CreatePending();
+    if (request.Priority is < 1 or > 3)
+    {
+        return Results.BadRequest(new
+        {
+            error = "priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."
+        });
+    }
+
+    var submissionId = store.CreateProcessing();
     var message = new GradingJobMessage(
         submissionId,
         request.AssignmentId,
         request.StudentId.Trim(),
         request.AnswerText.Trim(),
-        DateTimeOffset.UtcNow);
+        DateTimeOffset.UtcNow,
+        request.Priority);
 
     try
     {
@@ -61,7 +82,7 @@ app.MapPost("/api/submissions", async (
     var statusUrl = $"/api/submissions/{submissionId}";
     return Results.Accepted(
         statusUrl,
-        new SubmissionAcceptedResponse(submissionId, "Pending", statusUrl));
+        new SubmissionAcceptedResponse(submissionId, "Processing", statusUrl));
 });
 
 app.MapGet("/api/submissions/{id:int}", (int id, SubmissionStore store) =>
@@ -82,10 +103,10 @@ sealed class SubmissionStore
     private int _nextId;
     private readonly ConcurrentDictionary<int, string> _statuses = new();
 
-    public int CreatePending()
+    public int CreateProcessing()
     {
         var id = Interlocked.Increment(ref _nextId);
-        _statuses[id] = "Pending";
+        _statuses[id] = "Processing";
         return id;
     }
 
@@ -113,7 +134,8 @@ sealed class RabbitMqPublisher(IConnection connection)
         var properties = new BasicProperties
         {
             Persistent = true,
-            ContentType = "application/json"
+            ContentType = "application/json",
+            MessageId = message.SubmissionId.ToString()
         };
 
         await channel.BasicPublishAsync(
