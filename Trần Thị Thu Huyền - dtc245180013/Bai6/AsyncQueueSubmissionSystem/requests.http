@@ -1,0 +1,81 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiểm tra API đang hoạt động (GET / -> 200 OK)
+GET {{baseUrl}}/
+
+### 2. Nộp bài hợp lệ - mặc định priority = 1 (POST /api/submissions -> 202 Accepted)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV001",
+  "answerText": "Hang doi giup tach roi thoi gian giua Submission.Api va Grading.Worker."
+}
+
+### 3. BT1: Nộp bài mức ưu tiên khẩn priority = 3 (POST /api/submissions -> 202 Accepted)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV002",
+  "answerText": "Day la bai nop khan cap voi muc uu tien 3 de kiem tra BT1: API nhan 1..3 va worker in ra dung priority=3.",
+  "priority": 3
+}
+
+### 4. BT1: Nộp bài với priority không hợp lệ = 9 (POST /api/submissions -> 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV003",
+  "answerText": "Bai nop co priority = 9 ngoai pham vi 1..3.",
+  "priority": 9
+}
+
+### 5. Hỏi trạng thái bài nộp đã tồn tại (GET /api/submissions/1001 -> 200 OK)
+GET {{baseUrl}}/api/submissions/1001
+
+### 6. Hỏi trạng thái bài nộp không tồn tại (GET /api/submissions/9999 -> 404 Not Found)
+GET {{baseUrl}}/api/submissions/9999
+
+### 7. Phá thử (bắt buộc): Thiếu answerText (POST /api/submissions -> 400 Bad Request)
+# Ghi chú: Ở bản chưa kiểm tra đầu vào, API vẫn trả 202 và đẩy vào queue khiến Grading.Worker lỗi trước ACK (Unacked = 1 kẹt mãi).
+# Sau khi bổ sung validation (BT1), API chặn ngay ở cửa vào và trả 400 Bad Request, không đưa thông điệp hỏng vào hàng đợi.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV004",
+  "answerText": ""
+}
+
+### 8. Phá thử: Gửi JSON hỏng (POST /api/submissions -> 400 Bad Request, không vào hàng đợi)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. So sánh đồng bộ vs bất đồng bộ (POST /api/submissions/sync-demo -> 200 OK sau ~2000 ms)
+POST {{baseUrl}}/api/submissions/sync-demo
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV005",
+  "answerText": "Kiem tra che do cham dong bo: may khach phai cho du 2 giay moi nhan duoc 200 OK."
+}
+
+### 10. Ghi chú ca phá thử: Tắt RabbitMQ rồi gọi POST /api/submissions
+# Thao tác:
+#   docker stop edusubmit-rabbitmq
+#   Sau đó chạy lại request số 2 (POST {{baseUrl}}/api/submissions)
+# Kết quả thật:
+#   HTTP/1.1 500 Internal Server Error
+#   RabbitMQ.Client.Exceptions.BrokerUnreachableException: None of the specified endpoints were reachable
+# Giải thích:
+#   Khi dùng hàng đợi, API không còn phụ thuộc trực tiếp vào Grading.Worker (tắt worker vẫn nhận 202),
+#   nhưng phụ thuộc chuyển sang broker RabbitMQ; vì vậy broker phải được vận hành ổn định.
