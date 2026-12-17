@@ -12,11 +12,14 @@
 Bai6/
 ├── .gitignore
 ├── README.md
-├── docs/                                   # Ảnh chụp minh chứng trang quản trị RabbitMQ (localhost:15672)
-│   ├── 01_taskqueue_ready5.png             # TaskQueueDemo: demo.task.queue Ready = 5
-│   ├── 02_edusubmit_ready3.png             # Thí nghiệm 1: edusubmit.grading.jobs Ready = 3
-│   ├── 03_bt3_unacked1.png                 # BT3 (trước khi kill W1): Ready = 0, Unacked = 1
-│   └── 04_bt3_ready1_after_kill.png        # BT3 (sau khi kill W1): Ready = 1, Unacked = 0
+├── docs/                                   # Ảnh chụp minh chứng Phần 2 & Phần 3
+│   ├── 01_taskqueue_ready5.png             # Phần 2 (B4): demo.task.queue Ready = 5
+│   ├── p2_02_channels_unacked.png          # Phần 2 (B6–B7): Tab Channels (2 worker, Prefetch=1, Unacked=1)
+│   ├── p2_03_queues_empty.png              # Phần 2 (B7): Tab Queues về Ready = 0, Unacked = 0
+│   ├── p2_04_taskqueue_logs.png            # Phần 2 (B4–B8 + PI 6.2): Log chạy thật MessageSender & 2 TaskProcessor
+│   ├── 02_edusubmit_ready3.png             # Phần 3 (TN1): edusubmit.grading.jobs Ready = 3
+│   ├── 03_bt3_unacked1.png                 # Phần 3 (BT3 trước kill W1): Ready = 0, Unacked = 1
+│   └── 04_bt3_ready1_after_kill.png        # Phần 3 (BT3 sau kill W1): Ready = 1, Unacked = 0
 ├── TaskQueueDemo/                          # Phần 2 (Slide 26–45)
 │   ├── TaskQueueDemo.slnx
 │   └── src/
@@ -106,8 +109,23 @@ flowchart LR
 - **`Unacked` (Unacknowledged):** Số thông điệp broker **đã giao** cho worker nhưng **chưa nhận được ACK/NACK**. Trong lúc 1 worker có `prefetchCount = 1` đang chấm bài (2 giây), `Unacked = 1`.
 - Khi worker xử lý xong và gọi `BasicAckAsync`, thông điệp bị xóa khỏi broker (`Unacked` giảm về 0). Nếu worker sập hoặc bị tắt trước khi ACK, kết nối TCP đóng lại và broker tự động chuyển thông điệp từ `Unacked` quay về `Ready` để giao lại cho worker khác.
 
-#### Ảnh minh chứng `TaskQueueDemo` – Gửi 5 việc khi chưa có worker (`Ready = 5, Unacked = 0`)
-![TaskQueueDemo Ready = 5](docs/01_taskqueue_ready5.png)
+#### Minh chứng Phần 2 – `TaskQueueDemo` (Slide 35, 40, 43)
+
+1. **Bước 4 – Gửi 5 việc khi chưa có worker (`Ready = 5, Unacked = 0`):**
+
+   ![TaskQueueDemo Ready = 5](docs/01_taskqueue_ready5.png)
+
+2. **Bước 6–7 – Tab Channels khi 2 worker (W1, W2) đang xử lý song song (`Prefetch = 1, Unacked = 1` trên mỗi kênh):**
+
+   ![TaskQueueDemo Channels Unacked = 1](docs/p2_02_channels_unacked.png)
+
+3. **Bước 7 – Tab Queues sau khi 2 worker xử lý xong (`Ready = 0, Unacked = 0`):**
+
+   ![TaskQueueDemo Queues Ready = 0](docs/p2_03_queues_empty.png)
+
+4. **Log chạy thật `MessageSender` & 2 `TaskProcessor` (W1, W2) – chia 5 việc, lỗi tạm `requeue=true` (`GIAO LAI`), JSON hỏng `requeue=false`, và luyện tập PI 6.2 (`3 gap 3` xử lý 1 giây):**
+
+   ![TaskQueueDemo Terminal Logs](docs/p2_04_taskqueue_logs.png)
 
 #### Ảnh minh chứng Thí nghiệm 1 (EduSubmit) – Tắt worker, nộp 3 bài (`Ready = 3, Unacked = 0`)
 ![EduSubmit Ready = 3](docs/02_edusubmit_ready3.png)
