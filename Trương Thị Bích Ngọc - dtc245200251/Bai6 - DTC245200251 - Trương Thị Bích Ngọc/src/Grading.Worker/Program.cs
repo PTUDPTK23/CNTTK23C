@@ -1,0 +1,74 @@
+﻿using System.Text;
+using System.Text.Json;
+using EduSubmit.Contracts;
+using RabbitMQ.Client;
+using RabbitMQ.Client.Events;
+
+var rabbitMqHostName =
+    Environment.GetEnvironmentVariable("RabbitMq__HostName")
+    ?? Environment.GetEnvironmentVariable("RabbitMQ:HostName")
+    ?? "localhost";
+
+var factory = new ConnectionFactory { HostName = rabbitMqHostName };
+await using var connection = await factory.CreateConnectionAsync("Grading.Worker");
+await using var channel = await connection.CreateChannelAsync();
+
+await channel.QueueDeclareAsync(
+    queue: MessagingNames.GradingQueue,
+    durable: true,
+    exclusive: false,
+    autoDelete: false,
+    arguments: null);
+
+var consumer = new AsyncEventingBasicConsumer(channel);
+consumer.ReceivedAsync += async (_, ea) =>
+{
+    var raw = Encoding.UTF8.GetString(ea.Body.Span);
+    GradingJobMessage? job = null;
+
+    try
+    {
+        job = JsonSerializer.Deserialize<GradingJobMessage>(raw);
+    }
+    catch (JsonException)
+    {
+        job = null;
+    }
+
+    if (job is null)
+    {
+        await channel.BasicNackAsync(
+            deliveryTag: ea.DeliveryTag,
+            multiple: false,
+            requeue: false);
+        return;
+    }
+
+    var score = Grade(job.AnswerText);
+    await Task.Delay(TimeSpan.FromSeconds(2));
+
+    Console.WriteLine($"Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}");
+
+    await channel.BasicAckAsync(
+        deliveryTag: ea.DeliveryTag,
+        multiple: false);
+};
+
+await channel.BasicConsumeAsync(
+    queue: MessagingNames.GradingQueue,
+    autoAck: false,
+    consumer: consumer);
+
+Console.WriteLine("Grading.Worker dang lang nghe hang doi edusubmit.grading.jobs.");
+Console.WriteLine("Nhan Ctrl+C de dung worker.");
+
+await Task.Delay(Timeout.InfiniteTimeSpan);
+
+static int Grade(string? answerText)
+{
+    var length = answerText?.Length ?? 0;
+    if (length >= 80) return 10;
+    if (length >= 40) return 8;
+    if (length >= 12) return 6;
+    return 3;
+}
