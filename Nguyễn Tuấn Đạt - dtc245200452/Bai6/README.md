@@ -11,8 +11,9 @@
 
 ```text
 Bai6/
-├─ README.md                                  # Báo cáo thiết kế, giải thích kỹ thuật, log thật, bảng BT2/BT4 & phá thử
+├─ README.md                                  # Báo cáo thiết kế, giải thích kỹ thuật, log thật, ảnh minh chứng, bảng BT2/BT4 & phá thử
 ├─ requests.http                              # 10 ca kiểm thử REST cổng 5000 (đủ 6+ ca bắt buộc, BT1 priority 3/9 & ghi chú tắt RabbitMQ)
+├─ images/                                    # 34 ảnh chụp thật từ VS Code, terminal và RabbitMQ Management UI (http://localhost:15672)
 ├─ TaskQueueDemo/                             # Phần 2 + Luyện tập PI 6.2 (hàng đợi demo.task.queue)
 │  ├─ TaskQueueDemo.slnx
 │  ├─ .gitignore
@@ -140,16 +141,19 @@ flowchart LR
 - **`BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false)`**: mỗi worker chỉ cầm tối đa 1 việc chưa xong, giúp chia việc công bằng theo tốc độ thật thay vì bị một worker ôm toàn bộ hàng đợi.
 
 ### 2.4. BT2 — Ba `Grading.Worker` cạnh tranh trên 10 bài nộp (kết quả chạy thật)
-Cơ chế: **competing consumers** (nhiều worker cùng lắng nghe một hàng đợi `edusubmit.grading.jobs`). Với `prefetchCount: 1`, tại giữa quá trình chạy (`rabbitmqctl list_queues`) hàng đợi ghi nhận **`Ready = 4, Unacked = 3, Consumers = 3`**.
+Cơ chế: **competing consumers** (nhiều worker cùng lắng nghe một hàng đợi `edusubmit.grading.jobs`). Với `prefetchCount: 1` (chạy với `GRADING_DELAY_SECONDS=5` để quan sát trực quan trên RabbitMQ Management UI), tại giữa quá trình chạy hàng đợi ghi nhận **`Ready = 7, Unacked = 3, Total = 10, Consumers = 3`**.
 
 | Worker | Các bài đã chấm (`submissionId`) | Điểm tương ứng | Số bài |
 | :--- | :--- | :--- | :---: |
-| **W1** | `1001`, `1004`, `1007`, `1010` | `6`, `8`, `6`, `8` | **4** |
-| **W2** | `1002`, `1005`, `1008` | `8`, `6`, `8` | **3** |
-| **W3** | `1003`, `1006`, `1009` | `10`, `10`, `10` | **3** |
+| **W1** | `1001`, `1004`, `1007`, `1010` | `8`, `8`, `8`, `8` | **4** |
+| **W2** | `1002`, `1005`, `1008` | `8`, `8`, `8` | **3** |
+| **W3** | `1003`, `1006`, `1009` | `8`, `8`, `8` | **3** |
 | **Tổng** | **Không có bài nào bị trùng** | — | **10** |
 
-- **Giải thích:** RabbitMQ phân phối mỗi thông điệp cho **đúng một** consumer theo lượt rảnh (round-robin kết hợp `prefetch = 1`). Nhờ `W1`–`W3` chấm song song (`2 giây/bài`), cả 10 bài hoàn tất trong khoảng `~8 giây` thay vì `~20 giây` khi chỉ chạy 1 worker, mà **không cần sửa bất kỳ dòng nào của `Submission.Api`**.
+- **Giải thích:** RabbitMQ phân phối mỗi thông điệp cho **đúng một** consumer theo lượt rảnh (round-robin kết hợp `prefetch = 1`). Nhờ `W1`–`W3` chấm song song, thời gian xử lý giảm khoảng 3 lần so với 1 worker mà **không cần sửa bất kỳ dòng nào của `Submission.Api`**.
+
+![BT2 giữa chừng trên RabbitMQ UI: Ready=7, Unacked=3, Consumers=3](images/26_bt2_giua_chung.png)
+![BT2 ba worker W1, W2, W3 chia nhau 10 bài không trùng](images/27_bt2_3worker.png)
 
 ### 2.5. BT4 — Chạy `Notification.Worker` nghe cùng hàng đợi `edusubmit.grading.jobs`
 - **Thí nghiệm:** Chạy song song `Grading.Worker [W2]` và `Notification.Worker` đều đăng ký `edusubmit.grading.jobs`, sau đó gửi 4 bài nộp (`1012`, `1013`, `1014`, `1015`).
@@ -159,11 +163,18 @@ Cơ chế: **competing consumers** (nhiều worker cùng lắng nghe một hàng
 - **Kết luận:** **Không** thể để hai dịch vụ khác vai trò cùng nghe một hàng đợi, vì một hàng đợi luôn hoạt động theo cơ chế **chia nhau** (`competing consumers`), không phải sao chép cho mọi bên.
 - **Đề xuất cách sửa (fanout exchange — Bài 7):** Chuyển sang mẫu **Publish–Subscribe**: khi chấm xong, `Grading.Worker` phát sự kiện `SubmissionGraded` vào một **`fanout exchange`**; mỗi dịch vụ phụ (như `Notification.Worker`, `AuditLog.Worker`, dịch vụ SignalR) tự khai báo **một hàng đợi riêng** và bind vào exchange đó. Khi đó mỗi sự kiện được **sao chép** đến tất cả các hàng đợi để các dịch vụ cùng xử lý độc lập mà không tranh giành công việc chấm bài của `Grading.Worker`.
 
+![BT4 Grading.Worker W2 và Notification.Worker chia nhau cùng hàng đợi](images/31_bt4_chia_nhau.png)
+![BT4 bài bị Notification.Worker lấy mất kẹt Processing](images/32_bt4_ket_processing.png)
+
 ---
 
-## 3. Kết quả chạy thật (log thực tế)
+## 3. Kết quả chạy thật (log và ảnh chụp thực tế)
 
-> **Lưu ý ảnh chụp màn hình:** Các thí nghiệm dưới đây được chạy trực tiếp bằng Docker `rabbitmq:3-management` và `rabbitmqctl` / terminal thật. Nếu cần đính kèm ảnh giao diện web `http://localhost:15672` (tab `Queues`: `Ready = 5` ở `TaskQueueDemo`, `Ready = 3` ở `TN1`, và `Unacked = 1` / `Ready = 1` ở `BT3`) vào PR, chụp bổ sung từ trình duyệt khi chạy lại theo mục 1.
+Toàn bộ ảnh chụp thật từ VS Code, REST Client, terminal và RabbitMQ Management UI (`http://localhost:15672`) được lưu trong thư mục [`images/`](images/) (`01_code_sender.png` → `34_tq_tat_rabbitmq.png`).
+
+- **Ảnh mã nguồn & build (0 Warning, 0 Error):**
+  ![Build cả 2 solution thành công](images/06_build.png)
+  *(Mã nguồn chính: [`01_code_sender.png`](images/01_code_sender.png), [`02_code_queueworker.png`](images/02_code_queueworker.png), [`03_code_messages_bt1.png`](images/03_code_messages_bt1.png), [`04_code_api_202.png`](images/04_code_api_202.png), [`05_code_grading_worker.png`](images/05_code_grading_worker.png))*
 
 ### 3.1. `TaskQueueDemo` (gửi 5 việc khi chưa bật worker → bật 2 worker + PI 6.2)
 ```text
@@ -198,6 +209,11 @@ demo.task.queue	5	0	true
 => rabbitmqctl: demo.task.queue  0  0  true
 ```
 
+![TaskQueueDemo - RabbitMQ Queues Ready = 5 (Slide 35)](images/08_tq_queues_ready5.png)
+![TaskQueueDemo - Hai worker W1 và W2 chia việc](images/09_tq_2worker.png)
+![TaskQueueDemo - PI 6.2 ưu tiên 3 xử lý 1 giây](images/10_tq_pi62_uutien3.png)
+*(Ảnh bổ sung: [`07_tq_gui5.png`](images/07_tq_gui5.png), [`11_tq_tamthoi_hong.png`](images/11_tq_tamthoi_hong.png), [`12_tq_ctrlc_tongket.png`](images/12_tq_ctrlc_tongket.png), [`13_tq_restart_persistent.png`](images/13_tq_restart_persistent.png))*
+
 ### 3.2. `AsyncQueueSubmissionSystem` — TN1 (tắt worker, nộp 3 bài, bật lại)
 ```text
 TN1 POST #1 -> 202 (312ms): {"submissionId":1001,"status":"Processing","statusUrl":"/api/submissions/1001"}
@@ -214,6 +230,10 @@ Grading.Worker [W1] dang lang nghe hang doi edusubmit.grading.jobs.
 [14:58:36] [W1] Nhan #1003 (priority=1), cham 2s...
 [14:58:38] [W1] Da cham submission 1003: score=8, student=SV003, priority=1 (tong 3)
 ```
+
+![TN1 - RabbitMQ Queues Ready = 3 khi tắt worker (Slide 56)](images/24_tn1_ready3.png)
+![TN1 - Bật lại Grading.Worker chấm đủ 3 bài tồn](images/25_tn1_bat_lai_cham3.png)
+*(Ảnh gửi 3 bài: [`23_tn1_nop3.png`](images/23_tn1_nop3.png))*
 
 ### 3.3. `AsyncQueueSubmissionSystem` — BT1 (`priority` + kiểm tra `400`) & đo độ trễ
 ```text
@@ -235,6 +255,12 @@ Call 4: 202 in  46 ms -> submissionId 1004
 Call 5: 202 in  47 ms -> submissionId 1005
 ```
 
+![POST /api/submissions trả 202 Accepted + Location](images/15_api_post_202.png)
+![BT1 - POST priority=3 trả 202 và Grading.Worker in priority=3](images/17_bt1_priority3.png)
+![BT1 - Thiếu answerText trả 400 Bad Request](images/20_thieu_answertext_400.png)
+![BT1 - priority=9 trả 400 Bad Request](images/21_bt1_priority9_400.png)
+*(Ảnh các ca `requests.http` khác: [`14_api_get_root.png`](images/14_api_get_root.png), [`16_worker_da_cham.png`](images/16_worker_da_cham.png), [`18_get_status_200.png`](images/18_get_status_200.png), [`19_get_404.png`](images/19_get_404.png), [`22_json_hong_400.png`](images/22_json_hong_400.png), [`33_tat_rabbitmq_500.png`](images/33_tat_rabbitmq_500.png), [`34_tq_tat_rabbitmq.png`](images/34_tq_tat_rabbitmq.png))*
+
 ### 3.4. `AsyncQueueSubmissionSystem` — BT3 (tắt worker trước ACK → `GIAO LAI`)
 ```text
 BT3 POST -> {"submissionId":1011,"status":"Processing","statusUrl":"/api/submissions/1011"}
@@ -247,6 +273,10 @@ edusubmit.grading.jobs	Ready=1	Unacked=0	Consumers=0
 [14:59:04] [W2] Nhan #1011 (priority=1) GIAO LAI, cham 2s...
 [14:59:06] [W2] Da cham submission 1011: score=8, student=SV777, priority=1 (tong 1)
 ```
+
+![BT3 trước khi tắt W1: Ready = 0, Unacked = 1](images/28_bt3_truoc_unacked1.png)
+![BT3 sau khi tắt W1 trước ACK: Ready = 1, Unacked = 0](images/29_bt3_sau_ready1.png)
+![BT3 bật W2 nhận lại tin với GIAO LAI](images/30_bt3_giao_lai.png)
 
 ### 3.5. `AsyncQueueSubmissionSystem` — BT4 (`Grading.Worker` + `Notification.Worker` chung hàng đợi)
 ```text
