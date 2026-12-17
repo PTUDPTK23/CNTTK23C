@@ -38,13 +38,14 @@ if (args.Length > 0 && args[0].Equals("hong", StringComparison.OrdinalIgnoreCase
 
 var count = args.Length > 0 && int.TryParse(args[0], out var parsedCount) ? parsedCount : 5;
 var taskName = args.Length > 1 ? args[1] : "Cham bai";
+var priority = args.Length > 2 && int.TryParse(args[2], out var parsedPriority) ? parsedPriority : 1;
 
 for (var i = 1; i <= count; i++)
 {
     var message = new TaskMessage(
         TaskId: $"TASK-{i:0000}",
         TaskName: $"{taskName} {i}",
-        Priority: 1,
+        Priority: priority,
         CreatedAt: DateTimeOffset.UtcNow);
 
     var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message));

@@ -15,6 +15,7 @@ public sealed class QueueWorker(
     private readonly int _delaySeconds = configuration.GetValue("Worker:DelaySeconds", 2);
     private readonly ushort _prefetchCount = configuration.GetValue<ushort>("Worker:PrefetchCount", 1);
     private int _done;
+    private int _nacks;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -50,6 +51,7 @@ public sealed class QueueWorker(
 
             if (task is null)
             {
+                Interlocked.Increment(ref _nacks);
                 logger.LogWarning("[{W}] Thong diep hong, tu choi (nack, requeue=false): {Json}", _name, json);
                 await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false);
                 return;
@@ -57,16 +59,18 @@ public sealed class QueueWorker(
 
             if (task.TaskName.Contains("tam-thoi", StringComparison.OrdinalIgnoreCase) && !ea.Redelivered)
             {
+                Interlocked.Increment(ref _nacks);
                 logger.LogWarning("[{W}] {Id} loi tam thoi -> nack, requeue=true (tra lai hang doi)", _name, task.TaskId);
                 await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: true);
                 return;
             }
 
+            var delay = task.Priority >= 3 ? 1 : _delaySeconds;
             var redeliveredTag = ea.Redelivered ? " (GIAO LAI)" : string.Empty;
-            logger.LogInformation("[{W}] Nhan {Id}: {Name}{Redelivered} -> dang xu ly {Delay}s...",
-                _name, task.TaskId, task.TaskName, redeliveredTag, _delaySeconds);
+            logger.LogInformation("[{W}] Nhan {Id} (uu tien {P}): {Name}{Redelivered} -> dang xu ly {Delay}s...",
+                _name, task.TaskId, task.Priority, task.TaskName, redeliveredTag, delay);
 
-            await Task.Delay(TimeSpan.FromSeconds(_delaySeconds), stoppingToken);
+            await Task.Delay(TimeSpan.FromSeconds(delay), stoppingToken);
 
             var done = Interlocked.Increment(ref _done);
             await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
@@ -89,6 +93,10 @@ public sealed class QueueWorker(
         catch (OperationCanceledException)
         {
             // Host is shutting down cleanly
+        }
+        finally
+        {
+            logger.LogInformation("[{W}] Dung worker: {Done} viec xong, {Nack} lan nack", _name, _done, _nacks);
         }
     }
 }
