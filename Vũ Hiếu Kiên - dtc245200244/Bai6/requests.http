@@ -1,0 +1,144 @@
+@baseUrl = http://localhost:5000
+
+# =====================================================================
+# Bai 6 - EduSubmit AsyncQueueSubmissionSystem
+# Cach dung: bat RabbitMQ + Submission.Api (xem README.md), roi bam
+# "Send Request" tren tung request (VS Code REST Client / JetBrains HTTP Client).
+# Cac ban ghi nam trong bo nho API: khoi dong lai API thi submissionId bat dau lai tu 1001.
+# =====================================================================
+
+### 1. GET / - kiem tra API dang song va ten hang doi
+GET {{baseUrl}}/
+
+### 2. POST hop le, priority = 1 (thuong) -> 202 Accepted
+# Ky vong: 202, Location: /api/submissions/1001, status = Processing
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub.",
+  "priority": 1
+}
+
+### 3. POST hop le, priority = 2 (cao) -> 202 Accepted
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "day la cau tra loi co do dai tu 40 den 79 ky tu de duoc 8 diem.",
+  "priority": 2
+}
+
+### 4. POST hop le, priority = 3 (khan cap) -> 202 Accepted
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "uu tien cao: cham khan cap bai nay",
+  "priority": 3
+}
+
+### 5. POST khong gui priority -> 202, priority mac dinh = 1
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV004",
+  "answerText": "bai khong gui truong priority"
+}
+
+### 6. GET trang thai bai 1001 -> Processing (chua co worker) / Graded (sau khi worker cham)
+GET {{baseUrl}}/api/submissions/1001
+
+### 7. GET danh sach tat ca bai (kem priority, score, gradedBy) - tien cho BT2/BT3
+GET {{baseUrl}}/api/submissions
+
+### 8. GET bai khong ton tai -> 404 Not Found
+GET {{baseUrl}}/api/submissions/9999
+
+### 9. POST thieu answerText -> 400 Bad Request (KHONG dua vao hang doi)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV105"
+}
+
+### 10. POST studentId rong/toan khoang trang -> 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "   ",
+  "answerText": "hop le nhung thieu ma sinh vien"
+}
+
+### 11. POST priority = 9 (ngoai 1..3) -> 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV104",
+  "answerText": "hop le nhung priority sai",
+  "priority": 9
+}
+
+### 12. POST priority = 0 (ngoai 1..3) -> 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV104",
+  "answerText": "hop le nhung priority sai",
+  "priority": 0
+}
+
+### 13. POST JSON hong (thieu ngoac dong) -> 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 2, "studentId": "SV106", "answerText": "thieu ngoac"
+
+### 14. PUT ket qua cham (loi giai mo rong cua worker) -> 200 OK
+# Grading.Worker goi endpoint nay sau khi cham xong de GET thay Graded + score + gradedBy.
+PUT {{baseUrl}}/api/submissions/1001/result
+Content-Type: application/json
+
+{
+  "score": 8,
+  "gradedBy": "W1"
+}
+
+### 15. PUT ket qua cho bai khong ton tai -> 404 Not Found
+PUT {{baseUrl}}/api/submissions/9999/result
+Content-Type: application/json
+
+{
+  "score": 8,
+  "gradedBy": "W1"
+}
+
+# =====================================================================
+# Truong hop dac biet: TAT RabbitMQ (hoac chay API voi broker sai dia chi)
+# ---------------------------------------------------------------------
+# Neu RabbitMQ dang tat, POST /api/submissions se khong treo vo han ma tra loi ngay:
+#   HTTP/1.1 500 Internal Server Error
+#   {"type":"...","title":"BrokerUnreachableException","status":500,
+#    "detail":"None of the specified endpoints were reachable"}
+# Va API KHONG giu ban ghi "mo coi": GET /api/submissions van tra [].
+# Cach tai hien trong bo test: dat bien moi truong RabbitMq__HostName=127.0.0.2 cho Submission.Api
+# (xem logs/09-pha-thu-broker-va-autack.txt).
+#
+# Vi vay khi lam that: BAT RabbitMQ TRUOC khi bat Submission.Api.
+# =====================================================================
