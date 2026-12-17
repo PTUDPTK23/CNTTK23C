@@ -1,0 +1,65 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra dich vu hoat dong (ky vong: 200 OK)
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le - mac dinh priority = 1 (ky vong: 202 Accepted, status Processing)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245201006",
+  "answerText": "Bai nop hop le dung de kiem thu luong bat dong bo qua RabbitMQ"
+}
+
+### 3. BT1: Nop bai voi priority = 3 - khan (ky vong: 202 Accepted; worker in priority=3)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245201006",
+  "answerText": "Bai nop uu tien khan cap de kiem thu BT1 trong Bai 6",
+  "priority": 3
+}
+
+### 4. Hoi trang thai bai nop da tao (ky vong: 200 OK, status Processing)
+GET {{baseUrl}}/api/submissions/1
+
+### 5. Hoi trang thai ma bai nop khong ton tai (ky vong: 404 Not Found)
+GET {{baseUrl}}/api/submissions/9999
+
+### 6. Ca loi: thieu answerText (ky vong: 400 Bad Request, khong day vao hang doi)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245201006",
+  "answerText": ""
+}
+
+### 7. BT1: Ca loi priority = 9 ngoai pham vi 1..3 (ky vong: 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245201006",
+  "answerText": "Bai nop sai gia tri priority",
+  "priority": 9
+}
+
+### 8. Ca loi: JSON hong cu phap (ky vong: 400 Bad Request tu Minimal API)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. Ghi chu ca pha thu: tat RabbitMQ (docker stop edusubmit-rabbitmq)
+# - Neu tat RabbitMQ truoc khi khoi dong Submission.Api: API nem BrokerUnreachableException ngay tai CreateConnectionAsync().
+# - Neu tat RabbitMQ khi API dang chay roi gui POST /api/submissions:
+#   publisher.PublishAsync nem ngoai le -> API ghi log loi, dat trang thai "PublishFailed" va tra 503 Service Unavailable
+#   (ban goc khong try/catch trong giao trinh tra 500 BrokerUnreachableException).
+# - Khi bat lai RabbitMQ, ket noi tu dong phuc hoi nho AutomaticRecoveryEnabled = true.
