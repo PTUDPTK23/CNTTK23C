@@ -1,0 +1,26 @@
+@baseUrl = http://localhost:5046
+
+### 1. Kiem tra API
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le (bam Send Request 4 lan)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": "LAB06",
+  "studentId": "DTC245200867",
+  "answerText": "Giai phap dung RabbitMQ de tach Producer va Consumer."
+}
+
+### 3. Xem trang thai bai nop #1
+GET {{baseUrl}}/api/submissions/1
+
+### 4. Xem bai nop khong ton tai (404)
+GET {{baseUrl}}/api/submissions/9999
+
+### 5. JSON hong (400 - khong vao hang doi)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc

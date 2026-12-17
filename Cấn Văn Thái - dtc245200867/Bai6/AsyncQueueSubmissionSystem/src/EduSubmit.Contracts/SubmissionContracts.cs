@@ -2,7 +2,8 @@
 
 public static class EduSubmitQueues
 {
-    public const string GradingQueue = "edusubmit.grading.queue";
+    public const string GradingQueue = "edusubmit.grading.jobs";
+
 }
 
 public sealed record SubmitAssignmentRequest(
