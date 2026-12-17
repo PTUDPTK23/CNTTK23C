@@ -62,7 +62,7 @@ consumer.ReceivedAsync += async (_, ea) =>
     }
 
     var redelivered = ea.Redelivered ? " GIAO LAI" : string.Empty;
-    Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Nhan #{job.SubmissionId}{redelivered}, cham {delaySeconds}s...");
+    Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Nhan #{job.SubmissionId} (priority={job.Priority}){redelivered}, cham {delaySeconds}s...");
 
     var score = Grade(job.AnswerText);
     try
@@ -75,7 +75,7 @@ consumer.ReceivedAsync += async (_, ea) =>
     }
 
     var total = Interlocked.Increment(ref gradedCount);
-    Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId} (tong {total})");
+    Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}, priority={job.Priority} (tong {total})");
     await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
 };
 
