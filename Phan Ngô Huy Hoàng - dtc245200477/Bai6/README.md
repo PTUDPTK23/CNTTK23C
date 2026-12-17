@@ -85,9 +85,9 @@ Với `prefetchCount: 1`, 10 bài nộp được 3 worker chia đều và chấm
 
 | Worker | Các `submissionId` đã chấm | Số bài |
 |:---|:---|---:|
-| **`W1`** | `1003`, `1006`, `1009` | **3** |
+| **`W1`** | `1002`, `1005`, `1008` | **3** |
 | **`W2`** | `1001`, `1004`, `1007`, `1010` | **4** |
-| **`W3`** | `1002`, `1005`, `1008` | **3** |
+| **`W3`** | `1003`, `1006`, `1009` | **3** |
 | **Tổng** | `1001` $\rightarrow$ `1010` (không trùng) | **10** |
 
 **Giải thích:** Mô hình **Competing Consumers** trên cùng một hàng đợi `edusubmit.grading.jobs`: mỗi thông điệp chỉ được giao cho **đúng một** consumer rảnh, giúp mở rộng năng lực chấm chỉ bằng cách bật thêm worker mà không phải sửa `Submission.Api`.
