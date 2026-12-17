@@ -1,0 +1,23 @@
+@baseUrl = http://localhost:5000
+
+### BT1 - Priority hợp lệ (3), kỳ vọng 202
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Bai lam thu nghiem voi muc uu tien cao.",
+  "priority": 3
+}
+
+### BT1 - Priority không hợp lệ (9), kỳ vọng 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "Bai lam thu nghiem voi muc uu tien khong hop le.",
+  "priority": 9
+}
