@@ -33,13 +33,13 @@ Tài liệu này liệt kê trạng thái chụp của toàn bộ **14 mốc min
 
 | Mốc | Tên file trong `Bai6/minh-chung/` | Trạng thái | Ghi chú kiểm chứng / cần giữ trong ảnh |
 |---|---|---|---|
-| 01 | `01-build.png` | **Đã chụp thật** | Đã chụp cửa sổ PowerShell thật chạy `dotnet restore` và `dotnet build` cả 2 solution + `Notification.Worker` (0 lỗi). Log gốc: `minh-chung/logs/01-build.log`. |
+| 01 | `01-build.png` | **Đã chụp thật** | Đã chụp cửa sổ PowerShell thật chạy `dotnet restore` và `dotnet build` cả 2 solution + `Notification.Worker` (0 lỗi). Log gốc: `minh-chung/nhat-ky-kiem-thu/01-build.txt`. |
 | 02 | `02-demo-ready5.png` | **Cần chụp thủ công** | Chưa bật `TaskProcessor`. Gửi 5 việc (`MessageSender -- 5`), chụp tab Queues có `demo.task.queue`, `Ready=5`, `Unacked=0`. |
 | 03 | `03-demo-worker.png` | **Cần chụp thủ công** | Bật W1 và W2 xử lý hết 5 việc, chạy thêm `3 gap 3`, `1 tam-thoi`, `hong`. Chụp log chia việc, ưu tiên 3 (1s), ACK, NACK, GIAO LAI, loại JSON lỗi. |
 | 04 | `04-api-202.png` | **Cần chụp thủ công** | Bật `Submission.Api` + `Grading.Worker`. Chụp `requests.http` bên cạnh phản hồi `202 Accepted`, `Location`, `submissionId`, `Processing`, `statusUrl` và `GET` đúng ID trả `200`. |
 | 05 | `05-bt1-priority3.png` | **Cần chụp thủ công** | Gửi ca 5 (`priority=3`). Chụp phản hồi `202` và dòng log `Da cham submission ... score=8 ... priority=3` cùng ID; đối chiếu ca trước mặc định `priority=1`. |
-| 06 | `06-bt1-priority9.png` | **Đã chụp thật** (cần bổ sung xác minh Queues khi bật broker) | Đã chụp thật phản hồi `400 Bad Request` cho `priority=9` và `priority=0` trên `Submission.Api` đang chạy. Khi bật RabbitMQ có thể chụp kèm tab Queues (`Ready=0`) bằng script. Log gốc: `minh-chung/logs/06-bt1-priority9.log`. |
-| 07 | `07-loi-http.png` | **Đã chụp thật** | Đã chụp thật `GET /` (200), thiếu `answerText` (400), JSON hỏng `{ abc` (400), `studentId` rỗng (400) và `GET /api/submissions/9999` (404). Log gốc: `minh-chung/logs/07-loi-http.log`. |
+| 06 | `06-bt1-priority9.png` | **Đã chụp thật** (cần bổ sung xác minh Queues khi bật broker) | Đã chụp thật phản hồi `400 Bad Request` cho `priority=9` và `priority=0` trên `Submission.Api` đang chạy. Khi bật RabbitMQ có thể chụp kèm tab Queues (`Ready=0`) bằng script. Log gốc: `minh-chung/nhat-ky-kiem-thu/06-bt1-priority9.txt`. |
+| 07 | `07-loi-http.png` | **Đã chụp thật** | Đã chụp thật `GET /` (200), thiếu `answerText` (400), JSON hỏng `{ abc` (400), `studentId` rỗng (400) và `GET /api/submissions/9999` (404). Log gốc: `minh-chung/nhat-ky-kiem-thu/07-loi-http.txt`. |
 | 08 | `08-edusubmit-ready3.png` | **Cần chụp thủ công** | Dừng toàn bộ `Grading.Worker`, giữ API + RabbitMQ. Gửi đúng 3 bài, ghi lại 3 ID trả `202`. Chụp tab Queues có `edusubmit.grading.jobs`, `Ready=3`, `Unacked=0`, `Consumers=0`. |
 | 09 | `09-cham-het.png` | **Cần chụp thủ công** | Bật lại `Grading.Worker`. Chụp đủ 3 dòng `Da cham` khớp 3 ID và tab Queues `Ready=0`, `Unacked=0`. |
 | 10 | `10-bt2-ba-worker.png` | **Cần chụp thủ công** | Bật W1, W2, W3, xác nhận `Consumers=3`, gửi nhanh 10 bài. Chụp log 3 worker và cập nhật bảng `Worker \| Danh sách submissionId \| Số bài` trong `README.md`. |
