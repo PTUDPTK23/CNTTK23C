@@ -1,0 +1,67 @@
+@host = http://localhost:5000
+
+### 1. GET / -> 200 (Kiem tra API dang chay)
+GET {{host}}/
+
+### 2. POST /api/submissions hop le (mac dinh priority = 1) -> 202 Accepted
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Hang doi giup API tra 202 ngay va worker cham o nen khong bi timeout."
+}
+
+### 3. POST /api/submissions BT1 priority = 3 (khan) -> 202 Accepted
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "RabbitMQ dung durable va persistent de giu cong viec khi worker tat.",
+  "priority": 3
+}
+
+### 4. POST /api/submissions BT1 priority = 9 (ngoai 1..3) -> 400 Bad Request
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Kiem tra priority khong hop le.",
+  "priority": 9
+}
+
+### 5. GET /api/submissions/1001 (hoi trang thai bai da nop) -> 200 OK
+GET {{host}}/api/submissions/1001
+
+### 6. GET /api/submissions/9999 (khong ton tai) -> 404 Not Found
+GET {{host}}/api/submissions/9999
+
+### 7. POST /api/submissions thieu answerText (da kiem tra o cua vao) -> 400 Bad Request
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 8. POST /api/submissions JSON hong cu phap -> 400 Bad Request (khong vao hang doi)
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. (Ghi chu) Tat RabbitMQ (docker stop edusubmit-rabbitmq) roi gui lai ca so 2 -> 500 BrokerUnreachableException
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "Kiem tra khi broker tat thi API tra 500."
+}
