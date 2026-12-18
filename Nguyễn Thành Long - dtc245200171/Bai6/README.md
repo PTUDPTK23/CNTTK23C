@@ -46,7 +46,7 @@ Thử nghiệm chạy thật 3 tiến trình `W1`, `W2`, `W3` (`prefetchCount: 1
 **Giải thích**: Mô hình *competing consumers* — nhiều worker cùng lắng nghe một hàng đợi `edusubmit.grading.jobs`, RabbitMQ giao mỗi thông điệp cho đúng một worker đang rảnh kết hợp `BasicQosAsync(prefetchCount: 1)` nên công việc được chia đều và không trùng lặp.
 
 ### BT3: Tắt worker trước khi `ack` và bật lại
-- Chạy `W1` với `GRADING_DELAY_SECONDS=15`, nộp bài. Khi `W1` đang chấm: `Ready = 0, Unacked = 1`.
+- Chạy `W1` với `GRADING_DELAY_SECONDS=30`, nộp bài `#1003`. Khi `W1` đang chấm: `Ready = 0, Unacked = 1`.
 - Tắt đột ngột `W1`: `Ready = 1, Unacked = 0` (thông điệp quay lại hàng đợi).
 - Bật `W2`: nhận lại bài với cờ `Redelivered` (`GIAO LAI`) và chấm xong bình thường.
 
@@ -58,9 +58,9 @@ Thử nghiệm chạy thật 3 tiến trình `W1`, `W2`, `W3` (`prefetchCount: 1
 
 ## 4. Minh chứng chạy đúng (`anh/CD1.png`, `anh/CD2.png`)
 
-- **CD1 – Terminal `Submission.Api` và `Grading.Worker` chạy thật**:
+- **CD1 – Terminal chạy thật đủ 4 project (`MessageSender`, `TaskProcessor`, `Submission.Api`, `Grading.Worker`)**:
   ![CD1](anh/CD1.png)
-- **CD2 – Trang quản trị RabbitMQ `http://localhost:15672` tab Queues hiển thị `Ready` và `Unacked`**:
+- **CD2 – Trang quản trị RabbitMQ `http://localhost:15672` tab Queues hiển thị `Ready = 1` và `Unacked = 1`**:
   ![CD2](anh/CD2.png)
 
 ---
@@ -70,6 +70,6 @@ Thử nghiệm chạy thật 3 tiến trình `W1`, `W2`, `W3` (`prefetchCount: 1
 | Ca | Thao tác | Dự đoán | Kết quả thật | Giải thích | Ảnh |
 |---|---|---|---|---|---|
 | **PT1** | Gửi `POST /api/submissions` thiếu `answerText` (khi chưa bật validation ở API và worker ném lỗi trước `BasicAckAsync`) | API vẫn nhận `202`, worker xử lý lỗi và chưa ack nên thông điệp kẹt `Unacked 1` | API trả `202 Accepted`; worker báo lỗi trước ack; hàng đợi giữ `Ready 0, Unacked 1` *(ở bản nộp cuối đã bật validation BT1 nên API trả `400 Bad Request`)* | Không kiểm tra đầu vào ở API và lỗi xảy ra trước khi gọi `BasicAckAsync` làm thông điệp kẹt ở trạng thái `Unacked` | ![PT1](anh/PT1.png) |
-| **PT2** | Tắt RabbitMQ (`docker stop edusubmit-rabbitmq`) rồi gọi `POST /api/submissions` | API không kết nối được broker và trả lỗi `500` | API trả `500 Internal Server Error` kèm ngoại lệ `RabbitMQ.Client.Exceptions.BrokerUnreachableException` | Phụ thuộc thời gian chuyển từ dịch vụ chấm sang message broker: khi broker dừng, producer không publish được | ![PT2](anh/PT2.png) |
+| **PT2** | Tắt RabbitMQ (`docker stop edusubmit-rabbitmq`) rồi gọi `POST /api/submissions` | API không kết nối được broker và trả lỗi `500` | API trả `500 Internal Server Error` kèm stack trace lỗi kết nối `RabbitMQ.Client` (`BrokerUnreachableException`) | Phụ thuộc thời gian chuyển từ dịch vụ chấm sang message broker: khi broker dừng, producer không publish được | ![PT2](anh/PT2.png) |
 | **PT3** | Tắt `Grading.Worker` (`W1`) giữa lúc đang chấm, rồi bật worker khác (`W2`) | Khi `W1` đang chấm `Unacked = 1`; tắt `W1` thì chuyển về `Ready = 1`; bật `W2` sẽ nhận lại với cờ `GIAO LAI` | Đang chấm: `Ready 0, Unacked 1`; tắt `W1` → `Ready 1, Unacked 0`; bật `W2` → in `GIAO LAI` và chấm xong, hàng đợi về `0 0` | Nhờ `autoAck: false`, broker chỉ xóa thông điệp sau `BasicAckAsync`; khi kết nối `W1` đứt trước khi ack, broker trả thông điệp về `Ready` và giao lại cho `W2` | ![PT3a](anh/PT3a.png)<br>![PT3b](anh/PT3b.png) |
 | **PT4** | Tắt worker, nộp 3 bài qua `POST /api/submissions`, rồi bật lại `Grading.Worker` | API vẫn trả `202` cho cả 3 bài (`Ready = 3`), bật worker sẽ chấm hết về `Ready = 0` | Tắt worker + nộp 3 bài → API trả `202` × 3, tab Queues hiển thị `Ready 3, Unacked 0`; bật worker → chấm xong cả 3 bài, tab Queues về `Ready 0, Unacked 0` | Tách rời thời gian nhờ hàng đợi `durable: true` và thông điệp `Persistent = true`: API không cần worker chạy cùng lúc, bài nộp được giữ an toàn đến khi worker bật lại | ![PT4a](anh/PT4a.png)<br>![PT4b](anh/PT4b.png) |
