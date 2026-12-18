@@ -11,7 +11,8 @@
 Bài 6/
 ├── .gitignore
 ├── README.md
-├── screenshots/                                  # Toàn bộ ảnh chụp minh chứng thật (UI, log, full code)
+├── screenshots/                                  # Ảnh chụp minh chứng chi tiết (UI, log, full code)
+├── anh/                                          # Ảnh chuẩn nộp bài: CD1, CD2, PT1..PT4
 ├── TaskQueueDemo/                                # Phần 2 (PI 6.2): Demo hàng đợi & Worker Service
 │   ├── TaskQueueDemo.slnx
 │   └── src/
@@ -133,6 +134,16 @@ Chạy `dotnet run --project src/MessageSender -- 5` khi chưa bật `TaskProces
 
 ![Log chạy thật Submission.Api và Grading.Worker](screenshots/05_edusubmit_api_and_worker.png)
 
+### Minh chứng chạy đúng tổng hợp (`anh/CD1.png` & `anh/CD2.png`)
+
+- **`CD1` — Terminal các project chạy đúng (`Submission.Api :5000`, `POST 202` / `GET 200`, `Grading.Worker W1 & W2`):**
+
+![CD1 - Terminal các project chạy đúng](anh/CD1.png)
+
+- **`CD2` — Trang RabbitMQ Management `15672` tab Queues thấy cả `Ready` và `Unacked` (`edusubmit.grading.jobs`: `Ready = 3`, `Unacked = 2`, `Total = 5`):**
+
+![CD2 - Trang RabbitMQ Queues thấy Ready và Unacked](anh/CD2.png)
+
 ---
 
 ### 5.2. Bài tập 1 (Bắt buộc): Thêm `Priority` (1–3) và kiểm tra đầu vào trả `400 Bad Request`
@@ -235,14 +246,12 @@ flowchart LR
 
 ### 6.2. Phá thử `EduSubmit` (`AsyncQueueSubmissionSystem` — Slide 59)
 
-| Thao tác | Dự đoán trước khi chạy | Kết quả thật trên máy | Giải thích |
-| :--- | :--- | :--- | :--- |
-| **POST thiếu `answerText`** *(ca bắt buộc)* | Nếu chưa validate sẽ vào queue gây lỗi worker; sau khi validate BT1 sẽ trả 400 | Bản gốc chưa validate: API trả `202`, worker lỗi trước ACK làm `Unacked = 1` kẹt mãi. **Bản đã thêm BT1:** API chặn ngay ở cửa vào, trả **`400 Bad Request`** (`studentId va answerText la bat buoc.`), không đẩy vào queue | Validation ở API ngăn "poison message" đi vào hàng đợi; ở worker cũng đã bọc `BasicNackAsync(requeue: false)` để phòng vệ 2 lớp |
-| POST JSON hỏng `{ abc` | Minimal API không parse được JSON và trả 400 | Trả **`400 Bad Request`**, không có thông điệp nào vào hàng đợi | ASP.NET Core từ chối ngay ở bước đọc/deserialize HTTP body |
-| Tắt RabbitMQ (`docker stop`) rồi POST | API không publish được và báo lỗi 500 | Trả **`500 Internal Server Error`** (`RabbitMQ.Client.Exceptions.BrokerUnreachableException`) | Dù đã tách rời khỏi `Grading.Worker`, API vẫn phụ thuộc vào broker RabbitMQ |
-| Khai báo lại `edusubmit.grading.jobs` với `durable: false` | RabbitMQ báo lỗi không khớp tham số `durable` | Trả **`400/406 PRECONDITION_FAILED - inequivalent arg 'durable'`** (`received 'false' but current is 'true'`) | Không thể thay đổi thuộc tính `durable` của queue đang tồn tại |
-| `Notification.Worker` nghe chung queue với `Grading.Worker` | Hai bên sẽ tranh nhau tin thay vì cùng nhận | `Notification.Worker` lấy mất **3/4 bài**, 3 bài kẹt `Processing` mãi mãi | Một hàng đợi nhiều consumer = chia việc (competing consumers); cần Fanout Exchange (BT4) |
-| Đổi tên `GradingQueue` ở worker sang tên khác | Worker không nhận được bài từ API | Worker chờ mãi; trên trang `15672` xuất hiện 2 hàng đợi riêng biệt | Hai bên chỉ gặp nhau qua hằng số `MessagingNames.GradingQueue` trong `EduSubmit.Contracts` |
+| Ca | Thao tác | Dự đoán trước khi chạy | Kết quả thật trên máy | Ảnh | Giải thích |
+| :--- | :--- | :--- | :--- | :---: | :--- |
+| **PT1** | **POST thiếu `answerText`** *(ca bắt buộc)* | Nếu chưa validate sẽ vào queue gây lỗi worker; sau khi validate BT1 sẽ trả 400 | API chặn ngay ở cửa vào, trả **`400 Bad Request`** (`{"error":"studentId va answerText la bat buoc."}`); `rabbitmqctl list_queues` xác nhận `Ready = 0, Unacked = 0` (không đẩy tin hỏng vào queue) | ![PT1](anh/PT1.png) | Validation ở API ngăn "poison message" đi vào hàng đợi; ở worker cũng bọc `BasicNackAsync(requeue: false)` để phòng vệ 2 lớp |
+| **PT2** | **POST JSON hỏng `{ abc`** | Minimal API không parse được JSON và trả 400 | Trả **`400 Bad Request`** (`BadHttpRequestException: Failed to read parameter "SubmitAssignmentRequest request"`), `Ready = 0` | ![PT2](anh/PT2.png) | ASP.NET Core từ chối ngay ở bước đọc/deserialize HTTP body, không đưa vào hàng đợi |
+| **PT3** | **Tắt RabbitMQ (`docker stop`) rồi POST** | API không publish được và báo lỗi 500 | Trả **`500 Internal Server Error`** (`RabbitMQ.Client.Exceptions.BrokerUnreachableException: None of the specified endpoints were reachable`) | ![PT3](anh/PT3.png) | Dù đã tách rời khỏi `Grading.Worker`, API vẫn phụ thuộc vào broker RabbitMQ |
+| **PT4** | **Khai báo lại `demo.task.queue` với `durable: false`** | RabbitMQ từ chối vì không khớp tham số `durable: true` đã khai báo trước đó | Ném **`OperationInterruptedException`** mã **`406 PRECONDITION_FAILED`** (`inequivalent arg 'durable' for queue 'demo.task.queue' in vhost '/': received 'false' but current is 'true'`) | ![PT4](anh/PT4.png) | Hàng đợi cùng tên bắt buộc phải khớp mọi tham số; muốn đổi phải xóa queue cũ trên 15672 |
 
 ![Minh chứng chạy thật các ca phá thử](screenshots/13_break_tests_real.png)
 
