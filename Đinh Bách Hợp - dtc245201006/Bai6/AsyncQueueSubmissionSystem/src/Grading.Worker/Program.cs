@@ -15,6 +15,8 @@ var delaySeconds = args.Length > 1 && int.TryParse(args[1], out var argDelay) &&
         ? envDelay
         : 2;
 
+var phaThu = Environment.GetEnvironmentVariable("PHA_THU") == "1";
+
 var rabbitHost = Environment.GetEnvironmentVariable("RabbitMq__HostName")
     ?? Environment.GetEnvironmentVariable("RABBITMQ_HOST")
     ?? "localhost";
@@ -61,14 +63,14 @@ consumer.ReceivedAsync += async (_, ea) =>
         job = null;
     }
 
-    if (job is null || job.SubmissionId <= 0 || string.IsNullOrWhiteSpace(job.AnswerText))
+    if (job is null || job.SubmissionId <= 0 || (!phaThu && string.IsNullOrWhiteSpace(job.AnswerText)))
     {
         Console.WriteLine($"[{workerName}] Thong diep hong -> nack (requeue=false): {json}");
         await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false);
         return;
     }
 
-    if (job.AnswerText.Contains("tam-thoi", StringComparison.OrdinalIgnoreCase) && !ea.Redelivered)
+    if (job.AnswerText?.Contains("tam-thoi", StringComparison.OrdinalIgnoreCase) == true && !ea.Redelivered)
     {
         Console.WriteLine($"[{workerName}] Bai #{job.SubmissionId} (priority={job.Priority}) loi tam thoi -> nack (requeue=true)");
         await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: true);
@@ -89,7 +91,17 @@ consumer.ReceivedAsync += async (_, ea) =>
         return;
     }
 
-    var score = Grade(job.AnswerText);
+    int score;
+    try
+    {
+        score = Grade(job.AnswerText!);
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"[{workerName}] LOI khi cham #{job.SubmissionId}: {ex.GetType().Name}: {ex.Message} -> KHONG ack (thong diep ket o Unacked)");
+        return;
+    }
+
     await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
     var total = Interlocked.Increment(ref processedCount);
 
@@ -103,6 +115,10 @@ await channel.BasicConsumeAsync(
     consumer: consumer);
 
 Console.WriteLine($"[{workerName}] Grading.Worker dang lang nghe '{MessagingNames.GradingQueue}' tai {rabbitHost} (delay={delaySeconds}s). Nhan Ctrl+C de dung...");
+if (phaThu)
+{
+    Console.WriteLine($"[{workerName}] [CHE DO PHA THU] PHA_THU=1: bo kiem tra answerText (tai hien loi ban goc)");
+}
 
 try
 {

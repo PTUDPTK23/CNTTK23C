@@ -2,24 +2,21 @@ using System.Collections.Concurrent;
 using System.Text.Json;
 using EduSubmit.Contracts;
 using RabbitMQ.Client;
+using RabbitMQ.Client.Exceptions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var rabbitHost = builder.Configuration["RabbitMQ:HostName"] ?? "localhost";
-var factory = new ConnectionFactory
-{
-    HostName = rabbitHost,
-    AutomaticRecoveryEnabled = true
-};
+var phaThu = Environment.GetEnvironmentVariable("PHA_THU") == "1";
 
-// Bat container Docker RabbitMQ truoc khi chay Submission.Api
-await using var rabbitConnection = await factory.CreateConnectionAsync();
-
-builder.Services.AddSingleton(rabbitConnection);
 builder.Services.AddSingleton<SubmissionStore>();
 builder.Services.AddSingleton<RabbitMqPublisher>();
 
 var app = builder.Build();
+
+if (phaThu)
+{
+    app.Logger.LogWarning("[CHE DO PHA THU] PHA_THU=1: bo kiem tra studentId/answerText (tai hien ban goc giao trinh)");
+}
 
 app.MapGet("/", () => Results.Ok(new
 {
@@ -39,9 +36,10 @@ app.MapPost("/api/submissions", async (
     RabbitMqPublisher publisher,
     CancellationToken ct) =>
 {
-    if (request.AssignmentId <= 0 ||
+    if (!phaThu && (
+        request.AssignmentId <= 0 ||
         string.IsNullOrWhiteSpace(request.StudentId) ||
-        string.IsNullOrWhiteSpace(request.AnswerText))
+        string.IsNullOrWhiteSpace(request.AnswerText)))
     {
         return Results.BadRequest(new
         {
@@ -61,8 +59,8 @@ app.MapPost("/api/submissions", async (
     var message = new GradingJobMessage(
         submissionId,
         request.AssignmentId,
-        request.StudentId.Trim(),
-        request.AnswerText.Trim(),
+        request.StudentId?.Trim() ?? "",
+        request.AnswerText?.Trim()!,
         DateTimeOffset.UtcNow,
         request.Priority);
 
@@ -74,9 +72,7 @@ app.MapPost("/api/submissions", async (
     {
         store.SetStatus(submissionId, "PublishFailed");
         app.Logger.LogError(ex, "Khong the day bai nop {SubmissionId} vao RabbitMQ.", submissionId);
-        return Results.Problem(
-            title: "Khong the gui cong viec vao hang doi RabbitMQ.",
-            statusCode: StatusCodes.Status503ServiceUnavailable);
+        throw;
     }
 
     var statusUrl = $"/api/submissions/{submissionId}";
@@ -116,34 +112,139 @@ sealed class SubmissionStore
         _statuses.TryGetValue(id, out var status) ? status : null;
 }
 
-sealed class RabbitMqPublisher(IConnection connection)
+sealed class RabbitMqPublisher(IConfiguration configuration) : IAsyncDisposable
 {
+    private readonly ConnectionFactory _factory = new()
+    {
+        HostName = configuration["RabbitMQ:HostName"] ?? "localhost",
+        AutomaticRecoveryEnabled = false,
+        ClientProvidedName = "Submission.Api"
+    };
+
+    private readonly SemaphoreSlim _lock = new(1, 1);
+    private IConnection? _connection;
+
+    private async Task<IConnection> GetConnectionAsync(CancellationToken ct)
+    {
+        if (_connection is { IsOpen: true })
+        {
+            return _connection;
+        }
+
+        await _lock.WaitAsync(ct);
+        try
+        {
+            if (_connection is { IsOpen: true })
+            {
+                return _connection;
+            }
+
+            if (_connection is not null)
+            {
+                try
+                {
+                    await _connection.DisposeAsync();
+                }
+                catch
+                {
+                    // Bo qua loi dong ket noi cu
+                }
+
+                _connection = null;
+            }
+
+            _connection = await _factory.CreateConnectionAsync(ct);
+            return _connection;
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    private async Task ResetConnectionAsync(CancellationToken ct)
+    {
+        await _lock.WaitAsync(ct);
+        try
+        {
+            if (_connection is not null)
+            {
+                try
+                {
+                    await _connection.DisposeAsync();
+                }
+                catch
+                {
+                    // Bo qua loi dong ket noi cu
+                }
+
+                _connection = null;
+            }
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
     public async Task PublishAsync(GradingJobMessage message, CancellationToken ct)
     {
-        await using var channel = await connection.CreateChannelAsync(cancellationToken: ct);
-
-        await channel.QueueDeclareAsync(
-            queue: MessagingNames.GradingQueue,
-            durable: true,
-            exclusive: false,
-            autoDelete: false,
-            arguments: null,
-            cancellationToken: ct);
-
-        var body = JsonSerializer.SerializeToUtf8Bytes(message);
-        var properties = new BasicProperties
+        for (var attempt = 0; attempt < 2; attempt++)
         {
-            Persistent = true,
-            ContentType = "application/json",
-            MessageId = message.SubmissionId.ToString()
-        };
+            var connection = await GetConnectionAsync(ct);
 
-        await channel.BasicPublishAsync(
-            exchange: string.Empty,
-            routingKey: MessagingNames.GradingQueue,
-            mandatory: false,
-            basicProperties: properties,
-            body: body,
-            cancellationToken: ct);
+            try
+            {
+                await using var channel = await connection.CreateChannelAsync(cancellationToken: ct);
+
+                await channel.QueueDeclareAsync(
+                    queue: MessagingNames.GradingQueue,
+                    durable: true,
+                    exclusive: false,
+                    autoDelete: false,
+                    arguments: null,
+                    cancellationToken: ct);
+
+                var body = JsonSerializer.SerializeToUtf8Bytes(message);
+                var properties = new BasicProperties
+                {
+                    Persistent = true,
+                    ContentType = "application/json",
+                    MessageId = message.SubmissionId.ToString()
+                };
+
+                await channel.BasicPublishAsync(
+                    exchange: string.Empty,
+                    routingKey: MessagingNames.GradingQueue,
+                    mandatory: false,
+                    basicProperties: properties,
+                    body: body,
+                    cancellationToken: ct);
+                return;
+            }
+            catch (Exception ex) when (attempt == 0 && ex is not BrokerUnreachableException && ex is not OperationCanceledException)
+            {
+                await ResetConnectionAsync(ct);
+            }
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_connection is not null)
+        {
+            try
+            {
+                await _connection.DisposeAsync();
+            }
+            catch
+            {
+                // Bo qua loi khi shutdown
+            }
+
+            _connection = null;
+        }
+
+        _lock.Dispose();
     }
 }
