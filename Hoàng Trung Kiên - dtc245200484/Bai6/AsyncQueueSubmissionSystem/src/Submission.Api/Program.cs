@@ -1,3 +1,4 @@
+
 using EduSubmit.Contracts;
 using Submission.Api;
 
@@ -8,6 +9,13 @@ builder.Services.AddSingleton<RabbitMqPublisher>();
 
 var app = builder.Build();
 
+// Kiem tra API
+app.MapGet("/", () => Results.Ok(new
+{
+    message = "EduSubmit Submission API dang hoat dong."
+}));
+
+// Gui bai nop vao RabbitMQ
 app.MapPost("/api/submissions", async (
     SubmitAssignmentRequest request,
     SubmissionStore store,
@@ -53,6 +61,7 @@ app.MapPost("/api/submissions", async (
             statusUrl));
 });
 
+// Tra cuu trang thai bai nop
 app.MapGet("/api/submissions/{submissionId:int}", (
     int submissionId,
     SubmissionStore store) =>
