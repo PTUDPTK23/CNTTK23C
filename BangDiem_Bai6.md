@@ -10,7 +10,7 @@ Cập nhật: 18/12/2026. Chi tiết từng tiêu chí và mục cần sửa n�
 |---|---|---|---|---|---|
 | DTC245180013 | Trần Thị Thu Huyền | #196 | Đúng hạn | 6,5 | Có |
 | DTC245200040 | Chu Thị Thảo | #228 | Muộn | 3,65 | Có |
-| DTC245200048 | Nguyễn Ngọc Linh | #226 | Đúng hạn | 4,05 | Có |
+| DTC245200048 | Nguyễn Ngọc Linh | #226 | Bài trùng (0 điểm) | 0 | Phúc khảo |
 | DTC245200137 | Nguyễn Thị Thanh Thảo | #213 | Đúng hạn | 3,05 | Có |
 | DTC245200171 | Nguyễn Thành Long | #202 | Đúng hạn | 6,6 | Có |
 | DTC245200244 | Vũ Hiếu Kiên | #227 | Muộn | 6,7 | Có |
@@ -42,5 +42,5 @@ Cập nhật: 18/12/2026. Chi tiết từng tiêu chí và mục cần sửa n�
 | DTC245200867 | Cấn Văn Thái | #205 | Đúng hạn | 6,3 | Có |
 | DTC245200964 | Phàn Ngọc Anh | #218 | Đúng hạn | 5,85 | Có |
 | DTC245201006 | Đinh Bách Hợp | #217 | Đúng hạn | 6,6 | Có |
-| DTC245320189 | Chu Thị Chinh | #190 | Đúng hạn | 5,9 | Có |
+| DTC245320189 | Chu Thị Chinh | #190 | Bài trùng (0 điểm) | 0 | Phúc khảo |
 | DTC245340007 | Nguyễn Thị Quỳnh Thơ | #219 | Đúng hạn | 3,7 | Có |
