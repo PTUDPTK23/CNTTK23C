@@ -18,6 +18,8 @@ Công nghệ sử dụng:
 - RabbitMQ.Client 7.2.2
 - Docker
 
+Ngoài ra, bài thực hành còn xây dựng hệ thống EduSubmit để áp dụng RabbitMQ vào quá trình xử lý bài nộp bất đồng bộ.
+
 ## 2. Cấu trúc project
 
 ```text
@@ -48,8 +50,8 @@ docker run --name edusubmit-rabbitmq --rm -p 5672:5672 -p 15672:15672 rabbitmq:3
 Thông tin truy cập RabbitMQ Management:
 
 - Địa chỉ: http://localhost:15672
-- Username: guest
-- Password: guest
+- Username: `guest`
+- Password: `guest`
 - AMQP Port: 5672
 - Management Port: 15672
 
@@ -215,54 +217,88 @@ Kết quả kiểm thử:
 - Các công việc được xử lý và xác nhận bằng ACK.
 - Sau khi xử lý xong, số lượng Ready và Unacked trong RabbitMQ đều bằng 0.
 
+### 10.1. Ý nghĩa của Ready và Unacked
+
+Trong RabbitMQ Management:
+
+- **Ready:** Số thông điệp đang nằm trong hàng đợi và chưa được giao cho Consumer.
+- **Unacked:** Số thông điệp đã được giao cho Consumer nhưng chưa được xác nhận bằng ACK.
+
+Khi Worker xử lý xong và gửi ACK, thông điệp được loại bỏ khỏi hàng đợi và số lượng Unacked giảm xuống.
+
+Nếu Worker nhận thông điệp nhưng chưa ACK rồi bị dừng, RabbitMQ có thể đưa thông điệp trở lại trạng thái Ready để Consumer khác tiếp tục xử lý.
+
+### 10.2. Luồng xử lý công việc
+
+Quá trình xử lý công việc bất đồng bộ gồm 5 bước:
+
+1. MessageSender tạo thông điệp công việc.
+2. MessageSender chuyển thông điệp thành JSON và gửi đến RabbitMQ.
+3. RabbitMQ nhận thông điệp và đưa vào hàng đợi.
+4. TaskProcessor nhận thông điệp, giải mã và thực hiện xử lý.
+5. Worker gửi ACK nếu xử lý thành công hoặc NACK nếu xử lý thất bại.
+
 ## 11. Phá thử TaskQueueDemo
 
 Mục đích: kiểm tra hành vi của RabbitMQ và Worker khi cấu hình sai hoặc xảy ra sự cố.
 
-| Tình huống | Dự đoán | Kết quả | Giải thích |
-|---|---|---|---|
-| Đặt `autoAck: true`, dừng Worker khi đang xử lý | Thông điệp có thể bị mất. | Thông điệp bị mất sau khi Worker dừng, số lượng Ready giảm. | RabbitMQ xóa thông điệp ngay khi giao cho Consumer. |
-| Quên gọi `BasicAckAsync` | Unacked tăng và thông điệp chưa được xác nhận. | Unacked tăng lên 1. Khi dừng Worker, thông điệp được đưa lại hàng đợi Ready. | RabbitMQ chờ Consumer xác nhận xử lý. |
-| Receiver khai báo sai tên hàng đợi | Worker không nhận được thông điệp từ hàng đợi chính. | Worker chờ nhận thông điệp ở hàng đợi mới, trong khi hàng đợi chính vẫn còn thông điệp. | Khai báo tên khác có thể tạo ra một hàng đợi mới. |
-| Khai báo lại hàng đợi với `durable: false` | RabbitMQ phát sinh lỗi 406. | Xuất hiện lỗi `PRECONDITION_FAILED`, Worker không thể khai báo lại hàng đợi với cấu hình khác. | Các tham số khai báo hàng đợi phải tương thích với hàng đợi đã tồn tại. |
+| Thao tác kiểm thử | Dự đoán | Kết quả thực tế | Giải thích | Ảnh |
+|---|---|---|---|---|
+| Đặt `autoAck: true`, dừng Worker khi đang xử lý | Thông điệp có thể bị mất. | Thông điệp bị mất sau khi Worker dừng, số lượng Ready giảm. | RabbitMQ xóa thông điệp ngay khi giao cho Consumer. | |
+| Quên gọi `BasicAckAsync` | Unacked tăng và thông điệp chưa được xác nhận. | Unacked tăng lên 1. Khi dừng Worker, thông điệp được đưa lại hàng đợi Ready. | RabbitMQ chờ Consumer xác nhận xử lý. | |
+| Receiver khai báo sai tên hàng đợi | Worker không nhận được thông điệp từ hàng đợi chính. | Worker chờ nhận thông điệp ở hàng đợi mới, trong khi hàng đợi chính vẫn còn thông điệp. | Khai báo tên khác có thể tạo ra một hàng đợi mới. | |
+| Khai báo lại hàng đợi với `durable: false` | RabbitMQ phát sinh lỗi 406. | Xuất hiện lỗi `PRECONDITION_FAILED`, Worker không thể khai báo lại hàng đợi với cấu hình khác. | Các tham số khai báo hàng đợi phải tương thích với hàng đợi đã tồn tại. | |
 
-## 12. Kết quả đã thực hiện
+### 11.1. Kiểm thử phá hoại EduSubmit
 
-- Tạo Solution và ba project theo yêu cầu.
-- Cấu hình RabbitMQ chạy bằng Docker.
-- Xây dựng cấu trúc thông điệp dùng chung.
-- Kết nối MessageSender với RabbitMQ.
-- Khai báo hàng đợi và gửi thông điệp JSON.
-- Xây dựng Worker Service nhận và xử lý thông điệp.
-- Thực hiện ACK và NACK.
-- Kiểm thử thông điệp hợp lệ và không hợp lệ.
-- Cấu hình Worker thông qua appsettings.json.
-- Kiểm thử hai Worker cùng xử lý công việc với PrefetchCount = 1.
-- Hoàn thiện bảng phân tích các tình huống phá thử RabbitMQ.
+| Thao tác kiểm thử | Dự đoán | Kết quả thực tế | Giải thích | Ảnh |
+|---|---|---|---|---|
+| PT1: Gửi yêu cầu thiếu `answerText` | API từ chối dữ liệu không hợp lệ. | API trả về `400 Bad Request`. | API kiểm tra dữ liệu đầu vào trước khi gửi thông điệp vào RabbitMQ. | ![PT1](anh/PT1.png) |
+| PT2: Gửi JSON không hợp lệ | API không thể đọc nội dung JSON. | API trả về `400 Bad Request`. | Dữ liệu JSON sai định dạng không được đưa vào hàng đợi. | ![PT2](anh/PT2.png) |
+| PT3: Dừng RabbitMQ rồi gửi bài | API không thể gửi thông điệp đến RabbitMQ. | API trả về `500 Internal Server Error`. | Submission API không thể kết nối đến RabbitMQ để publish thông điệp. | ![PT3](anh/PT3.png) |
+| PT4: Tạm dừng RabbitMQ rồi gửi bài | Yêu cầu gửi bài bị chờ do RabbitMQ không phản hồi. | Yêu cầu bị chờ hoặc hết thời gian chờ khi RabbitMQ đang pause. | Khi RabbitMQ bị tạm dừng, API không thể hoàn tất thao tác gửi thông điệp. | ![PT4](anh/PT4.png) |
 
-## 13. Cách chạy chương trình
+## 12. Kiểm thử API bằng requests.http
 
-**Bước 1:** Khởi chạy RabbitMQ bằng Docker.
+File `requests.http` được sử dụng để kiểm tra các chức năng của Submission API.
 
-**Bước 2:** Mở Terminal tại thư mục TaskQueueDemo và build Solution:
+Các trường hợp kiểm thử chính:
 
-```powershell
-dotnet build TaskQueueDemo.slnx
-```
+| Mã | Nội dung kiểm thử | Kết quả mong đợi |
+|---|---|---|
+| KT1 | Kiểm tra API bằng GET `/` | 200 OK |
+| KT2 | Gửi bài hợp lệ | 202 Accepted |
+| KT3 | Kiểm tra trạng thái bài nộp | 200 OK |
+| KT4 | Tìm bài nộp không tồn tại | 404 Not Found |
+| KT5 | Gửi bài thiếu AnswerText | 400 Bad Request |
+| KT6 | Gửi JSON không hợp lệ | 400 Bad Request |
+| KT7 | Gửi bài khi RabbitMQ không hoạt động | 500 Internal Server Error |
 
-**Bước 3:** Chạy Worker:
+Các trường hợp kiểm thử bổ sung:
 
-```powershell
-dotnet run --project src/TaskProcessor
-```
+- TC1: Gửi bài với Priority 1.
+- TC2: Gửi bài với Priority 2.
+- TC3: Gửi bài với Priority 3.
+- TC4: Gửi bài với Priority không hợp lệ.
+- TC5: StudentId bị bỏ trống.
+- TC6: AnswerText bị bỏ trống.
 
-**Bước 4:** Mở Terminal khác và gửi công việc:
+Các kết quả mong đợi được ghi chú trực tiếp trong file `requests.http`.
 
-```powershell
-dotnet run --project src/MessageSender -- 5
-```
+## 13. Minh chứng chạy hệ thống
 
-**Bước 5:** Theo dõi kết quả xử lý trong Terminal của Worker và RabbitMQ Management tại http://localhost:15672.
+### 13.1. CD1 – Submission API và Grading Worker
+
+Minh chứng hai tiến trình Submission API và Grading Worker đang chạy.
+
+![CD1](anh/CD1.png)
+
+### 13.2. CD2 – RabbitMQ Management
+
+Minh chứng trang RabbitMQ Management, hiển thị hàng đợi `edusubmit.grading.jobs` và các thông số Ready, Unacked.
+
+![CD2](anh/CD2.png)
+
 ## 14. Giải thích cơ chế xử lý bất đồng bộ trong EduSubmit
 
 ### 14.1. Vì sao API trả về 202 Accepted thay vì 200 OK?
