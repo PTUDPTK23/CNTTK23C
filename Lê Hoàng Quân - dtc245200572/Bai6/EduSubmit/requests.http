@@ -1,0 +1,75 @@
+@baseUrl = http://localhost:5096
+
+### GET 1 - Kiem tra API
+GET {{baseUrl}}/
+
+###
+### POST 2 - Submission hop le
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "SV001",
+  "assignmentId": "BT-LAP-06",
+  "answerText": "Day la noi dung bai nop du duoc cham voi dau cham than gui khong duoc lap lai.",
+  "priority": 1
+}
+
+###
+### GET 3 - Thay submissionId bang gia tri tra ve tu request POST
+GET {{baseUrl}}/api/submissions/1
+
+###
+### GET 4 - Submission khong ton tai
+GET {{baseUrl}}/api/submissions/999999
+
+###
+### POST 5 - Thieu AnswerText
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "SV002",
+  "assignmentId": "BT-LAP-06"
+}
+
+###
+### POST 6 - JSON sai cu phap
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "SV003",
+  "assignmentId": "BT-LAP-06",
+  "answerText":
+}
+
+###
+### POST 7 - Priority 3 hop le
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "SV004",
+  "assignmentId": "BT-LAP-06",
+  "answerText": "Bai tra loi co do dai hon 80 ky tu de kiem tra diem cao nhat. Noi dung nay duoc viet de day du yeu cau cua bai tap va co it nhat bon muoi ky tu.",
+  "priority": 3
+}
+
+###
+### POST 8 - Priority 9 khong hop le
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "SV005",
+  "assignmentId": "BT-LAP-06",
+  "answerText": "Bai tra loi mau.",
+  "priority": 9
+}
+{
+  "studentId": "BT3-SV01",
+  "assignmentId": "BT3-TEST",
+  "answerText": "Bai nop kiem tra co du noi dung de Worker cham diem.",
+  "priority": 1
+}

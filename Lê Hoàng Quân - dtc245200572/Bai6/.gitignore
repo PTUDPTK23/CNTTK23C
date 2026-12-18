@@ -1,0 +1,10 @@
+**/[Bb]in/
+**/[Oo]bj/
+**/.vs/
+**/.vscode/
+**/TestResults/
+**/*.log
+*.cache
+*.user
+*.suo
+.DS_Store
