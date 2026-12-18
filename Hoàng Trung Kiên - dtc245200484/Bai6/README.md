@@ -263,3 +263,40 @@ dotnet run --project src/MessageSender -- 5
 ```
 
 **Bước 5:** Theo dõi kết quả xử lý trong Terminal của Worker và RabbitMQ Management tại http://localhost:15672.
+## 14. Giải thích cơ chế xử lý bất đồng bộ trong EduSubmit
+
+### 14.1. Vì sao API trả về 202 Accepted thay vì 200 OK?
+
+Khi người dùng gửi bài, Submission API tiếp nhận yêu cầu, kiểm tra dữ liệu và đưa thông điệp vào hàng đợi RabbitMQ để Worker xử lý.
+
+API trả về `202 Accepted` vì yêu cầu đã được chấp nhận nhưng quá trình chấm bài chưa hoàn thành. Worker sẽ nhận thông điệp từ RabbitMQ và thực hiện xử lý sau đó.
+
+Không sử dụng `200 OK` trong trường hợp này vì API chưa có kết quả xử lý cuối cùng để trả về cho người dùng. Người dùng có thể sử dụng `submissionId` để kiểm tra trạng thái bài nộp.
+
+### 14.2. Cơ chế nhiều Worker cùng đọc một hàng đợi
+
+Khi có nhiều Worker cùng đăng ký nhận thông điệp từ một hàng đợi RabbitMQ, RabbitMQ sử dụng cơ chế phân phối công việc giữa các Consumer.
+
+Ví dụ: Grading.Worker W1 và W2 cùng đọc hàng đợi `edusubmit.grading.jobs`.
+
+- W1 và W2 cùng nhận công việc từ một hàng đợi.
+- Mỗi thông điệp được RabbitMQ phân phối cho một Consumer, không phải gửi đồng thời cho tất cả Worker.
+- Worker xử lý thành công sẽ gửi ACK để xác nhận thông điệp.
+- Nếu Worker chưa ACK mà bị dừng, RabbitMQ có thể đưa thông điệp trở lại hàng đợi để Consumer khác xử lý.
+
+**Đối với Notification.Worker:**
+
+Nếu Notification.Worker cùng đọc trực tiếp hàng đợi `edusubmit.grading.jobs` với Grading.Worker thì hai loại Worker sẽ cạnh tranh nhận thông điệp. Một thông điệp chỉ được giao cho một Consumer, vì vậy không đảm bảo cả hai Worker đều nhận được cùng một thông điệp.
+
+Nếu muốn Grading.Worker và Notification.Worker đều nhận được bản sao của mỗi thông điệp, cần sử dụng mô hình Publish/Subscribe. Có thể khai báo một Fanout Exchange và tạo hai hàng đợi riêng, mỗi hàng đợi được bind vào Exchange đó:
+
+- `edusubmit.grading.jobs`: dành cho Grading.Worker.
+- `edusubmit.notification.jobs`: dành cho Notification.Worker.
+
+Khi Publisher gửi một thông điệp vào Fanout Exchange, RabbitMQ sẽ định tuyến một bản sao đến từng hàng đợi đã bind. Nhờ vậy, hai loại Worker có thể xử lý độc lập mà không cạnh tranh thông điệp với nhau.
+
+## 15. Kết luận
+
+Qua bài thực hành, em hiểu được cách sử dụng RabbitMQ để xây dựng hệ thống xử lý công việc bất đồng bộ, cách Worker nhận và xử lý thông điệp, cơ chế ACK/NACK và cách phân phối công việc khi có nhiều Worker cùng hoạt động.
+
+Ngoài ra, em hiểu được sự khác nhau giữa mô hình Competing Consumers và Publish/Subscribe khi thiết kế hệ thống sử dụng nhiều Worker.
