@@ -81,3 +81,24 @@ Chạy 3 tiến trình `Grading.Worker` (`W1`, `W2`, `W3`) với `BasicQosAsync(
 | **PT3** | Tắt `Grading.Worker` W1 giữa lúc đang chấm (chưa ack), bật worker W2 | Tin nhắn quay lại hàng đợi và W2 nhận chấm lại | `Unacked = 1` chuyển về `Ready = 1` ngay khi W1 tắt; W2 nhận lại job với log `GIAO LAI` và chấm xong (`BasicAckAsync`) | Nhờ `autoAck: false`, broker chỉ xóa thông điệp khi có `BasicAckAsync` (at-least-once) | ![PT3a](anh/PT3a.png) ![PT3b](anh/PT3b.png) |
 | **PT4** | Tắt hết `Grading.Worker`, nộp 3 bài, sau đó bật lại worker | API vẫn trả 202, hàng đợi giữ 3 bài (`Ready = 3`), bật lại sẽ chấm hết | 3 lần POST trả `202 Accepted`; tab Queues hiện `Ready = 3, Unacked = 0`; bật worker lại thì chấm lần lượt cả 3 bài và về `Ready = 0` | Hàng đợi `durable: true` + `Persistent = true` tách rời thời gian giữa producer và consumer | ![PT4a](anh/PT4a.png) ![PT4b](anh/PT4b.png) |
 | **PT5** | Gửi JSON hỏng cú pháp `{ abc` tới `POST /api/submissions` | Minimal API từ chối ngay ở bước đọc body | API trả `400 Bad Request`, không tạo `submissionId`, không đẩy vào hàng đợi | Lỗi cú pháp JSON được ASP.NET Core chặn trước khi vào handler | — |
+
+---
+
+## Phần 5: Hướng dẫn chạy thử hệ thống (4 project)
+
+1. **Bật RabbitMQ:**
+   ```powershell
+   docker run --name edusubmit-rabbitmq --rm -p 5672:5672 -p 15672:15672 rabbitmq:3-management
+   ```
+2. **Chạy TaskQueueDemo (`MessageSender` + `TaskProcessor`):**
+   ```powershell
+   cd TaskQueueDemo
+   dotnet run --project src/TaskProcessor
+   dotnet run --project src/MessageSender -- 5
+   ```
+3. **Chạy EduSubmit (`Submission.Api` + `Grading.Worker`):**
+   ```powershell
+   dotnet run --project src/Submission.Api
+   $env:WORKER_NAME="W1"; dotnet run --project src/Grading.Worker
+   ```
+
