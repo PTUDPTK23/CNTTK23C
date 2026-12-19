@@ -11,6 +11,13 @@ builder.Services.AddSingleton<RabbitMqPublisher>();
 
 var app = builder.Build();
 
+app.MapGet("/", () => Results.Ok(new
+{
+    service = "Submission.Api",
+    status = "Running",
+    queue = MessagingNames.GradingQueue
+}));
+
 app.MapPost("/api/submissions", async (
     SubmitAssignmentRequest request,
     SubmissionStore store,
