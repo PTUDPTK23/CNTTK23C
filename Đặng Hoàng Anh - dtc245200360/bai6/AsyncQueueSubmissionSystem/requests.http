@@ -1,0 +1,47 @@
+@host = http://localhost:5000
+
+### 1. Kiem tra API (200)
+GET {{host}}/
+
+### 2. Nop dung (202)
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV001", "answerText": "Hang doi tach roi ben gui va ben nhan ve thoi gian." }
+
+### 3. Hoi trang thai (200 Processing) - nop ca 2 truoc
+GET {{host}}/api/submissions/1001
+
+### 4. Khong ton tai (404)
+GET {{host}}/api/submissions/9999
+
+### 5. Thieu answerText (400)
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV001" }
+
+### 6. JSON hong (400)
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 7. BT1: priority 3 (202)
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV002", "answerText": "Bai khan can cham", "priority": 3 }
+
+### 8. BT1: priority 9 (400)
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV002", "answerText": "Sai muc uu tien", "priority": 9 }
+
+### 9. Ca tat RabbitMQ: dung container (docker stop edusubmit-rabbitmq) roi gui.
+### Du kien: 500 BrokerUnreachableException. Bat lai RabbitMQ sau khi thu.
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV003", "answerText": "Nop khi broker da tat" }
