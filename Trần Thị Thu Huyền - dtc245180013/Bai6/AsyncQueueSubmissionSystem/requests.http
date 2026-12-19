@@ -1,0 +1,81 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiểm tra API đang hoạt động
+# Mong đợi: HTTP 200 OK, trả về thông tin service "EduSubmit Submission.Api", queue "edusubmit.grading.jobs" và danh sách endpoint
+GET {{baseUrl}}/
+
+### 2. Nộp bài hợp lệ - mặc định priority = 1
+# Mong đợi: HTTP 202 Accepted, header Location=/api/submissions/1001, body {"submissionId":1001,"status":"Processing","statusUrl":"/api/submissions/1001"}
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV001",
+  "answerText": "Hang doi giup tach roi thoi gian giua Submission.Api va Grading.Worker."
+}
+
+### 3. BT1: Nộp bài mức ưu tiên khẩn priority = 3
+# Mong đợi: HTTP 202 Accepted, status="Processing"; worker nhận được và in log "priority=3"
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV002",
+  "answerText": "Day la bai nop khan cap voi muc uu tien 3 de kiem tra BT1: API nhan 1..3 va worker in ra dung priority=3.",
+  "priority": 3
+}
+
+### 4. BT1: Nộp bài với priority không hợp lệ = 9
+# Mong đợi: HTTP 400 Bad Request, body {"error":"priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."}, không đưa vào hàng đợi
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV003",
+  "answerText": "Bai nop co priority = 9 ngoai pham vi 1..3.",
+  "priority": 9
+}
+
+### 5. Hỏi trạng thái bài nộp đã tồn tại
+# Mong đợi: HTTP 200 OK, trả về status="Processing" (khi chưa chấm) hoặc status="Graded" kèm score, gradedBy (sau khi worker chấm xong)
+GET {{baseUrl}}/api/submissions/1001
+
+### 6. Hỏi trạng thái bài nộp không tồn tại
+# Mong đợi: HTTP 404 Not Found, body {"error":"Khong tim thay submission 9999."}
+GET {{baseUrl}}/api/submissions/9999
+
+### 7. Phá thử (PT1 - bắt buộc): Thiếu answerText
+# Mong đợi: HTTP 400 Bad Request, body {"error":"studentId va answerText la bat buoc."}, API chặn ngay ở cửa vào và không đẩy thông điệp hỏng vào hàng đợi
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV004",
+  "answerText": ""
+}
+
+### 8. Phá thử (PT2): Gửi JSON hỏng
+# Mong đợi: HTTP 400 Bad Request, Minimal API từ chối khi deserialize body và không đưa vào hàng đợi
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. So sánh đồng bộ vs bất đồng bộ (sync-demo)
+# Mong đợi: HTTP 200 OK sau ~2000 ms, body {"status":"Graded","score":8,"elapsedMs":...}
+POST {{baseUrl}}/api/submissions/sync-demo
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV005",
+  "answerText": "Kiem tra che do cham dong bo: may khach phai cho du 2 giay moi nhan duoc 200 OK."
+}
+
+### 10. Phá thử (PT3): Tắt RabbitMQ rồi gọi POST /api/submissions
+# Thao tác: chạy `docker stop edusubmit-rabbitmq`, sau đó gửi lại request số 2
+# Mong đợi: HTTP 500 Internal Server Error (RabbitMQ.Client.Exceptions.BrokerUnreachableException: None of the specified endpoints were reachable)
