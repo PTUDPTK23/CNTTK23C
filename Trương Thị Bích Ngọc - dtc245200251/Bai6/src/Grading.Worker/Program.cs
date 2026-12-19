@@ -4,13 +4,19 @@ using EduSubmit.Contracts;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
+var workerName = Environment.GetEnvironmentVariable("WORKER_NAME") ?? "W1";
+var delaySeconds = int.TryParse(
+    Environment.GetEnvironmentVariable("GRADING_DELAY_SECONDS"), out var parsedDelay)
+    ? parsedDelay
+    : 2;
+
 var rabbitMqHostName =
     Environment.GetEnvironmentVariable("RabbitMq__HostName")
-    ?? Environment.GetEnvironmentVariable("RabbitMQ:HostName")
+    ?? Environment.GetEnvironmentVariable("RabbitMq:HostName")
     ?? "localhost";
 
 var factory = new ConnectionFactory { HostName = rabbitMqHostName };
-await using var connection = await factory.CreateConnectionAsync("Grading.Worker");
+await using var connection = await factory.CreateConnectionAsync($"Grading.Worker-{workerName}");
 await using var channel = await connection.CreateChannelAsync();
 
 await channel.QueueDeclareAsync(
@@ -19,6 +25,8 @@ await channel.QueueDeclareAsync(
     exclusive: false,
     autoDelete: false,
     arguments: null);
+
+await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false);
 
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, ea) =>
@@ -37,6 +45,7 @@ consumer.ReceivedAsync += async (_, ea) =>
 
     if (job is null)
     {
+        Console.WriteLine($"[{workerName}] Thong diep hong, tu choi (nack, requeue=false): {raw}");
         await channel.BasicNackAsync(
             deliveryTag: ea.DeliveryTag,
             multiple: false,
@@ -44,10 +53,13 @@ consumer.ReceivedAsync += async (_, ea) =>
         return;
     }
 
-    var score = Grade(job.AnswerText);
-    await Task.Delay(TimeSpan.FromSeconds(2));
+    var redeliveredTag = ea.Redelivered ? " GIAO LAI" : string.Empty;
+    Console.WriteLine($"[{workerName}] Nhan #{job.SubmissionId} (priority={job.Priority}){redeliveredTag}, cham {delaySeconds}s...");
 
-    Console.WriteLine($"Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}");
+    var score = Grade(job.AnswerText);
+    await Task.Delay(TimeSpan.FromSeconds(delaySeconds));
+
+    Console.WriteLine($"[{workerName}] Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}, priority={job.Priority}");
 
     await channel.BasicAckAsync(
         deliveryTag: ea.DeliveryTag,
@@ -59,7 +71,7 @@ await channel.BasicConsumeAsync(
     autoAck: false,
     consumer: consumer);
 
-Console.WriteLine("Grading.Worker dang lang nghe hang doi edusubmit.grading.jobs.");
+Console.WriteLine($"[{workerName}] Grading.Worker dang lang nghe hang doi {MessagingNames.GradingQueue} (delay={delaySeconds}s).");
 Console.WriteLine("Nhan Ctrl+C de dung worker.");
 
 await Task.Delay(Timeout.InfiniteTimeSpan);
