@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using EventContracts;
@@ -56,6 +56,10 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
         return;
     }
 
+    /*
+    // PT4b: Tam tat kiem tra trung lap.
+    */
+
     if (!processedIds.TryAdd(evt.EventId, 0))
     {
         Console.WriteLine($"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Bo qua trung lap: {evt.EventId}");
@@ -77,3 +81,7 @@ await channel.BasicConsumeAsync(
 
 Console.WriteLine($"{StudentInfo.Tag} Nhan Ctrl+C de dung.");
 await Task.Delay(Timeout.InfiniteTimeSpan);
+
+
+
+
