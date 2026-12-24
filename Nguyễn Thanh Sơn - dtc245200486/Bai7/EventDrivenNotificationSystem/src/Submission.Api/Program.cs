@@ -101,6 +101,13 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
             arguments: null,
             cancellationToken: cancellationToken);
 
+        await channel.ExchangeDeclareAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            type: ExchangeType.Topic,
+            durable: true,
+            autoDelete: false,
+            cancellationToken: cancellationToken);
+
         var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(job));
         var properties = new BasicProperties
         {
@@ -115,6 +122,25 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
             mandatory: false,
             basicProperties: properties,
             body: body,
+            cancellationToken: cancellationToken);
+
+        // BT1: phat them su kien submission.received de Analytics.Worker thong ke
+        var receivedEvt = new SubmissionReceivedEvent(
+            job.SubmissionId, job.AssignmentId, job.StudentId, job.SubmittedAt);
+        var evtBody = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(receivedEvt));
+        var evtProps = new BasicProperties
+        {
+            ContentType = "application/json",
+            MessageId = job.SubmissionId.ToString(CultureInfo.InvariantCulture),
+            Type = nameof(SubmissionReceivedEvent),
+            Persistent = true
+        };
+        await channel.BasicPublishAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            routingKey: MessagingNames.SubmissionReceivedRoutingKey,
+            mandatory: false,
+            basicProperties: evtProps,
+            body: evtBody,
             cancellationToken: cancellationToken);
     }
 }
