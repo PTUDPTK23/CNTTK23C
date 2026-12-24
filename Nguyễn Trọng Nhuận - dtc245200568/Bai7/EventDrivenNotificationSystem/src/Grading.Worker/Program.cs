@@ -1,4 +1,4 @@
-﻿// ===== Bước 5: Grading.Worker - nhận job, chấm, phát sự kiện submission.graded, ack =====
+// ===== Bước 5: Grading.Worker - nhận job, chấm, phát sự kiện submission.graded, ack =====
 // Chạy: dotnet run --project src/Grading.Worker
 using System.Globalization;
 using System.Text;
