@@ -88,3 +88,18 @@
   ![P6 - Code EventSubscriber Bước 6](anh/P6-code.jpg)
   ![B2 - 4 cửa sổ subscriber order.*, user.*, # và EventPublisher](anh/B2.jpg)
   ![B3 - Exchange demo.events bảng Bindings 3 dòng và rabbit@rmq-dtc245200483](anh/B3.png)
+
+---
+
+### Bước 7: Chống xử lý trùng (`Idempotency`) & các chế độ phát (`P7-1` – `P7-3`)
+* **Thao tác:**
+  * Bổ sung `ConcurrentDictionary<string, byte>` trong `src/EventSubscriber/Program.cs` để bỏ qua bản tin trùng `EventId` nhưng vẫn `BasicAckAsync`.
+  * Bổ sung chế độ dòng lệnh (`all`, `dup`, `v2`, routing key bất kỳ) trong `src/EventPublisher/Program.cs`.
+* **Kết quả (`P7-1` – `P7-3`):**
+  * `-- dup`: Lần 1 `Nhan: EVT-0483-5aefd0`, lần 2 `Bo qua trung lap: EVT-0483-5aefd0`.
+  * `-- v2`: Subscriber cũ đọc được sự kiện `v2.0` (bỏ qua trường lạ `Priority` — tương thích tiến).
+  * Bật thêm cửa sổ `order.*` thứ hai: báo lỗi `RESOURCE_LOCKED - cannot obtain exclusive access to locked queue 'demo.subscriber.order.star'`.
+* **Minh chứng:**
+  ![P7a - Code EventPublisher các chế độ phát và build 0 lỗi](anh/P7-publisher-code.jpg)
+  ![P7b - Code EventSubscriber chống xử lý trùng](anh/P7-subscriber-code.jpg)
+  ![P7c - Kết quả chạy P7-1 dup, P7-2 v2 và P7-3 RESOURCE_LOCKED](anh/P7-ketqua-dup-v2-exclusive.jpg)
