@@ -1,0 +1,3 @@
+[dtc245200244] Subscriber dang lang nghe: exchange=demo.events, pattern=user.*
+[dtc245200244] Queue: demo.subscriber.user.star
+[dtc245200244] Nhan Ctrl+C de dung.

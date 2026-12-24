@@ -1,0 +1,9 @@
+ 
+PS> curl.exe -s -i -X POST http://localhost:5200/api/submissions -H "Content-Type: application/json" -d '{"assignmentId": 1, "studentId": "dtc245200244", "answerText": "Su kien la mot su that da xay ra, publisher khong biet ai nhan."}'
+HTTP/1.1 202 Accepted    Location: /api/submissions/24401
+{"submissionId":24401,"status":"Processing","statusUrl":"/api/submissions/24401"}
+
+PS> curl.exe -s -i -X POST http://localhost:5200/api/submissions -H "Content-Type: application/json" -d '{"assignmentId": 1, "studentId": "dtc245200244", "answerText": "Su kien la mot su that da xay ra, publisher khong biet ai nhan."}'
+HTTP/1.1 202 Accepted    Location: /api/submissions/24402
+{"submissionId":24402,"status":"Processing","statusUrl":"/api/submissions/24402"}
+
