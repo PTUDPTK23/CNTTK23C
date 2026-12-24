@@ -33,7 +33,16 @@ var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, eventArgs) =>
 {
     var json = Encoding.UTF8.GetString(eventArgs.Body.Span);
-    var job = JsonSerializer.Deserialize<GradingJobMessage>(json);
+    GradingJobMessage? job;
+    try
+    {
+        job = JsonSerializer.Deserialize<GradingJobMessage>(json);
+    }
+    catch (JsonException)
+    {
+        await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false);
+        return;
+    }
 
     if (job is null)
     {
@@ -49,7 +58,7 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
         job.AssignmentId,
         job.StudentId,
         score,
-        "Graded",
+        SubmissionStatuses.Graded,
         DateTimeOffset.UtcNow);
 
     await PublishGradedEventAsync(channel, gradedEvent);
@@ -88,9 +97,9 @@ static async Task PublishGradedEventAsync(IChannel channel, SubmissionGradedEven
         body: body);
 }
 
-static int Grade(string answerText)
+static int Grade(string? answerText)
 {
-    var normalized = answerText.Trim();
+    var normalized = (answerText ?? string.Empty).Trim();
     return normalized.Length switch
     {
         >= 80 => 10,

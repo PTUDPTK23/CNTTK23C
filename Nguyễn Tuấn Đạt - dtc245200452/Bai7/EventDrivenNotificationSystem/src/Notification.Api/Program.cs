@@ -47,9 +47,6 @@ public sealed class SubmissionHub : Hub
 public static class SubmissionGroups
 {
     public static string ForSubmission(int submissionId) =>
-        ForSubmission(submissionId.ToString());
-
-    public static string ForSubmission(string submissionId) =>
         $"submission:{submissionId}";
 }
 
@@ -57,14 +54,16 @@ public sealed class NotificationStore
 {
     private readonly ConcurrentDictionary<int, SubmissionNotification> _items = new();
 
-    public void Save(SubmissionGradedEvent gradedEvent)
+    public SubmissionNotification Save(SubmissionGradedEvent gradedEvent)
     {
-        _items[gradedEvent.SubmissionId] = new SubmissionNotification(
+        var notification = new SubmissionNotification(
             gradedEvent.SubmissionId,
             gradedEvent.StudentId,
             gradedEvent.Score,
             gradedEvent.Status,
             gradedEvent.GradedAt);
+        _items[gradedEvent.SubmissionId] = notification;
+        return notification;
     }
 
     public SubmissionNotification? Get(int submissionId) =>
@@ -75,10 +74,18 @@ public sealed class RabbitMqGradedEventSubscriber(
     IConfiguration configuration,
     NotificationStore store,
     IHubContext<SubmissionHub> hubContext,
+    IHostEnvironment hostEnvironment,
     ILogger<RabbitMqGradedEventSubscriber> logger) : BackgroundService
 {
     private readonly string _hostName = configuration["RabbitMq:HostName"] ?? "localhost";
+    private readonly string _logFilePath = Path.Combine(hostEnvironment.ContentRootPath, "notifications.jsonl");
     private readonly SemaphoreSlim _logWriteLock = new(1, 1);
+
+    public override void Dispose()
+    {
+        _logWriteLock.Dispose();
+        base.Dispose();
+    }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -116,7 +123,17 @@ public sealed class RabbitMqGradedEventSubscriber(
         consumer.ReceivedAsync += async (_, eventArgs) =>
         {
             var json = Encoding.UTF8.GetString(eventArgs.Body.Span);
-            var gradedEvent = JsonSerializer.Deserialize<SubmissionGradedEvent>(json);
+            SubmissionGradedEvent? gradedEvent;
+            try
+            {
+                gradedEvent = JsonSerializer.Deserialize<SubmissionGradedEvent>(json);
+            }
+            catch (JsonException)
+            {
+                await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false,
+                    cancellationToken: stoppingToken);
+                return;
+            }
 
             if (gradedEvent is null)
             {
@@ -129,7 +146,11 @@ public sealed class RabbitMqGradedEventSubscriber(
             await _logWriteLock.WaitAsync(stoppingToken);
             try
             {
-                await File.AppendAllTextAsync("notifications.jsonl", logLine, stoppingToken);
+                await File.AppendAllTextAsync(_logFilePath, logLine, stoppingToken);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                return;
             }
             catch (Exception ex)
             {
@@ -144,14 +165,7 @@ public sealed class RabbitMqGradedEventSubscriber(
                 _logWriteLock.Release();
             }
 
-            store.Save(gradedEvent);
-
-            var notification = new SubmissionNotification(
-                gradedEvent.SubmissionId,
-                gradedEvent.StudentId,
-                gradedEvent.Score,
-                gradedEvent.Status,
-                gradedEvent.GradedAt);
+            var notification = store.Save(gradedEvent);
 
             await hubContext.Clients
                 .Group(SubmissionGroups.ForSubmission(gradedEvent.SubmissionId))

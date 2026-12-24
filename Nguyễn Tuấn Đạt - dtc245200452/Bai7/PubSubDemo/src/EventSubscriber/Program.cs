@@ -47,7 +47,16 @@ var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, eventArgs) =>
 {
     var json = Encoding.UTF8.GetString(eventArgs.Body.Span);
-    var evt = JsonSerializer.Deserialize<DemoEvent>(json);
+    DemoEvent? evt;
+    try
+    {
+        evt = JsonSerializer.Deserialize<DemoEvent>(json);
+    }
+    catch (JsonException)
+    {
+        await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false);
+        return;
+    }
 
     if (evt is null)
     {

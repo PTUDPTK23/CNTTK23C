@@ -30,7 +30,7 @@ docker run --name edusubmit-rabbitmq --hostname rmq-dtc245200452 --rm -p 5672:56
 
 ---
 
-## 3. Ảnh minh chứng (B1–B6)
+## 3. Ảnh minh chứng (B1–B7)
 
 | Ảnh | Nội dung theo hướng dẫn | Trạng thái |
 | :--- | :--- | :--- |
@@ -39,12 +39,32 @@ docker run --name edusubmit-rabbitmq --hostname rmq-dtc245200452 --rm -p 5672:56
 | `anh/B3.png` | Exchanges → `demo.events` → bảng Bindings 3 dòng + `rabbit@rmq-dtc245200452` | Đã chụp (`P6-5` đạt) |
 | `anh/B4.png` | 4 cửa sổ `EduSubmit 7.3` in `SignalR: submission 45201 da cham xong, score=8` | Đã chụp (`E8-1`..`E8-2` đạt) |
 | `anh/B5.png` | Tab Connections có `Grading.Worker-dtc245200452` và `Notification.Api-dtc245200452` | Đã chụp (`E8-3` đạt) |
-| `anh/B6.png` | VS Code `requests.http` bên trái + phản hồi ca 5 (`200`, `"status":"Graded"`) bên phải | Đã chụp (`45201`, `score=8`, 8/8 ca đạt) |
+| `anh/B6.png` | VS Code `requests.http` bên trái + phản hồi ca 5 (`200`, `"status":"Graded"`) bên phải | Đã chụp (`45201`, `score=8`, 8/8 ca REST + ca 9 negotiate trong `requests.http` đạt) |
 | `anh/B7.png` | `Analytics.Worker` in đủ `submission.received` + `submission.graded` (BT1 cộng điểm) | Đã chụp (`45201`, `1 bài nhận / 1 bài chấm`) |
 
 ---
 
-## 4. Phá thử PT1–PT4 (dự đoán trước khi chạy → kết quả thật → giải thích)
+## 4. Bảng ca test Phần 1–3 (`P0`–`P7`, `E1`–`E8`, `requests.http`)
+
+| Nhóm | Mã ca | Thao tác (Làm gì) | Mong đợi | Thực tế ghi nhận | Kết quả |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Chuẩn bị | `P0-1`..`P0-2` | Bật `rabbitmq:3-management` với `--hostname rmq-dtc245200452`, mở Overview & Exchanges | Node `rabbit@rmq-dtc245200452`; chỉ có `amq.*` + `(AMQP default)` | Hiển thị đúng `rabbit@rmq-dtc245200452` và các exchange mặc định (`B1.png`) | Đạt |
+| PubSubDemo | `P1-1`..`P2-3` | Tạo `PubSubDemo.slnx` (3 project), cấu hình `StudentInfo` (`dtc245200452`), build & chạy thử | Build 0 lỗi; `StudentInfo` in `[dtc245200452]`, `EVT-0452-...` | Build `0 Warning(s) 0 Error(s)`, `demo.events`, 5 routing keys (`P2-3`) | Đạt |
+| PubSubDemo | `P3-1`..`P3-5` | Publisher khai báo exchange `demo.events` (`topic`, durable); thử lệch loại & tắt broker | Tạo exchange `demo.events`; lệch loại → `406`; tắt broker → `BrokerUnreachableException` | Trang Exchanges hiện `demo.events (topic, D)`; Connections thấy `EventPublisher-dtc245200452` | Đạt |
+| PubSubDemo | `P4-1`..`P4-3` | Chạy `EventPublisher` khi chưa có subscriber nào | Phát 5 dòng `Da phat EVT-0452-...`; tab Queues trống (tin mất) | Đủ 5 dòng phát, Queues = 0 hàng đợi (vì exchange không giữ tin) | Đạt |
+| PubSubDemo | `P5-1`..`P5-4` | Bật subscriber `order.*`, `#`, phát tin khi chưa ack/đọc, rồi Enter thoát subscriber | Queue `order.star` (Ready 3), `hash` (Ready 5); thoát thì queue tự xóa (`autoDelete`) | Bindings có 2 dòng, số Ready 3/5 khớp; thoát xong Queues về 0 | Đạt |
+| PubSubDemo | `P6-1`..`P6-5` | Bật 3 subscriber `order.*`, `user.*`, `#`, chạy publisher; kiểm tra Bindings | `order.*` nhận 3, `user.*` nhận 2, `#` nhận 5 cùng `EventId`; Bindings đủ 3 dòng | Khớp 3 / 2 / 5 dòng, cùng `EVT-0452-...`, Bindings đủ 3 dòng (`B2.png`, `B3.png`) | Đạt |
+| PubSubDemo | `P7-1`..`P7-3` | Chạy `-- dup`, `-- v2`, và thử bật 2 subscriber cùng pattern | `-- dup` bỏ qua trùng lần 2; `-- v2` đọc bình thường; subscriber thứ 2 lỗi `RESOURCE_LOCKED` | `Bo qua trung lap`, `v2.0` đọc không lỗi, queue `exclusive` chặn kết nối thứ 2 | Đạt |
+| EduSubmit | `E1-1`..`E2-1` | Tạo `EventDrivenNotificationSystem.slnx` (5 project ban đầu) + `StudentInfo`/`Messages` | Build 0 lỗi; `SubmissionIdBase = 45200` (mã đầu `45201`) | Build `0 Warning(s) 0 Error(s)`, hợp đồng đúng MSSV `dtc245200452` | Đạt |
+| EduSubmit | `E3-1`..`E3-6` | Chạy `Submission.Api` (`5200`), gửi Ca 1, 3, 4, 7, 8 và kiểm tra `edusubmit.grading.jobs` | Ca 1 `200`; Ca 3 `202` mã `45201`; Ca 4 `200 Processing`; Ca 7 `404`; Ca 8 `400`; Queue `Ready 1` | Tất cả mã phản hồi và `edusubmit.grading.jobs` khớp mong đợi | Đạt |
+| EduSubmit | `E4-1`..`E5-4` | Chạy `Grading.Worker`: chấm job, sau đó phát sự kiện `submission.graded` lên exchange | Chấm ra `score=8`, `Ready` về 0; `Submission.Api` vẫn `Processing`; exchange chưa có binding | Worker in `Da cham submission 45201: score=8. Da phat event submission.graded.` | Đạt |
+| EduSubmit | `E6-1`..`E6-7` | Chạy `Notification.Api` (`5300`), gửi Ca 2, Ca 3→Ca 5 (ngay vs sau 3s), Ca 6, Ca 4 | Ca 2 `200`; Ca 5 ngay `404` → sau 3s `200 Graded`; Ca 6 `404`; Ca 4 vẫn `Processing`; Bindings 1 dòng | Khớp hoàn toàn; `edusubmit.notifications.submission-graded` nhận và lưu sự kiện | Đạt |
+| EduSubmit | `E7-1`..`E8-3` | Bổ sung SignalR hub (`/hubs/submissions`) + `Submission.RealtimeClient`; kiểm tra `Connections` | Ca 9 `200`, mở `/hubs/submissions` `400`; client nhận `SignalR` `score=8` sau ~2s | Nhận `SignalR: submission 45201 da cham xong, score=8` (`B4.png`, `B5.png`) | Đạt |
+| EduSubmit | `Ca 1`–`9` (`requests.http`) | Chạy đủ 8 ca REST + ca 9 negotiate trong `requests.http` bằng REST Client | Ca 1–8 trả đúng `200`/`202`/`404`/`400`; Ca 9 negotiate `200` | Toàn bộ 9 request trong `requests.http` chạy đúng mong đợi (`B6.png`) | Đạt |
+
+---
+
+## 5. Phá thử PT1–PT4 (dự đoán trước khi chạy → kết quả thật → giải thích)
 
 | Mã | Thao tác | Dự đoán (trước khi chạy) | Kết quả thật | Tự giải thích vì sao | Ảnh |
 | :--- | :--- | :--- | :--- | :--- | :--- |

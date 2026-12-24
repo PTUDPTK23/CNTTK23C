@@ -1,5 +1,5 @@
-﻿using System.Collections.Concurrent;
-using System.Text;
+﻿using System.Text;
+using System.Text.Json;
 using EduSubmit.Contracts;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
@@ -40,7 +40,6 @@ await channel.QueueBindAsync(
 
 var receivedCount = 0;
 var gradedCount = 0;
-var processedEvents = new ConcurrentDictionary<string, byte>();
 
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, eventArgs) =>
@@ -52,10 +51,13 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
         return;
     }
 
-    var dedupKey = $"{eventArgs.RoutingKey}:{eventArgs.BasicProperties.MessageId}";
-    if (!processedEvents.TryAdd(dedupKey, 0))
+    try
     {
-        await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false);
+        using var document = JsonDocument.Parse(json);
+    }
+    catch (JsonException)
+    {
+        await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false);
         return;
     }
 

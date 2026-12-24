@@ -12,6 +12,12 @@ public static class MessagingNames
     public const string AnalyticsQueue = "edusubmit.analytics.submission-events";
 }
 
+public static class SubmissionStatuses
+{
+    public const string Processing = "Processing";
+    public const string Graded = "Graded";
+}
+
 public sealed record SubmitAssignmentRequest(
     int AssignmentId,
     string StudentId,
