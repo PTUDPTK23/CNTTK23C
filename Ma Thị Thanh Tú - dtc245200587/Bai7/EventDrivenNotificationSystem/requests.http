@@ -1,6 +1,6 @@
 @api = http://localhost:5200
 @noti = http://localhost:5300
-@id = 58701
+@id = 58702
 
 ### 1. Mong doi: 200 - Submission.Api chay
 GET {{api}}/
@@ -32,5 +32,5 @@ Content-Type: application/json
 
 { "assignmentId": 1, "studentId":
 
-### 9. Mong đợi: 200 – hub SignalR sẵn sàng (có connectionId)
+### 9. Mong doi: 200 - hub SignalR san sang (co connectionId)
 POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1
