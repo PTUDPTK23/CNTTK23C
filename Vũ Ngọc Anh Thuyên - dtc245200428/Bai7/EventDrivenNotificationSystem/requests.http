@@ -41,3 +41,8 @@ POST {{api}}/api/submissions
 Content-Type: application/json
 
 { "assignmentId": 1, "studentId":
+
+### 9. Kiem tra hub SignalR san sang (negotiate)
+# Mong đợi: 200 OK, co connectionId va 3 transport (WebSockets, ServerSentEvents, LongPolling)
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1
+
