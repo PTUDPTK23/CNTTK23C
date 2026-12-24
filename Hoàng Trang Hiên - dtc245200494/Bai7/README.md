@@ -134,9 +134,15 @@
 ![PT1](anh/PT1.png)
 
 ### PT2 – Tắt `Notification.Api` khi worker đang chấm (`anh/PT2a.png`, `anh/PT2b.png`)
-- **Dự đoán trước khi chạy:** *(điền trước khi chạy)*
-- **Kết quả thực tế:** *(điền sau khi chạy)*
-- **Giải thích:** *(tự giải thích bằng lời của mình)*
+- **Dự đoán trước khi chạy:** Khi tắt `Notification.Api`, `Grading.Worker` vẫn chấm bài và phát sự kiện `submission.graded` bình thường không báo lỗi. Vì hàng đợi `edusubmit.notifications.submission-graded` là hàng đợi bền (`durable: true`, `autoDelete: false`) và đã bind sẵn vào exchange, 2 sự kiện sẽ nằm chờ trong hàng đợi (`Ready = 2`, `Consumers = 0`). Khi bật lại `Notification.Api`, dịch vụ sẽ tự nhận hết 2 sự kiện tồn và `Ready` trở về `0`.
+- **Kết quả thực tế:**
+  - Tắt `Notification.Api`, gửi Ca 3 hai lần (`49406`, `49407`): `Grading.Worker` chấm xong không lỗi; tab **Queues** hiện `edusubmit.notifications.submission-graded` (`Features: D`) có **`Ready = 2`**, **`Total = 2`** (`PT2a.png`).
+  - Bật lại `Notification.Api` (`PT2b.png`): dịch vụ kết nối lại và tiêu thụ hết 2 sự kiện tồn, hàng đợi trở về `Ready = 0`, `Consumers = 1`.
+- **Giải thích:** Khác với `P4-3` (phát sự kiện khi **chưa có hàng đợi nào bind** nên tin bị bỏ mất vì exchange không lưu tin), ở `PT2` hàng đợi `edusubmit.notifications.submission-graded` đã được tạo với `durable: true`, `autoDelete: false` và đã bind sẵn tới `edusubmit.submission.events`. Nhờ đó RabbitMQ giữ an toàn các sự kiện trong hàng đợi dù dịch vụ nhận tạm ngừng, đảm bảo tách rời (*decoupling*) và chịu lỗi giữa `Grading.Worker` và `Notification.Api`.
+
+![PT2a](anh/PT2a.png)
+
+![PT2b](anh/PT2b.png)
 
 ### PT3 – Sai routing key `submission.grade` (`anh/PT3.png`)
 - **Dự đoán trước khi chạy:** *(điền trước khi chạy)*
