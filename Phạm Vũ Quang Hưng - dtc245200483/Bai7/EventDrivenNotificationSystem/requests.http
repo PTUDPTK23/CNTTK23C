@@ -2,7 +2,7 @@
 # Đổi 48301 thành mã bài nộp của em (4 số cuối MSSV x 100 + 1).
 @api = http://localhost:5200
 @noti = http://localhost:5300
-@id = 48301
+@id = 48302
 
 ### 1. Mong đợi: 200 - Submission.Api chạy
 GET {{api}}/

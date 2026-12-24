@@ -166,6 +166,22 @@
 
 ---
 
+### Bước 6: `Notification.Api` nhận sự kiện `submission.graded` (chưa có SignalR) (`E6-1` – `E6-7`)
+* **Thao tác:** Cập nhật `src/Notification.Api/Program.cs` (cổng `5300`) đăng ký `BackgroundService` nghe hàng đợi bền `edusubmit.notifications.submission-graded` (bind với `submission.graded`), lưu `SubmissionNotification` vào `NotificationStore` rồi `BasicAckAsync`.
+* **Kết quả:**
+  * `GET {{noti}}/` trả `200 OK` (`Notification.Api (Bai 7) [dtc245200483] dang chay.`).
+  * Gửi ca 3 (`submissionId: 48302`), sau ~2 giây gọi ca 5 (`GET /api/submissions/48302/notifications`) trả `200 OK` với `score: 8`, `status: "Graded"`, trong khi ca 4 bên `Submission.Api` vẫn là `"Processing"` và ca 6 (`99999`) trả `404 Not Found`.
+* **Minh chứng:**
+  ![E6a - Code Notification.Api Bước 6](anh/E6-notification-code.jpg)
+  ![E6b - Chạy Notification.Api trên cổng 5300](anh/E6-notification-chay.png)
+  ![E6c - Ca 2 GET {{noti}}/ trả 200 OK](anh/E6-ca2-200.jpg)
+  ![E6d - Ca 3 POST trả 202 Accepted (48302)](anh/E6-ca3-48302-202.jpg)
+  ![E6e - Ca 5 GET notifications trả 200 Graded score=8](anh/E6-ca5-200-graded.jpg)
+  ![E6f - Ca 4 GET bên Submission.Api vẫn là Processing](anh/E6-ca4-200-processing.jpg)
+  ![E6g - Ca 6 GET 99999/notifications trả 404 Not Found](anh/E6-ca6-404.jpg)
+
+---
+
 ## PHẦN 4: PHÁ THỬ `PubSubDemo` (`PT1`, `PT4`)
 
 *(Các ca `PT2`, `PT3` thuộc Phần 3 `EventDrivenNotificationSystem` sẽ bổ sung sau khi hoàn thành Phần 3).*
