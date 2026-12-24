@@ -129,6 +129,20 @@
 
 ---
 
+### Bước 3: `Submission.Api` nhận bài, đẩy job, trả `202 Accepted` & tạo `requests.http` (`E3-1` – `E3-6`)
+* **Thao tác:** Cập nhật `src/Submission.Api/Program.cs` chạy cổng `5200` (mã bài bắt đầu từ `48301`), tạo `requests.http` với `@id = 48301`, `studentId = "dtc245200483"`, chạy thử các ca 1, 3, 4, 7, 8 và kiểm tra tab Queues (`edusubmit.grading.jobs` có `Ready = 1`).
+* **Minh chứng:**
+  ![E3a - Code Submission.Api](anh/E3-submission-api-code.jpg)
+  ![E3b - File requests.http](anh/E3-requests-http.jpg)
+  ![E3c - Ca 1 GET / trả 200 OK](anh/E3-ca1-200.jpg)
+  ![E3d - Ca 3 POST /api/submissions trả 202 Accepted (48301)](anh/E3-ca3-202.jpg)
+  ![E3e - Ca 4 trả 404 khi chưa có](anh/E3-ca4-404.jpg)
+  ![E3f - Ca 7 GET 99999 trả 404 Not Found](anh/E3-ca7-404.jpg)
+  ![E3g - Ca 8 JSON hỏng trả 400 Bad Request](anh/E3-ca8-400.jpg)
+  ![E3h - Tab Queues edusubmit.grading.jobs Ready = 1](anh/E3-queues-ready1.png)
+
+---
+
 ## PHẦN 4: PHÁ THỬ `PubSubDemo` (`PT1`, `PT4`)
 
 *(Các ca `PT2`, `PT3` thuộc Phần 3 `EventDrivenNotificationSystem` sẽ bổ sung sau khi hoàn thành Phần 3).*
