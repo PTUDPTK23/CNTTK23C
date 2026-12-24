@@ -48,3 +48,13 @@
   ![P2b - EventContracts.cs khai báo Exchange và RoutingKeys](anh/P2-eventcontracts.jpg)
   ![P2c - EventPublisher kiểm tra hợp đồng Bước 2](anh/P2-publisher-buoc2.png)
   ![P2d - Kết quả chạy EventPublisher Bước 2](anh/P2-ketqua.png)
+
+---
+
+### Bước 3: `EventPublisher` kết nối RabbitMQ và khai báo exchange `demo.events` (`P3-1` – `P3-3`)
+* **Thao tác:** Cập nhật `src/EventPublisher/Program.cs` kết nối RabbitMQ với `ClientProvidedName = "EventPublisher-dtc245200483"` và gọi `ExchangeDeclareAsync` tạo topic exchange `demo.events` (`durable: true`).
+* **Minh chứng:**
+  ![P3a - Code EventPublisher khai báo topic exchange](anh/P3-code.jpg)
+  ![P3b - Kết quả chạy EventPublisher khai báo demo.events](anh/P3-ketqua.png)
+  ![P3c - Tab Exchanges hiện demo.events (topic, durable)](anh/P3-exchanges.png)
+  ![P3d - Tab Connections hiện EventPublisher-dtc245200483](anh/P3-connections.png)
