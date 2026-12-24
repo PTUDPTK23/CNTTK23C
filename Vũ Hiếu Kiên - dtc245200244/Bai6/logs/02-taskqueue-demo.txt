@@ -1,0 +1,32 @@
+====================================================================================================
+TaskQueueDemo - Buoc 4: MessageSender gui 5 viec khi CHUA co worker
+====================================================================================================
+  [MessageSender] [16:24:46.881] Da gui TASK-0001: Cham bai 1 (uu tien 1, 107 byte)
+  [MessageSender] [16:24:46.888] Da gui TASK-0002: Cham bai 2 (uu tien 1, 107 byte)
+  [MessageSender] [16:24:46.888] Da gui TASK-0003: Cham bai 3 (uu tien 1, 107 byte)
+  [MessageSender] [16:24:46.888] Da gui TASK-0004: Cham bai 4 (uu tien 1, 106 byte)
+  [MessageSender] [16:24:46.888] Da gui TASK-0005: Cham bai 5 (uu tien 1, 107 byte)
+  [MessageSender] Xong. Da dua 5 cong viec vao 'demo.task.queue' tai localhost. Khong cho ai xu ly!
+  [RabbitMQ] demo.task.queue: Ready=5 Unacked=0 Consumers=0 Total=5 Durable=true
+
+====================================================================================================
+TaskQueueDemo - Buoc 6-7: W1 va W2 chia 5 viec (prefetch=1), ack sau khi xong
+====================================================================================================
+  [W1] [16:24:55] [W1] Dang lang nghe 'demo.task.queue' (prefetch=1, delay=2s). Nhan Ctrl+C de dung.
+  [W2] [16:24:55] [W2] Dang lang nghe 'demo.task.queue' (prefetch=1, delay=2s). Nhan Ctrl+C de dung.
+  [W2] [16:24:55] [W2] Nhan TASK-0001 (uu tien 1): Cham bai 1 -> dang xu ly 2s...
+  [W1] [16:24:55] [W1] Nhan TASK-0002 (uu tien 1): Cham bai 2 -> dang xu ly 2s...
+  [W2] [16:24:57] [W2] Xong TASK-0001 -> ack. Tong da xu ly: 1
+  [W1] [16:24:57] [W1] Xong TASK-0002 -> ack. Tong da xu ly: 1
+  [W1] [16:24:57] [W1] Nhan TASK-0003 (uu tien 1): Cham bai 3 -> dang xu ly 2s...
+  [W2] [16:24:57] [W2] Nhan TASK-0004 (uu tien 1): Cham bai 4 -> dang xu ly 2s...
+  [W2] [16:24:59] [W2] Xong TASK-0004 -> ack. Tong da xu ly: 2
+  [W1] [16:24:59] [W1] Xong TASK-0003 -> ack. Tong da xu ly: 2
+  [W1] [16:24:59] [W1] Nhan TASK-0005 (uu tien 1): Cham bai 5 -> dang xu ly 2s...
+  [W1] [16:25:01] [W1] Xong TASK-0005 -> ack. Tong da xu ly: 3
+  [RabbitMQ - khi 2 worker dang chay, da cham xong] demo.task.queue: Ready=0 Unacked=0 Consumers=2 Total=0 Durable=true
+  [W1] [16:25:06] [W1] Dung worker: 3 viec xong, 0 lan nack
+  [W2] [16:25:06] [W2] Dung worker: 2 viec xong, 0 lan nack
+  [RabbitMQ - sau khi dung worker] demo.task.queue: Ready=0 Unacked=0 Consumers=0 Total=0 Durable=true
+  [Ket qua] W1 xu ly: TASK-0002, TASK-0003, TASK-0005 ; W2 xu ly: TASK-0001, TASK-0004. Tong so viec = 5 (moi viec dung 1 worker, khong trung).
+  [Ghi chu] ok=True; viec duoc chia cong bang nho prefetch=1 va BasicAck sau khi xu ly xong.

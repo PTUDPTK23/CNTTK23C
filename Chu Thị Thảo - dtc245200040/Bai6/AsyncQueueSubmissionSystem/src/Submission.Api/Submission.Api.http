@@ -1,0 +1,72 @@
+
+@baseUrl = http://localhost:5000
+
+### TC01 - Gui bai hop le
+# Mong doi: HTTP 202 Accepted
+
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": "B6-01",
+  "studentId": "dtc245200040",
+  "answerText": "Day la bai lam hop le cua sinh vien, noi dung du dai de cham diem.",
+  "priority": 1
+}
+
+### TC02 - Thieu AssignmentId
+# Mong doi: HTTP 400 Bad Request
+
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": "",
+  "studentId": "dtc245200040",
+  "answerText": "Bai lam thu nghiem",
+  "priority": 1
+}
+
+### TC03 - Priority khong hop le
+# Mong doi: HTTP 400 Bad Request
+
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": "B6-03",
+  "studentId": "dtc245200040",
+  "answerText": "Bai lam thu nghiem",
+  "priority": 5
+}
+
+### TC04 - Thieu AnswerText (PT1)
+# Mong doi: HTTP 202 Accepted, Worker nhan message va giu Unacked 1
+
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": "B6-04",
+  "studentId": "dtc245200040",
+  "answerText": "",
+  "priority": 1
+}
+
+### TC05 - RabbitMQ khong hoat dong (PT2)
+# Mong doi: HTTP 500 Internal Server Error, BrokerUnreachableException
+
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": "B6-05",
+  "studentId": "dtc245200040",
+  "answerText": "Bai lam kiem tra broker",
+  "priority": 1
+}
+
+### TC06 - Kiem tra trang thai submission
+# Mong doi: HTTP 200 neu SubmissionId ton tai, HTTP 404 neu khong ton tai
+
+GET {{baseUrl}}/api/submissions/THAY_SUBMISSION_ID_TAI_DAY

@@ -1,0 +1,8 @@
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\Admin\.codex\visualizations\2026\12\17\01a282df-871b-7a21-a6b2-9acab5f95961\Bai6-final\fault-trials\bai6.test.wrong.e519130b\src\TaskProcessor
+info: TaskProcessor.QueueWorker[0]
+      [W1] Dang lang nghe hang doi 'bai6.test.wrong.e519130b.wrong' (prefetch=1, delay=1s). Nhan Ctrl+C de dung.
