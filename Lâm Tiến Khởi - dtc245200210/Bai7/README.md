@@ -38,4 +38,10 @@ Trang quản trị: <http://localhost:15672> (guest / guest).
 
 ![B1](anh/B1.png)
 
-*Chưa cập nhật đầy đủ – README sẽ được bổ sung dần theo từng bước.*
+## 4. Nhật ký từng bước – PubSubDemo
+
+| Bước | Nội dung | Kết quả thực tế |
+|---|---|---|
+| P1 | Tạo `PubSubDemo.slnx` + 3 project `EventContracts`, `EventPublisher`, `EventSubscriber`; thêm reference và gói `RabbitMQ.Client` 7.2.2 | `dotnet build`: 0 Warning(s), 0 Error(s); solution có đủ 3 project |
+
+*README được cập nhật dần theo từng bước.*
