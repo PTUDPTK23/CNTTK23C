@@ -103,9 +103,23 @@
 | :---: | :--- | :--- | :--- | :---: |
 | `E1-1` | `dotnet build` | `0 Error(s)` | `0 Warning(s) 0 Error(s)` | ĐẠT |
 | `E1-2` | Mở `EventDrivenNotificationSystem.slnx` | 5 dòng `<Project Path=...>` | Đủ 5 project (`EduSubmit.Contracts`, `Grading.Worker`, `Notification.Api`, `Submission.Api`, `Submission.RealtimeClient`) | ĐẠT |
-- **B4 (`anh/B4.png`):** EduSubmit 7.3 – 4 cửa sổ chạy end-to-end qua SignalR.
-- **B5 (`anh/B5.png`):** Trang quản trị RabbitMQ cho EduSubmit 7.3.
-- **B6 (`anh/B6.png`):** VS Code `requests.http` và phản hồi ca 5 (`200`, `"status": "Graded"`).
+
+### Phần 3 – Bước 2 → Bước 9: EduSubmit 7.3 (`B4.png`, `B5.png`, `B6.png`)
+
+| Mã ca | Kiểm tra | Mong đợi | Thực tế | Kết quả |
+| :---: | :--- | :--- | :--- | :---: |
+| `E2–E7` | Build & tích hợp API + Worker + Notification + SignalR | `0 Error`, `negotiate` trả `200`, binding `submission.graded` | `0 Warning(s) 0 Error(s)`, `POST /hubs/submissions/negotiate` → `200`, binding `edusubmit.notifications.submission-graded` | ĐẠT |
+| `E8-1` | Máy khách nhận SignalR sau ~2 giây | `SignalR: submission 49401 da cham xong, score=8` | `16:49:33` nộp `49401` → `16:49:36` nhận `SignalR: submission 49401 da cham xong, score=8` | ĐẠT |
+| `E8-2` | Mã bài nộp theo MSSV | `<4 số cuối>01` (`49401`) | `49401` | ĐẠT |
+| `E8-3` | Tab Connections RabbitMQ | `Grading.Worker-dtc245200494`, `Notification.Api-dtc245200494` | Có đủ cả hai | ĐẠT |
+| `E9` | 8 ca `requests.http` | Ca 1–5 (`200`/`202`), Ca 6–7 (`404`), Ca 8 (`400`) | Ca 1: `200`, Ca 2: `200`, Ca 3: `202`, Ca 4: `200 Processing`, Ca 5: `200 Graded score=8`, Ca 6: `404`, Ca 7: `404`, Ca 8: `400` | ĐẠT |
+#### B4 – 4 cửa sổ EduSubmit 7.3 (`Submission.Api`, `Notification.Api`, `Grading.Worker`, `RealtimeClient` nhận SignalR `49401`, `score=8`)
+![B4](anh/B4.png)
+
+#### B5 – Trang quản trị RabbitMQ tab Connections (`Grading.Worker-dtc245200494`, `Notification.Api-dtc245200494`, `rabbit@rmq-dtc245200494`)
+![B5](anh/B5.png)
+#### B6 – VS Code `requests.http` và phản hồi Ca 5 (`200 OK`, `"submissionId": 49401`, `"status": "Graded"`, `"score": 8`)
+![B6](anh/B6.png)
 - **B7 (`anh/B7.png` – cộng điểm BT1):** `Analytics.Worker` nhận `submission.received` và `submission.graded`.
 
 ---
