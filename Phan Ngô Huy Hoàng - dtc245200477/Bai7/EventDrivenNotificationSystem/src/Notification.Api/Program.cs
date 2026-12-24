@@ -139,6 +139,18 @@ public sealed class RabbitMqGradedEventSubscriber(
 
             store.Save(gradedEvent);
 
+            try
+            {
+                await File.AppendAllTextAsync("notifications.jsonl", json + Environment.NewLine, stoppingToken);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "{Tag} Loi ghi tep notifications.jsonl", StudentInfo.Tag);
+                await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false,
+                    cancellationToken: stoppingToken);
+                return;
+            }
+
             var notification = new SubmissionNotification(
                 gradedEvent.SubmissionId,
                 gradedEvent.StudentId,
