@@ -35,3 +35,15 @@
 * **Thao tác:** Tạo solution `PubSubDemo.slnx` gồm 3 project (`EventContracts`, `EventPublisher`, `EventSubscriber`), thêm project reference từ `EventPublisher` và `EventSubscriber` tới `EventContracts`, cài `RabbitMQ.Client` (`7.2.2`), tạo `.gitignore`, xóa `Class1.cs` mẫu và chạy `dotnet build`.
 * **Minh chứng:**
   ![P1 - Tạo solution PubSubDemo và 3 project](anh/P1-tao-solution-pubsubdemo.jpg)
+
+---
+
+### Bước 2: Hợp đồng sự kiện và MSSV (`StudentInfo.cs`, `EventContracts.cs`)
+* **Thao tác:**
+  * Tạo `src/EventContracts/StudentInfo.cs` khai báo `Mssv = "dtc245200483"`, `Last4` (`0483`), `Tag` (`[dtc245200483]`).
+  * Tạo `src/EventContracts/EventContracts.cs` định nghĩa `EventNames.Exchange = "demo.events"`, `RoutingKeys` (`order.created`, `order.paid`, `order.shipped`, `user.registered`, `user.updated`) và record `DemoEvent`.
+  * Cập nhật tạm `src/EventPublisher/Program.cs` kiểm tra `EventPublisher` tham chiếu thành công `EventContracts`.
+* **Minh chứng:**
+  ![P2a - StudentInfo.cs với MSSV dtc245200483](anh/P2-studentinfo.png)
+  ![P2b - EventContracts.cs khai báo Exchange và RoutingKeys](anh/P2-eventcontracts.jpg)
+  ![P2c - EventPublisher kiểm tra hợp đồng Bước 2](anh/P2-publisher-buoc2.png)
