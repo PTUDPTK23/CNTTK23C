@@ -124,4 +124,10 @@ Trang quản trị: <http://localhost:15672> (guest / guest).
 
 ![B6 – VS Code: requests.http bên trái, phản hồi ca 5 bên phải (200 OK, submissionId 21001, score 8, status Graded)](anh/B6.png)
 
+### CD1 – Chạy đúng luồng EduSubmit từ đầu đến cuối sau khi khôi phục PT3
+
+Sau khi khôi phục `routingKey: MessagingNames.SubmissionGradedRoutingKey` (`submission.graded`), dừng các tiến trình cũ, build lại cả hai solution (`PubSubDemo`: 0 Warning/0 Error; `EventDrivenNotificationSystem`: 0 Warning/0 Error) rồi chạy mới hoàn toàn 4 cửa sổ `Submission.Api` (5200), `Notification.Api` (5300), `Grading.Worker`, `Submission.RealtimeClient`. Lần chạy lúc 23:46:20–23:46:22 cho bài nộp đầu tiên **21001**: API nhận bài và đẩy job; worker chấm `score=8` và phát `submission.graded`; Notification.Api nhận sự kiện (score=8) và đẩy SignalR vào nhóm `submission:21001`; máy khách nhận `SignalR: submission 21001 da cham xong, score=8` sau khoảng 2 giây. Mã bài, thời điểm và điểm trên 4 cửa sổ khớp nhau.
+
+![CD1 – chạy đúng từ đầu đến cuối sau khôi phục: 4 cửa sổ, submission 21001, worker score=8, Notification.Api gửi SignalR, client nhận score=8](anh/CD1.png)
+
 *README được cập nhật dần theo từng bước.*
