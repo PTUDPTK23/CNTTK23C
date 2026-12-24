@@ -94,4 +94,10 @@ Trang quản trị: <http://localhost:15672> (guest / guest).
 
 ![PT4b – không có TryAdd: xử lý hai lần cùng EventId](anh/PT4b.png)
 
+## 6. Nhật ký từng bước – EduSubmit 7.3
+
+| Bước | Nội dung | Kết quả thực tế |
+|---|---|---|
+| E1 | Tạo `EventDrivenNotificationSystem.slnx` gồm 5 project `EduSubmit.Contracts`, `Submission.Api` (cổng 5200), `Grading.Worker`, `Notification.Api` (cổng 5300), `Submission.RealtimeClient`; thêm reference, `RabbitMQ.Client` 7.2.2 cho 2 API + worker, `Microsoft.AspNetCore.SignalR.Client` 10.0.15 cho client; đặt `launchSettings.json` và `appsettings.json` | `dotnet build`: 0 Warning(s), 0 Error(s); `.slnx` có đủ 5 dự án |
+
 *README được cập nhật dần theo từng bước.*
