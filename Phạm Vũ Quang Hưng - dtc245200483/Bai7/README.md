@@ -78,3 +78,13 @@
   ![P5d - Tab Queues hiện hash Ready=5 và order.star Ready=3](anh/P5-queues-ready.png)
   ![P5e - P5-4 nhấn Enter tắt 2 subscriber](anh/P5-tat-subscriber.jpg)
   ![P5f - P5-4 Tab Queues về 0 hàng đợi do autoDelete](anh/P5-queues-autodelete.png)
+
+---
+
+### Bước 6: `EventSubscriber` nhận tin và `ack` (`P6-1` – `P6-5`, `B2`, `B3`)
+* **Thao tác:** Cập nhật `src/EventSubscriber/Program.cs` đăng ký `AsyncEventingBasicConsumer` với `autoAck: false`, giải mã `DemoEvent`, gọi `BasicAckAsync` sau khi xử lý (và `BasicNackAsync(..., requeue: false)` nếu bản tin null). Chạy đồng thời 4 cửa sổ: `order.*`, `user.*`, `#` và `EventPublisher`.
+* **Kết quả:** `order.*` nhận 3 (`order.created`, `order.paid`, `order.shipped`), `user.*` nhận 2 (`user.registered`, `user.updated`), `#` nhận đủ 5 bản sao cùng `EventId` (`EVT-0483-...`).
+* **Minh chứng (`B2`, `B3`):**
+  ![P6 - Code EventSubscriber Bước 6](anh/P6-code.jpg)
+  ![B2 - 4 cửa sổ subscriber order.*, user.*, # và EventPublisher](anh/B2.jpg)
+  ![B3 - Exchange demo.events bảng Bindings 3 dòng và rabbit@rmq-dtc245200483](anh/B3.png)

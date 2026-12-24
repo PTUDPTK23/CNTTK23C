@@ -1,4 +1,5 @@
-﻿// Bước 6: tạo hàng đợi riêng + bind theo mẫu + nhận tin và ack
+﻿// ===== Bài 7 - PI 7.2: EventSubscriber = BÊN ĐĂNG KÝ (Mã nguồn 7.3 + 7.5 + 7.6) =====
+using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using EventContracts;
@@ -17,6 +18,7 @@ var factory = new ConnectionFactory
 await using var connection = await factory.CreateConnectionAsync();
 await using var channel = await connection.CreateChannelAsync();
 
+// Bước 1: khai báo topic exchange (giống bên publisher, ai chạy trước cũng được)
 await channel.ExchangeDeclareAsync(
     exchange: EventNames.Exchange,
     type: ExchangeType.Topic,
@@ -24,6 +26,7 @@ await channel.ExchangeDeclareAsync(
     autoDelete: false,
     arguments: null);
 
+// Bước 2: tạo hàng đợi RIÊNG cho subscriber này (tạm thời: tự xóa khi subscriber tắt)
 var queueName = $"demo.subscriber.{bindingPattern.Replace("*", "star").Replace("#", "hash")}";
 await channel.QueueDeclareAsync(
     queue: queueName,
@@ -32,6 +35,7 @@ await channel.QueueDeclareAsync(
     autoDelete: true,
     arguments: null);
 
+// Bước 3: bind hàng đợi vào exchange với mẫu định tuyến
 await channel.QueueBindAsync(
     queue: queueName,
     exchange: EventNames.Exchange,
@@ -41,6 +45,9 @@ await channel.QueueBindAsync(
 Console.WriteLine($"{StudentInfo.Tag} Subscriber dang lang nghe: exchange={EventNames.Exchange}, pattern={bindingPattern}");
 Console.WriteLine($"{StudentInfo.Tag} Queue: {queueName}");
 
+// Mã nguồn 7.6: kho EventId đã xử lý (trong bộ nhớ - tắt tiến trình là mất)
+var processedIds = new ConcurrentDictionary<string, byte>();
+
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, eventArgs) =>
 {
@@ -49,6 +56,14 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
     if (evt is null)
     {
         await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false);
+        return;
+    }
+
+    // Idempotency: EventId đã gặp -> bỏ qua nhưng VẪN ack (để RabbitMQ xóa tin)
+    if (!processedIds.TryAdd(evt.EventId, 0))
+    {
+        Console.WriteLine($"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Bo qua trung lap: {evt.EventId}");
+        await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false);
         return;
     }
 
