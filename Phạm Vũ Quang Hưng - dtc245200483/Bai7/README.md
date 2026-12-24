@@ -143,6 +143,17 @@
 
 ---
 
+### Bước 4: `Grading.Worker` nhận job và chấm (chưa phát sự kiện) (`E4-1` – `E4-3`)
+* **Thao tác:** Cập nhật `src/Grading.Worker/Program.cs` nhận job từ `edusubmit.grading.jobs`, chấm điểm giả lập 2 giây và `BasicAckAsync` (chưa phát sự kiện sang exchange).
+* **Kết quả:** Worker chấm `submission 48301: score=8`, hàng đợi `edusubmit.grading.jobs` về `Ready = 0, Unacked = 0`, gọi `GET /api/submissions/48301` vẫn trả `"Processing"`.
+* **Minh chứng:**
+  ![E4a - Code Grading.Worker Bước 4](anh/E4-worker-code.jpg)
+  ![E4b - Grading.Worker chấm bài 48301](anh/E4-worker-cham.png)
+  ![E4c - Hàng đợi edusubmit.grading.jobs về Ready = 0](anh/E4-queues-ready0.png)
+  ![E4d - GET /api/submissions/48301 vẫn ở trạng thái Processing](anh/E4-get-48301-processing.jpg)
+
+---
+
 ## PHẦN 4: PHÁ THỬ `PubSubDemo` (`PT1`, `PT4`)
 
 *(Các ca `PT2`, `PT3` thuộc Phần 3 `EventDrivenNotificationSystem` sẽ bổ sung sau khi hoàn thành Phần 3).*
