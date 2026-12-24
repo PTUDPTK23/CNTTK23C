@@ -202,10 +202,11 @@
 ---
 
 ### Bước 9: Chạy đủ 8 ca trong `requests.http` (`B6`)
-* **Thao tác:** Chạy đủ các ca trong `EventDrivenNotificationSystem/requests.http` khi 3 máy chủ đang chạy.
+* **Thao tác:** Chạy đủ 8 ca trong `EventDrivenNotificationSystem/requests.http` khi 3 máy chủ (`Submission.Api`, `Notification.Api`, `Grading.Worker`) đang chạy: Ca 1 (`GET 5200/` → `200`), Ca 2 (`GET 5300/` → `200`), Ca 3 (`POST` → `202`), Ca 4 (`GET 5200` → `200 Processing`), Ca 5 (`GET 5300/notifications` → `200 Graded`), Ca 6 (`404`), Ca 7 (`404`), Ca 8 (JSON hỏng → `400`).
 * **Minh chứng (`B6`):**
   ![B6 - requests.http phản hồi ca 5 (200 Graded) cho 48307](anh/B6-requests-ca5-48307-graded.jpg)
-  ![E9 - Ca 4 GET Submission.Api 48307 vẫn là Processing](anh/E9-ca4-48307-processing.jpg)
+  ![E9a - Ca 4 GET Submission.Api 48307 vẫn là Processing](anh/E9-ca4-48307-processing.jpg)
+  ![E9b - Kết quả chạy đủ 8 ca requests.http](anh/E9-8ca-requests-http.png)
 
 ---
 
