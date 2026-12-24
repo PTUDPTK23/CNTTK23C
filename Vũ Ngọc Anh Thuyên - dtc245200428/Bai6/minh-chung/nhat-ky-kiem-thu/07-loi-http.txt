@@ -1,0 +1,52 @@
+﻿=== [2026-12-17 14:53:22] 1) GET / (ky vong 200 OK) ===
+Request : GET http://localhost:5000/
+HTTP/1.1 200 OK (2 ms)
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 07:53:21 GMT
+Server: Kestrel
+Content-Type: application/json; charset=utf-8
+
+{"service":"EduSubmit Submission.Api","queue":"edusubmit.grading.jobs","status":"Running","endpoints":["GET /","POST /api/submissions","GET /api/submissions/{id}"]}
+
+=== [2026-12-17 14:53:22] 2) POST thieu answerText (ky vong 400 Bad Request) ===
+Request : POST http://localhost:5000/api/submissions
+Body    : {"assignmentId":1,"studentId":"SV003"}
+HTTP/1.1 400 Bad Request (2 ms)
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 07:53:21 GMT
+Server: Kestrel
+Content-Type: application/json; charset=utf-8
+
+{"error":"studentId va answerText la bat buoc, khong duoc de trong."}
+
+=== [2026-12-17 14:53:22] 3) POST JSON hong { abc (ky vong 400 Bad Request) ===
+Request : POST http://localhost:5000/api/submissions
+Body    : { abc
+HTTP/1.1 400 Bad Request (2 ms)
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 07:53:21 GMT
+Server: Kestrel
+Content-Type: application/json; charset=utf-8
+
+{"error":"Du lieu JSON khong hop le."}
+
+=== [2026-12-17 14:53:22] 4) POST studentId rong (ky vong 400 Bad Request) ===
+Request : POST http://localhost:5000/api/submissions
+Body    : {"assignmentId":1,"studentId":"   ","answerText":"Cau tra loi hop le nhung ma sinh vien de trong."}
+HTTP/1.1 400 Bad Request (1 ms)
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 07:53:21 GMT
+Server: Kestrel
+Content-Type: application/json; charset=utf-8
+
+{"error":"studentId va answerText la bat buoc, khong duoc de trong."}
+
+=== [2026-12-17 14:53:22] 5) GET /api/submissions/9999 (ky vong 404 Not Found) ===
+Request : GET http://localhost:5000/api/submissions/9999
+HTTP/1.1 404 Not Found (2 ms)
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 07:53:21 GMT
+Server: Kestrel
+Content-Type: application/json; charset=utf-8
+
+{"error":"Khong tim thay submission 9999."}

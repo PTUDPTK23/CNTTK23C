@@ -1,0 +1,60 @@
+﻿=== [2026-12-17 14:53:22] EduSubmit: POST hop le (bo priority -> mac dinh 1) khi RabbitMQ tat (ky vong 500 BrokerUnreachableException) ===
+Request : POST http://localhost:5000/api/submissions
+Body    : {"assignmentId":1,"studentId":"SV001","answerText":"Bai nop hop le bo priority de kiem tra mac dinh 1 va phan hoi khi broker tat."}
+HTTP/1.1 500 Internal Server Error (4231 ms)
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 07:53:25 GMT
+Server: Kestrel
+Content-Type: application/json; charset=utf-8
+
+{"error":"Khong the gui viec cham bai toi RabbitMQ.","exception":"BrokerUnreachableException","detail":"None of the specified endpoints were reachable"}
+
+=== [2026-12-17 14:53:26] EduSubmit: POST hop le (priority=3) khi RabbitMQ tat (ky vong 500 BrokerUnreachableException) ===
+Request : POST http://localhost:5000/api/submissions
+Body    : {"assignmentId":1,"studentId":"SV001","answerText":"Em dùng RabbitMQ để chuyển việc chấm bài sang worker.","priority":3}
+HTTP/1.1 500 Internal Server Error (4079 ms)
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 07:53:29 GMT
+Server: Kestrel
+Content-Type: application/json; charset=utf-8
+
+{"error":"Khong the gui viec cham bai toi RabbitMQ.","exception":"BrokerUnreachableException","detail":"None of the specified endpoints were reachable"}
+
+=== [2026-12-17 14:53:30] EduSubmit: GET /api/submissions/1001 sau khi publish loi (ky vong 404 vi da rollback) ===
+Request : GET http://localhost:5000/api/submissions/1001
+HTTP/1.1 404 Not Found (1 ms)
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 07:53:29 GMT
+Server: Kestrel
+Content-Type: application/json; charset=utf-8
+
+{"error":"Khong tim thay submission 1001."}
+
+=== [2026-12-17 14:53:30] TaskQueueDemo: MessageSender khi RabbitMQ tat ===
+dotnet : [14:53:35.383] [LOI] BrokerUnreachableException: Khong the ket noi RabbitMQ tai 'localhost': None of the 
+specified endpoints were reachable
+At line:107 char:1
++ dotnet run --no-build --project src/MessageSender -- 5 2>&1 | Out-Fil ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([14:53:35.383] ... were reachable:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+=== [2026-12-17 14:53:35] TaskQueueDemo: MessageSender priority=9 khong hop le ===
+dotnet : Loi tham so: priority chi nhan gia tri 1..3 (mac dinh 1).
+At line:109 char:1
++ dotnet run --no-build --project src/MessageSender -- 3 gap 9 2>&1 | O ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Loi tham so: pr...3 (mac dinh 1).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+=== [2026-12-17 14:53:36] EduSubmit: Grading.Worker khi RabbitMQ tat ===
+dotnet : [14:53:41] [W1] [LOI] BrokerUnreachableException: Khong the ket noi RabbitMQ tai 'localhost': None of the 
+specified endpoints were reachable
+At line:113 char:1
++ dotnet run --no-build --project src/Grading.Worker 2>&1 | Out-File $n ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([14:53:41] [W1]... were reachable:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

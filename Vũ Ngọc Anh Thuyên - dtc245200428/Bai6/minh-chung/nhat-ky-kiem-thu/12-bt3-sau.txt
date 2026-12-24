@@ -1,0 +1,3 @@
+﻿W1 stopped before ACK for submission 1016
+2026-12-17T15:38:21.923+07:00 GET /api/queues/%2F/edusubmit.grading.jobs
+edusubmit.grading.jobs   Ready=1   Unacked=0   Consumers=0
