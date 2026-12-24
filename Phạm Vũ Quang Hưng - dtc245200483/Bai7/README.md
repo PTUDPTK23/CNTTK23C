@@ -119,6 +119,16 @@
 
 ---
 
+### Bước 2: Hợp đồng chung (`StudentInfo.cs`, `Messages.cs`) (`E2-1`)
+* **Thao tác:**
+  * Tạo `src/EduSubmit.Contracts/StudentInfo.cs` với `Mssv = "dtc245200483"` (`SubmissionIdBase = 48300` → bài nộp bắt đầu từ `48301`).
+  * Tạo `src/EduSubmit.Contracts/Messages.cs` định nghĩa `MessagingNames` (`GradingQueue`, `SubmissionEventsExchange`, `SubmissionGradedRoutingKey`, `NotificationQueue`) và các record (`SubmitAssignmentRequest`, `GradingJobMessage`, `SubmissionGradedEvent`, `SubmissionAcceptedResponse`, `SubmissionStatusResponse`, `SubmissionNotification`).
+* **Minh chứng:**
+  ![E2a - StudentInfo.cs với MSSV dtc245200483](anh/E2-studentinfo.png)
+  ![E2b - Messages.cs định nghĩa hợp đồng sự kiện và job](anh/E2-messages.jpg)
+
+---
+
 ## PHẦN 4: PHÁ THỬ `PubSubDemo` (`PT1`, `PT4`)
 
 *(Các ca `PT2`, `PT3` thuộc Phần 3 `EventDrivenNotificationSystem` sẽ bổ sung sau khi hoàn thành Phần 3).*
