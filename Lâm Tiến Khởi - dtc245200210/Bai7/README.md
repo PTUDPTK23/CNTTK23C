@@ -90,4 +90,8 @@ Trang quản trị: <http://localhost:15672> (guest / guest).
 
 ![PT4a – có TryAdd: bỏ qua trùng](anh/PT4a.png)
 
+**Kết quả thực tế PT4b:** Tạm comment khối `if (!processedIds.TryAdd(...))` (cả `BasicAckAsync` và `return` bên trong), giữ ACK cuối, build lại và chạy subscriber `order.*` mới. Publisher `dup` lúc 22:48:27 phát 2 lần cùng `EVT-0210-5b448f` key=order.paid (158 và 166 byte). Subscriber in **hai** dòng `Nhan` cho cùng EventId: 22:48:27 `Thanh toan don hang (lan 1)` và 22:48:28 `Thanh toan don hang (lan 2 - TRUNG)` → xử lý hai lần, khớp dự đoán, đúng nguy cơ trừ tiền/gửi hàng hai lần. Sau khi khôi phục khối `TryAdd`, build lại (0 lỗi), chạy lại `dup` lúc 22:54:31 với `EVT-0210-8c79a0`: subscriber chỉ in một dòng `Nhan` lúc 22:54:31 rồi `Bo qua trung lap: EVT-0210-8c79a0` lúc 22:54:32.
+
+![PT4b – không có TryAdd: xử lý hai lần cùng EventId](anh/PT4b.png)
+
 *README được cập nhật dần theo từng bước.*
