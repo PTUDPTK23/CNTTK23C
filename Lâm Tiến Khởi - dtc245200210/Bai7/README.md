@@ -44,5 +44,6 @@ Trang quản trị: <http://localhost:15672> (guest / guest).
 |---|---|---|
 | P1 | Tạo `PubSubDemo.slnx` + 3 project `EventContracts`, `EventPublisher`, `EventSubscriber`; thêm reference và gói `RabbitMQ.Client` 7.2.2 | `dotnet build`: 0 Warning(s), 0 Error(s); solution có đủ 3 project |
 | P2 | `StudentInfo.cs` (`Mssv = "dtc245200210"`), `EventContracts.cs` (`demo.events`, 5 routing key, `DemoEvent`), publisher tạm | Chạy 2 lần đều in `[dtc245200210] Exchange se dung: demo.events`, `So routing key: 5`; EventId lần 1 `EVT-0210-2ecc70`, lần 2 `EVT-0210-927830` (6 ký tự sau khác nhau) |
+| P3 | Publisher khai báo topic exchange `demo.events` (durable=true, autoDelete=false), giữ chương trình bằng `Console.ReadLine()` | P3-1 in `Da khai bao exchange demo.events (topic)`; P3-2 Exchanges có `demo.events / topic / durable`; P3-3 Connections có `EventPublisher-dtc245200210`; P3-4 sửa tạm sang `Fanout` → `406 PRECONDITION_FAILED - inequivalent arg 'type' for exchange 'demo.events' ... received 'fanout' but current is 'topic'`; P3-5 dừng broker → `BrokerUnreachableException: None of the specified endpoints were reachable`; đã hoàn nguyên `Topic`, bật lại broker và kiểm tra lại thành công |
 
 *README được cập nhật dần theo từng bước.*
