@@ -47,3 +47,4 @@
   ![P2a - StudentInfo.cs với MSSV dtc245200483](anh/P2-studentinfo.png)
   ![P2b - EventContracts.cs khai báo Exchange và RoutingKeys](anh/P2-eventcontracts.jpg)
   ![P2c - EventPublisher kiểm tra hợp đồng Bước 2](anh/P2-publisher-buoc2.png)
+  ![P2d - Kết quả chạy EventPublisher Bước 2](anh/P2-ketqua.png)
