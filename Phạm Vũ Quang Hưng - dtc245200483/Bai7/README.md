@@ -103,3 +103,14 @@
   ![P7a - Code EventPublisher các chế độ phát và build 0 lỗi](anh/P7-publisher-code.jpg)
   ![P7b - Code EventSubscriber chống xử lý trùng](anh/P7-subscriber-code.jpg)
   ![P7c - Kết quả chạy P7-1 dup, P7-2 v2 và P7-3 RESOURCE_LOCKED](anh/P7-ketqua-dup-v2-exclusive.jpg)
+
+---
+
+## PHẦN 4: PHÁ THỬ `PubSubDemo` (`PT1`, `PT4`)
+
+*(Các ca `PT2`, `PT3` thuộc Phần 3 `EventDrivenNotificationSystem` sẽ bổ sung sau khi hoàn thành Phần 3).*
+
+| STT | Thao tác | Dự đoán (trước khi chạy) | Kết quả thật (đã chạy) | Giải thích | Ảnh |
+|:---:|:---|:---|:---|:---|:---|
+| **PT1** | Đang chạy `order.*`, bật thêm `order.#`, rồi phát `EventPublisher -- order.created.v2` | Chỉ `order.#` nhận được; `order.*` không nhận vì routing key có 3 từ (`order.created.v2`) | `EventPublisher` phát `EVT-0483-652d33 key=order.created.v2`; cửa sổ `order.#` in `Nhan: EVT-0483-652d33 [order.created.v2]`, còn cửa sổ `order.*` im lặng không nhận | Trong Topic Exchange, `*` chỉ khớp **đúng 1 từ** sau `order.` (2 từ), còn `#` khớp **0 hoặc nhiều từ** nên `order.#` khớp được `order.created.v2` (3 từ ngăn bằng dấu chấm) | ![PT1](anh/PT1.png) |
+| **PT4** | Bật `order.*`, phát `-- dup` khi **có** khối `processedIds.TryAdd(...)` (`PT4a`), sau đó **comment** khối này rồi phát `-- dup` lần nữa (`PT4b`) | Có khối: `EventId` chỉ xử lý 1 lần, lần 2 `Bo qua trung lap`. Comment khối: cùng `EventId` bị xử lý 2 lần | **PT4a (có khối):** `Nhan: EVT-0483-6cf217 ... (lan 1)` rồi `Bo qua trung lap: EVT-0483-6cf217`. **PT4b (đã comment):** in `Nhan: EVT-0483-667404` cả 2 lần (`lan 1` và `lan 2 TRUNG`). *(Đã bỏ comment khôi phục lại code gốc sau khi test)* | Không kiểm tra `EventId` (idempotency) khi RabbitMQ giao lại at-least-once sẽ khiến nghiệp vụ bị thực thi lặp lại; trong hệ thống thật nếu xử lý 2 lần sự kiện `"đã thanh toán"` sẽ gây trừ tiền/cộng điểm hoặc xuất hóa đơn 2 lần | ![PT4a](anh/PT4a.png)<br>![PT4b](anh/PT4b.png) |
