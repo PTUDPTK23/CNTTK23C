@@ -1,6 +1,0 @@
-[15:38:39] [Notification] THI NGHIEM BT4: dang nghe CUNG hang doi 'edusubmit.grading.jobs' tai localhost.
-Nhan Ctrl+C de dung Notification.Worker sau khi thu nghiem.
-[15:38:45] [Notification] Ghi nhat ky: submission 1018 cua SV402 (priority=1) -> ACK (tong 1)
-[15:38:45] [Notification] Da ACK submission 1018 (deliveryTag=1).
-[15:38:49] [Notification] Ghi nhat ky: submission 1020 cua SV404 (priority=1) -> ACK (tong 2)
-[15:38:49] [Notification] Da ACK submission 1020 (deliveryTag=2).

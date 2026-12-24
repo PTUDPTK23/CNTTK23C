@@ -1,3 +1,0 @@
-[15:38:09] [W1] Grading.Worker dang lang nghe hang doi 'edusubmit.grading.jobs' tai localhost (delay=30s, prefetch=1).
-Nhan Ctrl+C de dung worker.
-[15:38:13] [W1] Nhan #1016 (student=SV777, priority=1), cham 30s...
