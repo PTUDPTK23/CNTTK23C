@@ -1,0 +1,5 @@
+Invoke-RestMethod http://localhost:5277/
+Invoke-RestMethod -Method Post http://localhost:5277/api/submissions -ContentType "application/json" -Body '{"assignmentId":6,"studentId":"dtc245340007","answerText":"Bai lam day du ve RabbitMQ va Worker Service de kiem tra he thong chay dung.","priority":3}'
+try { Invoke-RestMethod -Method Post http://localhost:5277/api/submissions -ContentType "application/json" -Body '{"assignmentId":6,"studentId":"dtc245340007","answerText":"Test priority sai","priority":9}' } catch { $_.Exception.Response.StatusCode.value__; $_.ErrorDetails.Message }
+Invoke-RestMethod -Method Post http://localhost:5277/api/submissions -ContentType "application/json" -Body '{"assignmentId":6,"studentId":"dtc245340007"}'
+Start-Sleep -Seconds 1; docker exec edusubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged

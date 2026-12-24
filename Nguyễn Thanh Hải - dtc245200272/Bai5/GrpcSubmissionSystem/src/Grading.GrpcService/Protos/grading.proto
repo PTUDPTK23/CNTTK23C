@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+option csharp_namespace = "EduSubmit.Grpc";
+
+package edusubmit.grading;
+
+service GradingService {
+  rpc GradeSubmission (GradeSubmissionRequest) returns (GradeSubmissionReply);
+  rpc GetSubmissionHistory (HistoryRequest) returns (HistoryReply);
+}
+
+message GradeSubmissionRequest {
+  string student_id = 1;
+  string answer_text = 2;
+}
+
+message GradeSubmissionReply {
+  int32 score = 1;
+  string feedback = 2;
+}
+
+message HistoryRequest {
+  string student_id = 1;
+}
+
+message GradeRecord {
+  string submission_id = 1;
+  string student_id = 2;
+  string answer_text = 3;
+  int32 score = 4;
+  string submitted_at_utc = 5;
+}
+
+message HistoryReply {
+  repeated GradeRecord records = 1;
+}

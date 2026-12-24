@@ -1,0 +1,31 @@
+====================================================================================================
+Pha thu 1 - API tro toi broker khong ton tai (RabbitMq__HostName=127.0.0.2): POST -> 500 BrokerUnreachableException
+====================================================================================================
+[HTTP] POST /api/submissions -> HTTP 500  {"type":"https://tools.ietf.org/html/rfc9110#section-15.6.1","title":"BrokerUnreachableException","status":500,"detail":"None of the specified endpoints were reachable"}
+[HTTP] GET /api/submissions -> HTTP 200  []   (khong tao ban ghi mo coi)
+  [Ky vong] 500 + title BrokerUnreachableException; API khong tao ban ghi mo coi (SubmissionStore.Remove).
+
+====================================================================================================
+Pha thu 2 - Grading.Worker dat AUTO_ACK=true (autoAck: true): kill worker giua chung -> MAT BAI (khong con trong hang doi, ket Processing)
+====================================================================================================
+  [LossWorker] Grading.Worker W1 dang lang nghe hang doi edusubmit.grading.jobs (prefetch=1, delay=10s, autoAck=True).
+  [LossWorker] Nhan Ctrl+C de dung worker.
+[HTTP] POST /api/submissions -> HTTP 202  {"submissionId":1001,"status":"Processing","statusUrl":"/api/submissions/1001"}
+  [LossWorker] [16:32:32] [W1] Nhan #1001 (priority=1) cham 10s...
+  [RabbitMQ - khi LossWorker dang 'cham'] edusubmit.grading.jobs: Ready=0 Unacked=0 Consumers=1 Total=0 Durable=true   <-- autoAck=true: broker xoa ngay khi giao (0 Ready, 0 Unacked)
+[Hanh dong] Kill LossWorker giua chung truoc khi cham xong ...
+  [RabbitMQ - sau khi kill] edusubmit.grading.jobs: Ready=0 Unacked=0 Consumers=0 Total=0 Durable=true   <-- 0 Ready, 0 Unacked -> bai da MAT
+[HTTP] GET /api/submissions/1001 -> HTTP 200  {"submissionId":1001,"status":"Processing"}
+  [Ket luan] autoAck=true: thong diep bi xoa ngay khi giao, worker sap la mat bai; status ket Processing. Voi autoAck=false thi bai quay lai Ready (xem BT3).
+
+====================================================================================================
+Pha thu 3 - Grading.Worker go sai ten hang doi (GRADING_QUEUE=edusubmit.grading.jobs.sai): 2 hang doi, worker cho mai, bai ket Processing
+====================================================================================================
+  [WrongQueueWorker] Grading.Worker W1 dang lang nghe hang doi edusubmit.grading.jobs.sai (prefetch=1, delay=2s, autoAck=False).
+  [WrongQueueWorker] Nhan Ctrl+C de dung worker.
+[HTTP] POST /api/submissions -> HTTP 202  {"submissionId":1001,"status":"Processing","statusUrl":"/api/submissions/1001"}
+  [RabbitMQ] edusubmit.grading.jobs: Ready=1 Unacked=0 Consumers=0 Total=1 Durable=true | edusubmit.grading.jobs.sai: Ready=0 Unacked=0 Consumers=1 Total=0 Durable=true
+[HTTP] GET /api/submissions/1001 -> HTTP 200  {"submissionId":1001,"status":"Processing"}
+  [Ket luan] Worker khong bao loi, chi cho mai o hang doi moi; bai nam o hang doi cu voi 0 consumer -> ket Processing. Dung hang so MessagingNames.GradingQueue de tranh go sai.
+  [WrongQueueWorker] [16:33:10] [W1] Dung worker. Tong da cham: 0
+  [WrongQueueWorker] Grading.Worker W1 da dung.

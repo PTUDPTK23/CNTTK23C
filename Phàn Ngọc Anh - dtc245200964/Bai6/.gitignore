@@ -1,0 +1,22 @@
+## .NET build outputs
+bin/
+obj/
+out/
+Publish/
+
+## IDE & Editor folders
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## OS generated files
+.DS_Store
+Thumbs.db
+
+## Logs & temporary files
+*.log
+*.tmp

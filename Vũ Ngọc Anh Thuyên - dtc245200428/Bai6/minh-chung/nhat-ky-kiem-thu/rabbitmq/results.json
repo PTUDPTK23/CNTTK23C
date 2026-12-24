@@ -1,0 +1,33 @@
+{
+  "bt2": {
+    "W1": [
+      1007,
+      1010,
+      1013
+    ],
+    "W2": [
+      1006,
+      1009,
+      1012,
+      1015
+    ],
+    "W3": [
+      1008,
+      1011,
+      1014
+    ]
+  },
+  "bt3": 1016,
+  "bt4": [
+    "[15:38:45] [W1] Da cham submission 1017: score=8, student=SV401, priority=1 (tong 1)",
+    "[15:38:49] [W1] Da cham submission 1019: score=8, student=SV403, priority=1 (tong 2)",
+    "[15:38:45] [Notification] Ghi nhat ky: submission 1018 cua SV402 (priority=1) -> ACK (tong 1)",
+    "[15:38:49] [Notification] Ghi nhat ky: submission 1020 cua SV404 (priority=1) -> ACK (tong 2)"
+  ],
+  "ton": [
+    1003,
+    1004,
+    1005
+  ],
+  "date": "2026-12-17T15:38:56.903+07:00"
+}
