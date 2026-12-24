@@ -96,6 +96,13 @@
 | `P7-1` | Phát `-- dup` | Lần 1 `Nhan`, lần 2 `Bo qua trung lap` cùng mã | `Nhan: EVT-0494-be47fc` rồi `Bo qua trung lap: EVT-0494-be47fc` | ĐẠT |
 | `P7-2` | Phát `-- v2` | Subscriber cũ vẫn đọc được `v2.0`, bỏ qua trường lạ `Priority` | `Nhan: EVT-0494-ed2b6c [order.created] v2.0 - Don hang moi (phien ban 2.0, co Priority)` | ĐẠT |
 | `P7-3` | Bật thêm subscriber `order.*` thứ hai | Sập với lỗi `RESOURCE_LOCKED` (`exclusive`) | `405 RESOURCE_LOCKED - cannot obtain exclusive access to locked queue 'demo.subscriber.order.star'` | ĐẠT |
+
+### Phần 3 – Bước 1: Tạo solution `EventDrivenNotificationSystem` và 5 project
+
+| Mã ca | Kiểm tra | Mong đợi | Thực tế | Kết quả |
+| :---: | :--- | :--- | :--- | :---: |
+| `E1-1` | `dotnet build` | `0 Error(s)` | `0 Warning(s) 0 Error(s)` | ĐẠT |
+| `E1-2` | Mở `EventDrivenNotificationSystem.slnx` | 5 dòng `<Project Path=...>` | Đủ 5 project (`EduSubmit.Contracts`, `Grading.Worker`, `Notification.Api`, `Submission.Api`, `Submission.RealtimeClient`) | ĐẠT |
 - **B4 (`anh/B4.png`):** EduSubmit 7.3 – 4 cửa sổ chạy end-to-end qua SignalR.
 - **B5 (`anh/B5.png`):** Trang quản trị RabbitMQ cho EduSubmit 7.3.
 - **B6 (`anh/B6.png`):** VS Code `requests.http` và phản hồi ca 5 (`200`, `"status": "Graded"`).
