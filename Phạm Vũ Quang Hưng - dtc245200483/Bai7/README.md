@@ -58,3 +58,11 @@
   ![P3b - Kết quả chạy EventPublisher khai báo demo.events](anh/P3-ketqua.png)
   ![P3c - Tab Exchanges hiện demo.events (topic, durable)](anh/P3-exchanges.png)
   ![P3d - Tab Connections hiện EventPublisher-dtc245200483](anh/P3-connections.png)
+
+---
+
+### Bước 4: `EventPublisher` phát 5 sự kiện lên `demo.events` (`P4-1` – `P4-3`)
+* **Thao tác:** Cập nhật `src/EventPublisher/Program.cs` tuần tự hóa `DemoEvent` sang JSON và phát 5 sự kiện (`order.created`, `order.paid`, `order.shipped`, `user.registered`, `user.updated`) lên topic exchange `demo.events` (chưa có subscriber nào đăng ký).
+* **Minh chứng:**
+  ![P4a - EventPublisher phát 5 sự kiện mang mã EVT-0483](anh/P4-phat-5-su-kien.jpg)
+  ![P4b - Tab Queues trống (0 hàng đợi) vì exchange không giữ tin](anh/P4-queues-rong.png)
