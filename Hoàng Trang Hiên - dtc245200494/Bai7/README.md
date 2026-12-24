@@ -53,6 +53,14 @@
 
 ![P3](anh/P3.jpg)
 
+### Phần 2 – Bước 4: Publisher phát 5 sự kiện
+
+| Mã ca | Kiểm tra | Mong đợi | Thực tế | Kết quả |
+| :---: | :--- | :--- | :--- | :---: |
+| `P4-1` | `dotnet run --project src/EventPublisher` | 5 dòng `Da phat`, mã `EVT-0494-…`, kết thúc `Xong. Publisher khong biet ai da nhan` | Phát đủ 5 sự kiện (`order.created`, `order.paid`, `order.shipped`, `user.registered`, `user.updated`), ví dụ `EVT-0494-c8bcd2` | ĐẠT |
+| `P4-2` | Tab Queues | Không có hàng đợi `demo.subscriber.*` nào (chưa có subscriber) | 0 hàng đợi subscriber | ĐẠT |
+| `P4-3` | 5 sự kiện vừa phát đi đâu? | Mất hẳn | Mất hẳn vì exchange không lưu tin, chưa có hàng đợi nào bind tới `demo.events` | ĐẠT |
+
 - **B2 (`anh/B2.png`):** PubSubDemo – 4 cửa sổ (3 subscriber `order.*`, `user.*`, `#` nhận 3 / 2 / 5 và publisher).
 - **B3 (`anh/B3.png`):** Trang quản trị RabbitMQ cho PubSubDemo.
 - **B4 (`anh/B4.png`):** EduSubmit 7.3 – 4 cửa sổ chạy end-to-end qua SignalR.
