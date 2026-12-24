@@ -1,4 +1,5 @@
 // Buoc 6: Notification.Api nhan su kien (chua co SignalR)
+using Microsoft.AspNetCore.SignalR;
 using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
@@ -7,6 +8,7 @@ using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSignalR();
 builder.Services.AddSingleton<NotificationStore>();
 builder.Services.AddHostedService<RabbitMqGradedEventSubscriber>();
 var app = builder.Build();
@@ -25,9 +27,21 @@ app.MapGet("/api/submissions/{submissionId:int}/notifications", (
     var message = store.Get(submissionId);
     return message is null ? Results.NotFound() : Results.Ok(message);
 });
-
+app.MapHub<SubmissionHub>("/hubs/submissions");
 app.Run();
+public sealed class SubmissionHub : Hub
+{
+    public Task WatchSubmission(int submissionId)
+    {
+        Console.WriteLine($"{StudentInfo.Tag} Ket noi {Context.ConnectionId} theo doi {SubmissionGroups.ForSubmission(submissionId)}");
+        return Groups.AddToGroupAsync(Context.ConnectionId, SubmissionGroups.ForSubmission(submissionId));
+    }
+}
 
+public static class SubmissionGroups
+{
+    public static string ForSubmission(int submissionId) => $"submission:{submissionId}";
+}
 public sealed class NotificationStore
 {
     private readonly ConcurrentDictionary<int, SubmissionNotification> _items = new();
@@ -49,6 +63,7 @@ public sealed class NotificationStore
 public sealed class RabbitMqGradedEventSubscriber(
     IConfiguration configuration,
     NotificationStore store,
+    IHubContext<SubmissionHub> hubContext,
     ILogger<RabbitMqGradedEventSubscriber> logger) : BackgroundService
 {
     private readonly string _hostName = configuration["RabbitMq:HostName"] ?? "localhost";
@@ -97,13 +112,22 @@ public sealed class RabbitMqGradedEventSubscriber(
                 return;
             }
 
-            store.Save(gradedEvent);
-            logger.LogInformation(
-                "{Tag} Nhan event submission.graded: submission {SubmissionId} score={Score} -> da luu",
-                StudentInfo.Tag, gradedEvent.SubmissionId, gradedEvent.Score);
+                       store.Save(gradedEvent);
 
-            await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false,
-                cancellationToken: stoppingToken);
+            var notification = new SubmissionNotification(
+                gradedEvent.SubmissionId,
+                gradedEvent.StudentId,
+                gradedEvent.Score,
+                gradedEvent.Status,
+                gradedEvent.GradedAt);
+
+            await hubContext.Clients
+                .Group(SubmissionGroups.ForSubmission(gradedEvent.SubmissionId))
+                .SendAsync("SubmissionGraded", notification, stoppingToken);
+
+            logger.LogInformation(
+                "{Tag} Nhan event submission.graded: submission {SubmissionId} score={Score} -> da gui SignalR",
+                StudentInfo.Tag, gradedEvent.SubmissionId, gradedEvent.Score);
         };
 
         await channel.BasicConsumeAsync(
