@@ -30,8 +30,8 @@
 | Ảnh | Bước | Nội dung kiểm tra | Trạng thái |
 | --- | --- | --- | --- |
 | B1 | B0 – RabbitMQ | Node `rabbit@rmq-dtc245200428` tại Overview (góc phải & bảng Nodes) và terminal khởi động broker | ![B1](anh/B1.png) |
-| B2 | P6 – PubSubDemo | 4 terminal: publisher phát 5, `order.*` nhận 3, `user.*` nhận 2, `#` nhận 5 | Chờ cập nhật |
-| B3 | P6 – Bindings | `Exchanges -> demo.events -> Bindings` đủ 3 dòng | Chờ cập nhật |
+| B2 | P6 – PubSubDemo | 4 terminal: publisher phát 5 (`EVT-0428-31e887`, `d93d48`, `536783`, `b254c0`, `6a2b1f`), `order.*` nhận 3, `user.*` nhận 2, `#` nhận 5 | ![B2](anh/B2.png) |
+| B3 | P6 – Bindings | `Exchanges -> demo.events -> Bindings` đủ 3 dòng (`#`, `order.*`, `user.*`), góc phải `Cluster rabbit@rmq-dtc245200428` | ![B3](anh/B3.png) |
 | B4 | E8 – EduSubmit 7.3 | 4 terminal: API, Notification, Worker, Client nhận SignalR bài `42801` | Chờ cập nhật |
 | B5 | E8 – Connections | `Grading.Worker-dtc245200428`, `Notification.Api-dtc245200428`, `rabbit@rmq-dtc245200428` | Chờ cập nhật |
 | B6 | E9 – `requests.http` | Ca 5 trả `200 Graded`, đúng `submissionId`, `studentId`, `score` | Chờ cập nhật |
@@ -46,10 +46,10 @@
 
 | Mã | Thao tác | Dự đoán trước khi chạy | Kết quả thực tế | Giải thích | Ảnh |
 | --- | --- | --- | --- | --- | --- |
-| PT1 | Thêm subscriber `order.#`, phát `order.created.v2` | *Sẽ ghi trước khi chạy ở P7* | - | - | - |
+| PT1 | Thêm subscriber `order.#`, phát `order.created.v2` | Dự đoán: `order.*` không nhận vì khóa có 3 từ còn `*` chỉ khớp đúng 1 từ; `order.#` và `#` đều nhận vì `#` khớp 0 hoặc nhiều từ. | - | - | - |
 | PT2 | Tắt `Notification.Api`, nộp 2 bài, chờ worker chấm, bật lại | *Sẽ ghi trước khi chạy ở PT2* | - | - | - |
 | PT3 | Sửa tạm `routingKey` worker thành `"submission.grade"`, chạy client | *Sẽ ghi trước khi chạy ở PT3* | - | - | - |
-| PT4 | Chạy `-- dup` khi có và không có khối `TryAdd` | *Sẽ ghi trước khi chạy ở P7* | - | - | - |
+| PT4 | Chạy `-- dup` khi có và không có khối `TryAdd` | Dự đoán: khi có `TryAdd`, tin lần 1 được xử lý và tin lần 2 trùng `EventId` bị bỏ qua (`Bo qua trung lap`) nhưng vẫn ACK; khi comment khối `TryAdd`, cả 2 tin trùng `EventId` đều bị xử lý. | - | - | - |
 
 ## Ba câu giải thích
 
