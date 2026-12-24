@@ -26,3 +26,12 @@
 * **Minh chứng Bước 0 (`B1`):**
   ![B1a - PowerShell bật RabbitMQ mang hostname rmq-dtc245200483](anh/B1a.jpg)
   ![B1b - RabbitMQ Management Overview hiện rabbit@rmq-dtc245200483](anh/B1b.png)
+
+---
+
+## PHẦN 2: `PubSubDemo` — MỘT BÊN PHÁT, NHIỀU BÊN NHẬN
+
+### Bước 1: Tạo solution `PubSubDemo` và 3 project
+* **Thao tác:** Tạo solution `PubSubDemo.slnx` gồm 3 project (`EventContracts`, `EventPublisher`, `EventSubscriber`), thêm project reference từ `EventPublisher` và `EventSubscriber` tới `EventContracts`, cài `RabbitMQ.Client` (`7.2.2`), tạo `.gitignore`, xóa `Class1.cs` mẫu và chạy `dotnet build`.
+* **Minh chứng:**
+  ![P1 - Tạo solution PubSubDemo và 3 project](anh/P1-tao-solution-pubsubdemo.jpg)
