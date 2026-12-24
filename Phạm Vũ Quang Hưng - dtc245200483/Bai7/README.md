@@ -182,6 +182,33 @@
 
 ---
 
+### Bước 7: `Notification.Api` thêm SignalR hub (`E7-1` – `E7-3`)
+* **Thao tác:** Cập nhật `src/Notification.Api/Program.cs` thêm `AddSignalR()`, `MapHub<SubmissionHub>("/hubs/submissions")` (nhóm `submission:{submissionId}` qua `WatchSubmission(int submissionId)`) và dùng `IHubContext<SubmissionHub>` gửi thông báo `"SubmissionGraded"` tới đúng nhóm đang theo dõi bài nộp. Kiểm tra hub sẵn sàng bằng Ca 9 (`negotiate`).
+* **Minh chứng:**
+  ![E7a - Code Notification.Api tích hợp SignalR](anh/E7-notification-signalr-code.jpg)
+  ![E7b - Ca 9 SignalR negotiate trả 200 OK](anh/E7-ca9-negotiate.png)
+
+---
+
+### Bước 8: Máy khách `Submission.RealtimeClient` nộp bài và nhận kết quả qua SignalR (`E8-1` – `E8-3`, `B4`, `B5`)
+* **Thao tác:** Cập nhật `src/Submission.RealtimeClient/Program.cs` kết nối SignalR tới `http://localhost:5300/hubs/submissions`, đăng ký nhận `"SubmissionGraded"`, gọi `POST /api/submissions` tới `5200` (`202 Accepted`), gọi `WatchSubmission(accepted.SubmissionId)` và chờ tối đa 15 giây (`Task.WhenAny`).
+* **Kết quả (`B4`, `B5`):**
+  * Cả 4 cửa sổ chạy đồng thời xử lý bài `48301`: `Submission.Api` nhận bài → `Grading.Worker` chấm `score=8` và phát `submission.graded` → `Notification.Api` đẩy SignalR nhóm `submission:48301` → `Submission.RealtimeClient` in `[dtc245200483] SignalR: submission 48301 da cham xong, score=8`.
+  * Tab `Connections` trên `http://localhost:15672` hiển thị đủ `Grading.Worker-dtc245200483`, `Notification.Api-dtc245200483` và cluster `rabbit@rmq-dtc245200483`.
+* **Minh chứng (`B4`, `B5`):**
+  ![B4 - 4 cửa sổ Submission.Api, Notification.Api, Grading.Worker và Submission.RealtimeClient](anh/B4.png)
+  ![B5 - Tab Connections trên RabbitMQ Management hiện Grading.Worker và Notification.Api](anh/B5.png)
+
+---
+
+### Bước 9: Chạy đủ 8 ca trong `requests.http` (`B6`)
+* **Thao tác:** Chạy đủ các ca trong `EventDrivenNotificationSystem/requests.http` khi 3 máy chủ đang chạy.
+* **Minh chứng (`B6`):**
+  ![B6 - requests.http phản hồi ca 5 (200 Graded) cho 48307](anh/B6-requests-ca5-48307-graded.jpg)
+  ![E9 - Ca 4 GET Submission.Api 48307 vẫn là Processing](anh/E9-ca4-48307-processing.jpg)
+
+---
+
 ## PHẦN 4: PHÁ THỬ `PubSubDemo` (`PT1`, `PT4`)
 
 *(Các ca `PT2`, `PT3` thuộc Phần 3 `EventDrivenNotificationSystem` sẽ bổ sung sau khi hoàn thành Phần 3).*
