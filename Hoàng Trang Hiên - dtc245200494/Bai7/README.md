@@ -51,6 +51,8 @@
 | `P3-1` | `dotnet run --project src/EventPublisher` | In `Da khai bao exchange demo.events (topic)` | `[dtc245200494] Da khai bao exchange demo.events (topic). Nhan Enter de thoat...` | ĐẠT |
 | `P3-2` | Trang quản trị, tab Exchanges | `demo.events`, Type `topic`, Features `D` (durable) | `demo.events`, `type=topic`, `durable=true` | ĐẠT |
 
+![P3](anh/P3.jpg)
+
 - **B2 (`anh/B2.png`):** PubSubDemo – 4 cửa sổ (3 subscriber `order.*`, `user.*`, `#` nhận 3 / 2 / 5 và publisher).
 - **B3 (`anh/B3.png`):** Trang quản trị RabbitMQ cho PubSubDemo.
 - **B4 (`anh/B4.png`):** EduSubmit 7.3 – 4 cửa sổ chạy end-to-end qua SignalR.
