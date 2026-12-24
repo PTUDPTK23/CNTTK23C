@@ -84,8 +84,10 @@
 | `P6-4` | Cùng `EventId` giữa các subscriber | Cùng một sự kiện có cùng `EventId` ở `order.*` và `#` | `EVT-0494-945400` có ở cả `order.*` và `#` (exchange nhân bản) | ĐẠT |
 | `P6-5` | Exchanges → `demo.events` → Bindings | 3 dòng: `#`, `order.*`, `user.*` | Đủ 3 dòng `demo.subscriber.hash`, `demo.subscriber.order.star`, `demo.subscriber.user.star` | ĐẠT |
 
-- **B2 (`anh/B2.png`):** PubSubDemo – 4 cửa sổ (3 subscriber `order.*`, `user.*`, `#` nhận 3 / 2 / 5 và publisher).
-- **B3 (`anh/B3.png`):** Trang quản trị RabbitMQ cho PubSubDemo.
+#### B2 – 4 cửa sổ PubSubDemo (`order.*` nhận 3, `user.*` nhận 2, `#` nhận 5, publisher phát 5)
+![B2](anh/B2.png)
+#### B3 – Trang quản trị RabbitMQ (`demo.events` → 3 bindings `#`, `order.*`, `user.*`)
+![B3](anh/B3.png)
 - **B4 (`anh/B4.png`):** EduSubmit 7.3 – 4 cửa sổ chạy end-to-end qua SignalR.
 - **B5 (`anh/B5.png`):** Trang quản trị RabbitMQ cho EduSubmit 7.3.
 - **B6 (`anh/B6.png`):** VS Code `requests.http` và phản hồi ca 5 (`200`, `"status": "Graded"`).
