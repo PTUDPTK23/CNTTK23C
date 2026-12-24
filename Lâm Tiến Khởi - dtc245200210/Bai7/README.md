@@ -1,0 +1,41 @@
+# Bài 7 – Event-driven và pub/sub với RabbitMQ
+
+**Họ tên:** Lâm Tiến Khởi – **MSSV:** DTC245200210 – **Lớp:** CNTT K23C
+**Môn:** Phát triển ứng dụng phân tán – GV: TS. Dương Thu Mây
+
+## 1. Môi trường thực hiện
+
+- Windows 11, PowerShell 5.1, Windows Terminal, Microsoft Edge, VS Code + extension **REST Client**.
+- .NET SDK 10.0.115 (cùng các bản 10.0.201, 10.0.404), C#.
+- Docker Desktop + RabbitMQ `rabbitmq:3-management` (RabbitMQ 3.13.7), container `edusubmit-rabbitmq`, hostname `rmq-dtc245200210`, cổng 5672 và 15672.
+- Thư viện: `RabbitMQ.Client` 7.2.2 (Publisher, Subscriber, Submission.Api, Grading.Worker, Notification.Api, Analytics.Worker) và `Microsoft.AspNetCore.SignalR.Client` 10.0.15 (Submission.RealtimeClient).
+- Cổng HTTP: Submission.Api `http://localhost:5200`, Notification.Api `http://localhost:5300`.
+
+## 2. Cấu trúc thư mục
+
+```text
+Bai7/
+├── PubSubDemo/                     (Phần 2 – PI 7.2)
+│   ├── PubSubDemo.slnx
+│   └── src/{EventContracts, EventPublisher, EventSubscriber}
+├── EventDrivenNotificationSystem/  (Phần 3 + BT1 – PI 7.3)
+│   ├── EventDrivenNotificationSystem.slnx
+│   ├── requests.http
+│   └── src/{EduSubmit.Contracts, Submission.Api, Grading.Worker,
+│            Notification.Api, Submission.RealtimeClient, Analytics.Worker}
+├── anh/                            (ảnh minh chứng, mỗi ảnh ≤ 1 MB)
+└── README.md
+```
+
+## 3. Bước 0 – Bật RabbitMQ mang MSSV (`rmq-dtc245200210`)
+
+```powershell
+docker run --name edusubmit-rabbitmq --hostname rmq-dtc245200210 --rm `
+  -p 127.0.0.1:5672:5672 -p 127.0.0.1:15672:15672 rabbitmq:3-management
+```
+
+Trang quản trị: <http://localhost:15672> (guest / guest).
+
+![B1](anh/B1.png)
+
+*Chưa cập nhật đầy đủ – README sẽ được bổ sung dần theo từng bước.*
