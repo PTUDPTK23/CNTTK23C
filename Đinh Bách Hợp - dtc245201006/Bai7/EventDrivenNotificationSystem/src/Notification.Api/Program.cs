@@ -112,7 +112,7 @@ public sealed class RabbitMqGradedEventSubscriber(
                 return;
             }
 
-                       store.Save(gradedEvent);
+            store.Save(gradedEvent);
 
             var notification = new SubmissionNotification(
                 gradedEvent.SubmissionId,
@@ -126,8 +126,11 @@ public sealed class RabbitMqGradedEventSubscriber(
                 .SendAsync("SubmissionGraded", notification, stoppingToken);
 
             logger.LogInformation(
-                "{Tag} Nhan event submission.graded: submission {SubmissionId} score={Score} -> da gui SignalR",
-                StudentInfo.Tag, gradedEvent.SubmissionId, gradedEvent.Score);
+                "{Tag} Nhan event submission.graded: submission {SubmissionId} score={Score} -> da gui SignalR nhom submission:{SubmissionId}",
+                StudentInfo.Tag, gradedEvent.SubmissionId, gradedEvent.Score, gradedEvent.SubmissionId);
+
+            // Luu + day xong moi ack
+            await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false, cancellationToken: stoppingToken);
         };
 
         await channel.BasicConsumeAsync(
