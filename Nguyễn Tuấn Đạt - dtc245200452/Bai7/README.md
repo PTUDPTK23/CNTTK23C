@@ -39,8 +39,8 @@ docker run --name edusubmit-rabbitmq --hostname rmq-dtc245200452 --rm -p 5672:56
 | `anh/B1.png` | PowerShell/Terminal chạy `docker run ... --hostname rmq-dtc245200452` + Overview có `rabbit@rmq-dtc245200452` | Đã hoàn thành (`P0-1`, `P0-2` đạt) |
 | `anh/B2.png` | 4 cửa sổ `PubSubDemo`: publisher + `order.*` (3) + `user.*` (2) + `#` (5) | Đã chụp (`EVT-0452-...`, `P6-1`..`P6-4` đạt) |
 | `anh/B3.png` | Exchanges → `demo.events` → bảng Bindings 3 dòng + `rabbit@rmq-dtc245200452` | Đã chụp (`P6-5` đạt) |
-| `anh/B4.png` | 4 cửa sổ `EduSubmit 7.3` in `SignalR: submission ... da cham xong` | Chưa thực hiện |
-| `anh/B5.png` | Tab Connections có `Grading.Worker-dtc245200452` và `Notification.Api-dtc245200452` | Chưa thực hiện |
+| `anh/B4.png` | 4 cửa sổ `EduSubmit 7.3` in `SignalR: submission ... da cham xong` | Đã chụp (`45201`, `score=8`, `E8-1`..`E8-2` đạt) |
+| `anh/B5.png` | Tab Connections có `Grading.Worker-dtc245200452` và `Notification.Api-dtc245200452` | Đã chụp (`E8-3` đạt) |
 | `anh/B6.png` | VS Code `requests.http` bên trái + phản hồi ca 5 (`200`, `"status":"Graded"`) bên phải | Chưa thực hiện |
 
 ---
