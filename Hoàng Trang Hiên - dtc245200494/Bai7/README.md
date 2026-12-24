@@ -16,10 +16,25 @@
 
 ---
 
-## 2. Ảnh minh chứng (B1 – B7)
+## 2. Ảnh minh chứng (B1 – B7) & Nhật ký kiểm thử
 
-### B1 – Bước 0: Kiểm tra máy và bật RabbitMQ mang MSSV (`rabbit@rmq-dtc245200494`)
+### Bước 0 – Kiểm tra máy và bật RabbitMQ mang MSSV (`B1.png`)
+
+| Mã ca | Kiểm tra | Mong đợi | Thực tế | Kết quả |
+| :---: | :--- | :--- | :--- | :---: |
+| `P0-1` | Trang Overview, góc phải trên | `rabbit@rmq-dtc245200494` | `rabbit@rmq-dtc245200494` | ĐẠT |
+| `P0-2` | Tab Exchanges | Chỉ có các exchange mặc định `amq.*` và `(AMQP default)` | 7 exchange mặc định | ĐẠT |
+
 ![B1](anh/B1.png)
+
+### Phần 2 – Bước 1: Tạo solution `PubSubDemo` và 3 project (`P1.png`)
+
+| Mã ca | Kiểm tra | Mong đợi | Thực tế | Kết quả |
+| :---: | :--- | :--- | :--- | :---: |
+| `P1-1` | `dotnet build` | `0 Error(s)` | `0 Warning(s) 0 Error(s)` | ĐẠT |
+| `P1-2` | Mở `PubSubDemo.slnx` | 3 dòng `<Project Path=...>` | Đúng 3 dòng (`EventContracts`, `EventPublisher`, `EventSubscriber`) | ĐẠT |
+
+![P1](anh/P1.png)
 
 - **B2 (`anh/B2.png`):** PubSubDemo – 4 cửa sổ (3 subscriber `order.*`, `user.*`, `#` nhận 3 / 2 / 5 và publisher).
 - **B3 (`anh/B3.png`):** Trang quản trị RabbitMQ cho PubSubDemo.
