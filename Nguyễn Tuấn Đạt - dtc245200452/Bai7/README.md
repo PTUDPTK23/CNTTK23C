@@ -12,7 +12,7 @@
 ```text
 Bai7/
 ├── PubSubDemo/                       # Phần 2: topic exchange demo.events (order.*, user.*, #)
-├── EventDrivenNotificationSystem/    # Phần 3: EduSubmit 7.3 (chưa khởi tạo)
+├── EventDrivenNotificationSystem/    # Phần 3: EduSubmit 7.3 (5 project + requests.http)
 ├── anh/                              # Ảnh minh chứng: B1..B6 (+ B7), PT1, PT2a/b, PT3, PT4a/b
 └── README.md
 ```
@@ -41,7 +41,7 @@ docker run --name edusubmit-rabbitmq --hostname rmq-dtc245200452 --rm -p 5672:56
 | `anh/B3.png` | Exchanges → `demo.events` → bảng Bindings 3 dòng + `rabbit@rmq-dtc245200452` | Đã chụp (`P6-5` đạt) |
 | `anh/B4.png` | 4 cửa sổ `EduSubmit 7.3` in `SignalR: submission ... da cham xong` | Đã chụp (`45201`, `score=8`, `E8-1`..`E8-2` đạt) |
 | `anh/B5.png` | Tab Connections có `Grading.Worker-dtc245200452` và `Notification.Api-dtc245200452` | Đã chụp (`E8-3` đạt) |
-| `anh/B6.png` | VS Code `requests.http` bên trái + phản hồi ca 5 (`200`, `"status":"Graded"`) bên phải | Chưa thực hiện |
+| `anh/B6.png` | VS Code `requests.http` bên trái + phản hồi ca 5 (`200`, `"status":"Graded"`) bên phải | Đã chụp (`45201`, `score=8`, 8/8 ca đạt) |
 
 ---
 
