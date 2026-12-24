@@ -55,12 +55,13 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
         return;
     }
 
-    if (!processedIds.TryAdd(evt.EventId, 0))
-    {
+  
+     if (!processedIds.TryAdd(evt.EventId, 0))
+     {
         Console.WriteLine($"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Bo qua trung lap: {evt.EventId}");
-        await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false);
-        return;
-    }
+         await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false);
+         return;
+     }
 
     Console.WriteLine($"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Nhan: {evt.EventId} [{eventArgs.RoutingKey}] v{evt.Version} - {evt.Message}");
     await Task.Delay(TimeSpan.FromMilliseconds(500));
