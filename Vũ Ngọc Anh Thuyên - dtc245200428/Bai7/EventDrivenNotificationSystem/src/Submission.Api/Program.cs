@@ -123,7 +123,23 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
             arguments: null,
             cancellationToken: cancellationToken);
 
-        // BT1: phat submission.received truoc de job khong bi cham xong truoc khi client nhan 202
+        // 1. Day job cham bai vao hang doi cong viec TRUOC (dung yeu cau BT1 trang 38)
+        var jobBody = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(job));
+        var jobProps = new BasicProperties
+        {
+            ContentType = "application/json",
+            MessageId = job.SubmissionId.ToString(CultureInfo.InvariantCulture),
+            Persistent = true
+        };
+        await channel.BasicPublishAsync(
+            exchange: string.Empty,
+            routingKey: MessagingNames.GradingQueue,
+            mandatory: false,
+            basicProperties: jobProps,
+            body: jobBody,
+            cancellationToken: cancellationToken);
+
+        // 2. Sau khi day job thanh cong, phat su kien submission.received tren cung ket noi de tranh tre 202
         var eventBody = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(receivedEvent));
         var eventProps = new BasicProperties
         {
@@ -138,21 +154,6 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
             mandatory: false,
             basicProperties: eventProps,
             body: eventBody,
-            cancellationToken: cancellationToken);
-
-        var jobBody = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(job));
-        var jobProps = new BasicProperties
-        {
-            ContentType = "application/json",
-            MessageId = job.SubmissionId.ToString(CultureInfo.InvariantCulture),
-            Persistent = true
-        };
-        await channel.BasicPublishAsync(
-            exchange: string.Empty,
-            routingKey: MessagingNames.GradingQueue,
-            mandatory: false,
-            basicProperties: jobProps,
-            body: jobBody,
             cancellationToken: cancellationToken);
     }
 }

@@ -59,7 +59,7 @@
 | B6 | E9 – `requests.http` | Ca 5 trả `200 Graded`, `submissionId: 42801`, `studentId: "dtc245200428"`, `score: 8` | ![B6](anh/B6.png) |
 | B6-phụ | E9 – Ca 4 (`Processing`) | `GET :5200/api/submissions/42801` vẫn trả `200 Processing` sau khi đã chấm | ![B6-phu](anh/B6-phu.png) |
 | CD1 | Chạy đúng sau PT | Chạy lại luồng EduSubmit đầy đủ sau khi khôi phục phá thử: bài `42801` (`15:49:15 -> 15:49:17`, `score=8`) | ![CD1](anh/CD1.png) |
-| B7 | BT1 – `Analytics.Worker` (cộng điểm) | Code `Analytics.Worker` đã hoàn thành, build 0 lỗi, đã kiểm chứng 3 binding và luồng SignalR bài `42802` (`16:00:19 -> 16:00:21`, `score=8`). *Chưa có ảnh `B7.png` vì màn hình Windows tự khóa (`LogonUI`) khi chụp lại; cần mở khóa máy, chạy BT1 và chụp `Win + Shift + S` nếu muốn bổ sung.* | Chưa chụp (màn hình khóa) |
+| B7 | BT1 – `Analytics.Worker` (cộng điểm) | Nghe `submission.received` (`da nhan 1 bai, da cham 0 bai`, `16:13:34`) và `submission.graded` (`da nhan 1 bai, da cham 1 bai`, `16:13:36`, `Score: 8`) cho cùng bài `42801`, có `[dtc245200428]`, đồng thời `RealtimeClient` nhận đúng SignalR `score=8` | ![B7](anh/B7.png) |
 
 ## Bảng kiểm thử `requests.http` (E9)
 
@@ -93,7 +93,7 @@
 - **P7-2 (`-- v2`):** subscriber cũ không có trường `Priority` vẫn giải mã được `EVT-0428-9daf89` (`v2.0`) và bỏ qua trường lạ mà không lỗi (thấy ngay trong `PT4a.png`).
 - **P7-3 (trùng queue `exclusive`):** mở cửa sổ `order.*` thứ hai khi cửa sổ đầu đang chạy → sập với lỗi `405 RESOURCE_LOCKED - cannot obtain exclusive access to locked queue 'demo.subscriber.order.star'`.
 - **E6 (bất đồng bộ):** nộp bài `42804`, gọi ngay `GET /api/submissions/42804/notifications` nhận `404 Not Found`; đợi 3,5 giây gọi lại nhận `200 OK` (`score=8, status="Graded"`), trong khi `GET :5200/api/submissions/42804` vẫn trả `200 Processing`.
-- **BT1 (`Analytics.Worker`):** phát hiện và sửa race condition trong `Submission.Api`: ban đầu mở 2 kết nối RabbitMQ liên tiếp (job trước, `submission.received` sau) làm `POST /api/submissions` trễ ~2 giây khiến client lỡ thông báo SignalR. Đã gộp vào `PublishJobAndReceivedAsync` (một kết nối, phát `submission.received` trước rồi đẩy job), không sửa `Grading.Worker` hay `Notification.Api`. Kiểm tra lại bài `42802` lúc `16:00:19 -> 16:00:21`: SignalR nhận đúng `score=8` sau 2 giây.
+- **BT1 (`Analytics.Worker`):** phát hiện và sửa race condition trong `Submission.Api`: ban đầu mở 2 kết nối RabbitMQ liên tiếp làm `POST /api/submissions` trễ ~2 giây khiến client lỡ thông báo SignalR. Đã gộp vào `PublishJobAndReceivedAsync` (một kết nối duy nhất: **đẩy job vào `edusubmit.grading.jobs` trước rồi mới phát `submission.received`**, đúng thứ tự hướng dẫn trang 38), không sửa `Grading.Worker` hay `Notification.Api`. Kết quả thực tế trong `B7.png` với bài `42801`: `Analytics.Worker` nhận `submission.received` (`da nhan 1 bai, da cham 0 bai`, `16:13:34`) và `submission.graded` (`da nhan 1 bai, da cham 1 bai`, `16:13:36`, `Score: 8`); `RealtimeClient` nhận SignalR `score=8` lúc `16:13:36`.
 
 ## Trả lời 3 câu hỏi giải thích
 
