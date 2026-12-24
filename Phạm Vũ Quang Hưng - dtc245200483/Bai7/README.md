@@ -154,6 +154,18 @@
 
 ---
 
+### Bước 5: `Grading.Worker` phát sự kiện `submission.graded` (`E5-1` – `E5-4`)
+* **Thao tác:** Cập nhật `src/Grading.Worker/Program.cs` khai báo topic exchange `edusubmit.submission.events` (`durable: true`), phát `SubmissionGradedEvent` (trước khi `BasicAckAsync`) với routing key `submission.graded`.
+* **Kết quả:** Tab Exchanges xuất hiện `edusubmit.submission.events` (`topic`, `durable`), mục Bindings trống do chưa có dịch vụ đăng ký nhận, Tab Queues chỉ có `edusubmit.grading.jobs`.
+* **Minh chứng:**
+  ![E5a - Cập nhật Grading.Worker phát sự kiện](anh/E5-worker-code.jpg)
+  ![E5b - Chạy Grading.Worker lắng nghe và phát sự kiện](anh/E5-worker-chay.png)
+  ![E5c - Tab Exchanges hiện edusubmit.submission.events](anh/E5-exchanges.png)
+  ![E5d - Exchange edusubmit.submission.events chưa có binding](anh/E5-exchange-bindings-rong.png)
+  ![E5e - Tab Queues chỉ có edusubmit.grading.jobs](anh/E5-queues.png)
+
+---
+
 ## PHẦN 4: PHÁ THỬ `PubSubDemo` (`PT1`, `PT4`)
 
 *(Các ca `PT2`, `PT3` thuộc Phần 3 `EventDrivenNotificationSystem` sẽ bổ sung sau khi hoàn thành Phần 3).*
