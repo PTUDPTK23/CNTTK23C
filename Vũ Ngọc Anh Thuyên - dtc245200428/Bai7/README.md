@@ -36,7 +36,7 @@
 | B5 | E8 – Connections | `Grading.Worker-dtc245200428`, `Notification.Api-dtc245200428`, `Cluster rabbit@rmq-dtc245200428` | ![B5](anh/B5.png) |
 | B6 | E9 – `requests.http` | Ca 5 trả `200 Graded`, `submissionId: 42801`, `studentId: "dtc245200428"`, `score: 8` | ![B6](anh/B6.png) |
 | B6-phụ | E9 – Ca 4 (`Processing`) | `GET :5200/api/submissions/42801` vẫn trả `200 Processing` sau khi đã chấm | ![B6-phu](anh/B6-phu.png) |
-| CD1 | Chạy đúng sau PT | Chạy lại luồng EduSubmit đầy đủ sau khi khôi phục phá thử | Chờ cập nhật |
+| CD1 | Chạy đúng sau PT | Chạy lại luồng EduSubmit đầy đủ sau khi khôi phục phá thử: bài `42801` (`15:49:15 -> 15:49:17`, `score=8`) | ![CD1](anh/CD1.png) |
 | B7 | BT1 – Analytics.Worker | Nghe `submission.received` và `submission.graded` (cộng điểm) | Chờ cập nhật |
 
 ## Bảng kiểm thử `requests.http` (E9)
