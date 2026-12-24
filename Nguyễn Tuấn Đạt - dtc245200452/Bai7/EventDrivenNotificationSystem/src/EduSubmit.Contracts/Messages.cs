@@ -5,9 +5,11 @@ public static class MessagingNames
     public const string GradingQueue = "edusubmit.grading.jobs";
 
     public const string SubmissionEventsExchange = "edusubmit.submission.events";
+    public const string SubmissionReceivedRoutingKey = "submission.received";
     public const string SubmissionGradedRoutingKey = "submission.graded";
 
     public const string NotificationQueue = "edusubmit.notifications.submission-graded";
+    public const string AnalyticsQueue = "edusubmit.analytics.submission-events";
 }
 
 public sealed record SubmitAssignmentRequest(
@@ -21,6 +23,12 @@ public sealed record GradingJobMessage(
     string StudentId,
     string AnswerText,
     DateTimeOffset SubmittedAt);
+
+public sealed record SubmissionReceivedEvent(
+    int SubmissionId,
+    int AssignmentId,
+    string StudentId,
+    DateTimeOffset ReceivedAt);
 
 public sealed record SubmissionGradedEvent(
     int SubmissionId,

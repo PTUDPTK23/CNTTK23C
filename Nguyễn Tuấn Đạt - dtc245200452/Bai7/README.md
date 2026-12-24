@@ -40,7 +40,7 @@ docker run --name edusubmit-rabbitmq --hostname rmq-dtc245200452 --rm -p 5672:56
 | `anh/B4.png` | 4 cửa sổ `EduSubmit 7.3` in `SignalR: submission 45201 da cham xong, score=8` | Đã chụp (`E8-1`..`E8-2` đạt) |
 | `anh/B5.png` | Tab Connections có `Grading.Worker-dtc245200452` và `Notification.Api-dtc245200452` | Đã chụp (`E8-3` đạt) |
 | `anh/B6.png` | VS Code `requests.http` bên trái + phản hồi ca 5 (`200`, `"status":"Graded"`) bên phải | Đã chụp (`45201`, `score=8`, 8/8 ca đạt) |
-| `anh/B7.png` | `Analytics.Worker` in đủ `submission.received` + `submission.graded` (BT1 cộng điểm) | Sắp thực hiện |
+| `anh/B7.png` | `Analytics.Worker` in đủ `submission.received` + `submission.graded` (BT1 cộng điểm) | Đã chụp (`45201`, `1 bài nhận / 1 bài chấm`) |
 
 ---
 
@@ -61,3 +61,13 @@ docker run --name edusubmit-rabbitmq --hostname rmq-dtc245200452 --rm -p 5672:56
   - Vì `Grading.Worker` chỉ phát sự kiện `submission.graded` lên exchange `edusubmit.submission.events` và không gọi ngược lại `Submission.Api`. Trong Bài 7, mới chỉ có `Notification.Api` đăng ký nghe sự kiện đó.
 - **Làm thế nào để `Submission.Api` tự đổi trạng thái `Processing -> Graded` mà không để worker gọi HTTP về API?**
   - `Submission.Api` tự đăng ký làm **một subscriber nữa** trên cùng exchange `edusubmit.submission.events`: tạo một **hàng đợi bền riêng** (ví dụ `edusubmit.submissions.submission-graded`), bind theo `submission.graded`, chạy một `BackgroundService` nghe hàng đợi đó và cập nhật `SubmissionStore` (hoặc CSDL dùng chung) từ `Processing` sang `Graded`. Nhờ vậy kiến trúc vẫn giữ nguyên tính tách rời (*decoupled*) hướng sự kiện: worker vẫn không cần biết `Submission.Api` tồn tại.
+
+---
+
+## 6. Phần 5 – Bài tập mở rộng (BT1 & BT3)
+
+### BT1 – `Analytics.Worker` (dịch vụ thứ ba đếm bài nhận và bài chấm)
+- `EduSubmit.Contracts/Messages.cs` bổ sung `SubmissionReceivedRoutingKey` (`"submission.received"`), `AnalyticsQueue` (`"edusubmit.analytics.submission-events"`) và `SubmissionReceivedEvent`.
+- `Submission.Api` phát thêm `submission.received` lên exchange `edusubmit.submission.events` mà không biết ai sẽ nhận.
+- `Analytics.Worker` khai báo hàng đợi bền riêng `edusubmit.analytics.submission-events`, bind cả `submission.received` và `submission.graded`, không chỉnh sửa `Grading.Worker` và `Notification.Api`.
+- Kết quả chạy thật (`![B7](anh/B7.png)`): `submission.received` tăng bộ đếm `da nhan 1 bai, da cham 0 bai` → `submission.graded` tăng bộ đếm `da nhan 1 bai, da cham 1 bai`.
