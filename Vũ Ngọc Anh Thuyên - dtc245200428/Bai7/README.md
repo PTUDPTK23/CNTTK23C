@@ -46,7 +46,7 @@
 
 | Mã | Thao tác | Dự đoán trước khi chạy | Kết quả thực tế | Giải thích | Ảnh |
 | --- | --- | --- | --- | --- | --- |
-| PT1 | Thêm subscriber `order.#`, phát `order.created.v2` | Dự đoán: `order.*` không nhận vì khóa có 3 từ còn `*` chỉ khớp đúng 1 từ; `order.#` và `#` đều nhận vì `#` khớp 0 hoặc nhiều từ. | - | - | - |
+| PT1 | Thêm subscriber `order.#`, phát `order.created.v2` | Dự đoán: `order.*` không nhận vì khóa có 3 từ còn `*` chỉ khớp đúng 1 từ; `order.#` và `#` đều nhận vì `#` khớp 0 hoặc nhiều từ. | Publisher phát `EVT-0428-3b1452` (`key=order.created.v2`, 164 byte) lúc `15:12:59`. `order.*` không nhận; `order.#` và `#` đều nhận cùng `EVT-0428-3b1452` lúc `15:13:00`. | `order.created.v2` có 3 từ ngăn bởi dấu chấm (`order`, `created`, `v2`). Ký tự `*` chỉ khớp đúng **1 từ** nên `order.*` chỉ nhận khóa 2 cấp và bỏ lỡ sự kiện âm thầm; `#` khớp **0 hoặc nhiều từ** nên cả `order.#` và `#` đều nhận bản sao. | ![PT1](anh/PT1.png) |
 | PT2 | Tắt `Notification.Api`, nộp 2 bài, chờ worker chấm, bật lại | *Sẽ ghi trước khi chạy ở PT2* | - | - | - |
 | PT3 | Sửa tạm `routingKey` worker thành `"submission.grade"`, chạy client | *Sẽ ghi trước khi chạy ở PT3* | - | - | - |
 | PT4 | Chạy `-- dup` khi có và không có khối `TryAdd` | Dự đoán: khi có `TryAdd`, tin lần 1 được xử lý và tin lần 2 trùng `EventId` bị bỏ qua (`Bo qua trung lap`) nhưng vẫn ACK; khi comment khối `TryAdd`, cả 2 tin trùng `EventId` đều bị xử lý. | PT4a (có `TryAdd`): phát 2 lần `EVT-0428-8b5fe4` lúc `15:09:52`, subscriber nhận 1 lần và in `Bo qua trung lap: EVT-0428-8b5fe4` lúc `15:09:53`. *Chờ PT4b.* | *Sẽ hoàn thiện sau PT4b.* | ![PT4a](anh/PT4a.png) |
