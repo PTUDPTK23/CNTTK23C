@@ -1,0 +1,63 @@
+﻿### Ca 1: Nop bai hop le (ky vong 202 Accepted)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200137",
+  "answerText": "Bai lam hop le",
+  "priority": 3
+}
+
+### Ca 2: Priority ngoai pham vi (ky vong 400 Bad Request)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200137",
+  "answerText": "Sai priority",
+  "priority": 9
+}
+
+### Ca 3: Thieu answerText (ky vong 400 Bad Request)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200137",
+  "priority": 2
+}
+
+### Ca 4: Thieu studentId (ky vong 400 Bad Request)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "answerText": "Thieu MSSV",
+  "priority": 1
+}
+
+### Ca 5: Priority bien duoi (ky vong 202 Accepted)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200137",
+  "answerText": "Uu tien thap nhat",
+  "priority": 1
+}
+
+### Ca 6: Gui khi broker dung (ky vong 500 hoac loi ket noi)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200137",
+  "answerText": "Test broker down",
+  "priority": 5
+}
