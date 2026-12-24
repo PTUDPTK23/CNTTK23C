@@ -36,6 +36,21 @@
 
 ![P1](anh/P1.png)
 
+### Phần 2 – Bước 2: Hợp đồng sự kiện và MSSV (`StudentInfo.cs`, `EventContracts.cs`)
+
+| Mã ca | Kiểm tra | Mong đợi | Thực tế | Kết quả |
+| :---: | :--- | :--- | :--- | :---: |
+| `P2-1` | Chạy `EventPublisher` | 3 dòng, đầu dòng là MSSV của em | `[dtc245200494] Exchange se dung: demo.events` | ĐẠT |
+| `P2-2` | Số routing key | `5` | `[dtc245200494] So routing key: 5` | ĐẠT |
+| `P2-3` | Mã sự kiện | Có 4 số cuối MSSV (`0494`), 6 ký tự sau đổi mỗi lần chạy | `EVT-0494-2deb60`, `EVT-0494-e52808` | ĐẠT |
+
+### Phần 2 – Bước 3: Publisher kết nối RabbitMQ và khai báo exchange
+
+| Mã ca | Kiểm tra | Mong đợi | Thực tế | Kết quả |
+| :---: | :--- | :--- | :--- | :---: |
+| `P3-1` | `dotnet run --project src/EventPublisher` | In `Da khai bao exchange demo.events (topic)` | `[dtc245200494] Da khai bao exchange demo.events (topic). Nhan Enter de thoat...` | ĐẠT |
+| `P3-2` | Trang quản trị, tab Exchanges | `demo.events`, Type `topic`, Features `D` (durable) | `demo.events`, `type=topic`, `durable=true` | ĐẠT |
+
 - **B2 (`anh/B2.png`):** PubSubDemo – 4 cửa sổ (3 subscriber `order.*`, `user.*`, `#` nhận 3 / 2 / 5 và publisher).
 - **B3 (`anh/B3.png`):** Trang quản trị RabbitMQ cho PubSubDemo.
 - **B4 (`anh/B4.png`):** EduSubmit 7.3 – 4 cửa sổ chạy end-to-end qua SignalR.
