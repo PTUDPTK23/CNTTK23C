@@ -1,0 +1,43 @@
+# Bai 7 - PI 7.3. Chay Submission.Api (5200), Notification.Api (5300), Grading.Worker truoc.
+# Ma bai nop dau tien theo MSSV dtc245200428: 42801 (0428 x 100 + 1).
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 42801
+
+### 1. Submission.Api dang chay
+# Mong đợi: 200 OK, co MSSV dtc245200428
+GET {{api}}/
+
+### 2. Notification.Api dang chay
+# Mong đợi: 200 OK, JSON co "student":"dtc245200428"
+GET {{noti}}/
+
+### 3. Nop bai moi
+# Mong đợi: 202 Accepted, status Processing, submissionId=42801 (hoac tang dan)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200428", "answerText": "Su kien la mot su that da xay ra, publisher khong biet ai nhan." }
+
+### 4. Kiem tra trang thai tren Submission.Api
+# Mong đợi: 200 OK, van la Processing (ket qua cham di theo su kien toi Notification.Api)
+GET {{api}}/api/submissions/{{id}}
+
+### 5. Doc thong bao cham xong tren Notification.Api (gui sau ca 3 khoang 2-3 giay)
+# Mong đợi: 200 OK, status Graded, dung submissionId, studentId=dtc245200428 va score=8
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Doc thong bao cua bai khong ton tai tren Notification.Api
+# Mong đợi: 404 Not Found
+GET {{noti}}/api/submissions/99999/notifications
+
+### 7. Doc trang thai bai khong ton tai tren Submission.Api
+# Mong đợi: 404 Not Found
+GET {{api}}/api/submissions/99999
+
+### 8. Gui JSON hong
+# Mong đợi: 400 Bad Request
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
