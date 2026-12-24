@@ -88,6 +88,14 @@
 ![B2](anh/B2.png)
 #### B3 – Trang quản trị RabbitMQ (`demo.events` → 3 bindings `#`, `order.*`, `user.*`)
 ![B3](anh/B3.png)
+
+### Phần 2 – Bước 7: Chống xử lý trùng và các chế độ phát
+
+| Mã ca | Kiểm tra | Mong đợi | Thực tế | Kết quả |
+| :---: | :--- | :--- | :--- | :---: |
+| `P7-1` | Phát `-- dup` | Lần 1 `Nhan`, lần 2 `Bo qua trung lap` cùng mã | `Nhan: EVT-0494-be47fc` rồi `Bo qua trung lap: EVT-0494-be47fc` | ĐẠT |
+| `P7-2` | Phát `-- v2` | Subscriber cũ vẫn đọc được `v2.0`, bỏ qua trường lạ `Priority` | `Nhan: EVT-0494-ed2b6c [order.created] v2.0 - Don hang moi (phien ban 2.0, co Priority)` | ĐẠT |
+| `P7-3` | Bật thêm subscriber `order.*` thứ hai | Sập với lỗi `RESOURCE_LOCKED` (`exclusive`) | `405 RESOURCE_LOCKED - cannot obtain exclusive access to locked queue 'demo.subscriber.order.star'` | ĐẠT |
 - **B4 (`anh/B4.png`):** EduSubmit 7.3 – 4 cửa sổ chạy end-to-end qua SignalR.
 - **B5 (`anh/B5.png`):** Trang quản trị RabbitMQ cho EduSubmit 7.3.
 - **B6 (`anh/B6.png`):** VS Code `requests.http` và phản hồi ca 5 (`200`, `"status": "Graded"`).
@@ -98,9 +106,11 @@
 ## 3. Phá thử PT1 – PT4
 
 ### PT1 – Wildcard `*` và `#` (`anh/PT1.png`)
-- **Dự đoán trước khi chạy:** *(điền trước khi chạy)*
-- **Kết quả thực tế:** *(điền sau khi chạy)*
-- **Giải thích:** *(tự giải thích bằng lời của mình)*
+- **Dự đoán trước khi chạy:** Với routing key 3 từ `order.created.v2`, subscriber `order.*` sẽ không nhận được vì `*` chỉ khớp đúng 1 từ sau `order.`, còn subscriber `order.#` sẽ nhận được vì `#` khớp 0 hoặc nhiều từ.
+- **Kết quả thực tế:** Đúng như dự đoán — publisher phát `EVT-0494-c63c2a key=order.created.v2`, cửa sổ `order.#` in `Nhan: EVT-0494-c63c2a [order.created.v2]`, còn cửa sổ `order.*` không in dòng nhận nào.
+- **Giải thích:** Trong topic exchange của RabbitMQ, các từ trong routing key được tách bằng dấu chấm (`.`). Ký tự `*` thay cho **đúng một từ**, nên `order.*` chỉ khớp khóa 2 từ (như `order.created`), không khớp khóa 3 từ (`order.created.v2`). Ký tự `#` thay cho **không hoặc nhiều từ**, nên `order.#` khớp cả `order`, `order.created` lẫn `order.created.v2`.
+
+![PT1](anh/PT1.png)
 
 ### PT2 – Tắt `Notification.Api` khi worker đang chấm (`anh/PT2a.png`, `anh/PT2b.png`)
 - **Dự đoán trước khi chạy:** *(điền trước khi chạy)*
@@ -113,6 +123,10 @@
 - **Giải thích:** *(tự giải thích bằng lời của mình)*
 
 ### PT4 – Chống xử lý trùng với `-- dup` (`anh/PT4a.png`, `anh/PT4b.png`)
-- **Dự đoán trước khi chạy:** *(điền trước khi chạy)*
-- **Kết quả thực tế:** *(điền sau khi chạy)*
-- **Giải thích:** *(tự giải thích bằng lời của mình)*
+- **Dự đoán trước khi chạy:** Khi bật chống trùng (`processedIds.TryAdd`), sự kiện trùng `EventId` chỉ được xử lý 1 lần ở lần đầu, lần 2 bị bỏ qua (nhưng vẫn ack). Khi comment khối kiểm tra trùng, cùng một `EventId` sẽ bị xử lý 2 lần.
+- **Kết quả thực tế:**
+  - Có chống trùng (`PT4a`): Publisher phát 2 lần `EVT-0494-554a79` (`order.paid`); cả `order.*` và `order.#` đều nhận lần 1 (`Nhan: EVT-0494-554a79`) và bỏ qua lần 2 (`Bo qua trung lap: EVT-0494-554a79`).
+  - Đã comment khối chống trùng (`PT4b`): *(chờ chụp `PT4b.png`)*
+- **Giải thích:** RabbitMQ đảm bảo giao ít nhất một lần (*at-least-once*), nên cùng một sự kiện có thể bị gửi lại khi mạng chập chờn hoặc consumer sập trước khi ack. Nếu không kiểm tra trùng (`idempotency`), trong hệ thống thật một sự kiện "đã thanh toán" có thể bị trừ tiền hoặc cộng điểm hai lần cho cùng một đơn hàng.
+
+![PT4a](anh/PT4a.png)
