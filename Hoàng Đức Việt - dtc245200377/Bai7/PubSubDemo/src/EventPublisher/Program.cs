@@ -1,4 +1,4 @@
-﻿// Bước 4: phát 5 sự kiện, mỗi routing key một sự kiện
+// Bước 4: phát 5 sự kiện, mỗi routing key một sự kiện
 using System.Text;
 using System.Text.Json;
 using EventContracts;

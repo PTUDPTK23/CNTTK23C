@@ -29,3 +29,4 @@ public sealed record DemoEvent(
     string Message,
     string Version,          // phiên bản cấu trúc sự kiện: "1.0", "2.0"
     DateTimeOffset Timestamp);
+

@@ -11,3 +11,4 @@ public static class StudentInfo
     // Tiền tố in đầu mỗi dòng log
     public static string Tag => $"[{Mssv}]";
 }
+
