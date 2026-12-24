@@ -48,6 +48,7 @@ Trang quản trị: <http://localhost:15672> (guest / guest).
 | P4 | Publisher phát 5 sự kiện JSON UTF-8 (`MessageId = EventId`, `Type = routingKey`, `Persistent = true`, `mandatory = false`) | 5 dòng `Da phat` lúc 17:15:02: `EVT-0210-3b553f` (order.created, 155 byte), `EVT-0210-0bb672` (order.paid, 149), `EVT-0210-d16cb4` (order.shipped, 155), `EVT-0210-7cfb09` (user.registered, 159), `EVT-0210-0b7a12` (user.updated, 152). Tab Queues: 0 hàng đợi. Exchange không giữ tin nên 5 sự kiện này mất hẳn, không nhận lại được về sau |
 | P5 | Subscriber tạo queue riêng `demo.subscriber.{pattern}` (`durable=false`, `exclusive=true`, `autoDelete=true`), bind theo mẫu, chưa consume; chạy `order.*` và `#` rồi publisher | 2 binding trên `demo.events`: `demo.subscriber.order.star` ← `order.*`, `demo.subscriber.hash` ← `#`; sau khi phát: `demo.subscriber.order.star` Ready 3, `demo.subscriber.hash` Ready 5, Consumers 0. Bấm Enter đóng hai subscriber → cả hai queue biến mất (`[]`) |
 | P6 | Subscriber dùng `AsyncEventingBasicConsumer`, `autoAck: false`, mô phỏng xử lý 500 ms, `BasicAckAsync` khi xong, dữ liệu hỏng thì `BasicNackAsync(requeue: false)` | Chạy 4 cửa sổ lúc 17:20:46–48: publisher phát 5 sự kiện `EVT-0210-8e98d8` (order.created), `EVT-0210-7b9e9c` (order.paid), `EVT-0210-deea97` (order.shipped), `EVT-0210-e880da` (user.registered), `EVT-0210-0d2104` (user.updated). `order.*` nhận đúng 3 tin order với cùng 3 EventId; `user.*` nhận đúng 2 tin user với cùng 2 EventId; `#` nhận đủ 5 tin, trùng EventId với hai cửa sổ kia. Trang `demo.events` → Bindings có 3 dòng `#`, `order.*`, `user.*`; node `rabbit@rmq-dtc245200210` |
+| P7 | Subscriber thêm `ConcurrentDictionary<string, byte> processedIds` + `TryAdd(evt.EventId, 0)` (trùng thì in `Bo qua trung lap`, ACK rồi return). Publisher hỗ trợ `all`, `dup`, `v2`, routing key tùy chọn + số lần gửi | `dup`: publisher phát 2 lần `EVT-0210-bda85c` key=order.paid (17:30:04); subscriber in `Nhan` một lần lúc 17:30:04 rồi `Bo qua trung lap: EVT-0210-bda85c` lúc 17:30:05 → ảnh `PT4a.png`. `v2`: phát `EVT-0210-aa7933` key=order.created (193 byte), subscriber cũ đọc được `[order.created] v2.0 - Don hang moi (phien ban 2.0, co Priority)` (bỏ qua trường lạ `Priority`). Mở cửa sổ `order.*` thứ hai khi cửa sổ đầu còn chạy → `RESOURCE_LOCKED - cannot obtain exclusive access to locked queue 'demo.subscriber.order.star'` |
 
 ### Ảnh minh chứng PubSubDemo
 
@@ -58,5 +59,31 @@ Trang quản trị: <http://localhost:15672> (guest / guest).
 ![B3 – Bindings của demo.events](anh/B3.png)
 
 *B3: Exchanges → `demo.events` → Bindings có đúng 3 dòng `#`, `order.*`, `user.*` khi 3 subscriber còn chạy; góc phải `rabbit@rmq-dtc245200210`.*
+
+## 5. Bốn ca phá thử – dự đoán trước khi chạy
+
+> Dự đoán dưới đây được ghi **trước** khi chạy thử từng ca và giữ nguyên, không sửa lại theo kết quả.
+
+### PT1 – Routing key ba cấp `order.created.v2` với `order.*`, `order.#`, `#`
+
+**Dự đoán trước:** Bật ba subscriber `order.*`, `order.#`, `#` rồi phát `order.created.v2` (3 từ ngăn bởi dấu chấm). `order.*` khớp đúng một từ sau `order.` nên **không nhận** tin này. `order.#` khớp 0 hoặc nhiều từ sau `order.` nên **có nhận**, `#` khớp mọi routing key nên **có nhận**. `order.#` và `#` nhận cùng một EventId `EVT-0210-xxxxxx` (bản sao do exchange chép cho từng queue), publisher in một dòng `Da phat ... key=order.created.v2`; tab Queues cho thấy `order.star` không tăng, hai queue còn lại mỗi queue nhận bản sao.
+
+### PT2 – Tắt Notification.Api, gửi ca 3 hai lần
+
+**Dự đoán trước:** Queue bền `edusubmit.notifications.submission-graded` vẫn còn binding `submission.graded` nhưng **Consumers 0** khi Notification.Api tắt. Gửi ca 3 hai lần tạo hai job với hai ID khác nhau; Grading.Worker chấm xong cả hai, phát hai sự kiện `submission.graded`; topic exchange `edusubmit.submission.events` chép mỗi sự kiện vào queue nên queue **Ready 2, Consumers 0, Unacked 0** (sự kiện không mất như P4 vì đã có binding và queue bền giữ tin). Khi bật lại Notification.Api, BackgroundService nhận đủ hai sự kiện đúng hai SubmissionId, lưu thông báo rồi ACK nên **Ready về 0**; GET thông báo của cả hai ID trả 200 `Graded`.
+
+### PT3 – Worker phát sai routing key `submission.grade`
+
+**Dự đoán trước:** Chỉ đổi tạm routing key lúc publish ở Grading.Worker thành `submission.grade` (thiếu `d`), binding của Notification.Api vẫn là `submission.graded`; không có binding nào khớp `submission.grade`. Với `mandatory: false`, RabbitMQ bỏ message không báo lỗi nên worker vẫn in `Da phat ... key=submission.grade`. Notification.Api không nhận được sự kiện, không lưu thông báo, client không nhận SignalR và sau khoảng 15 giây in `Qua thoi gian cho thong bao SubmissionGraded`; Submission.Api vẫn `Processing`. Sau khi khôi phục `submission.graded`, chạy lại thì client nhận SignalR bình thường.
+
+### PT4 – Xử lý trùng với `dup`
+
+**Dự đoán trước (PT4a – có `TryAdd`):** Publisher `dup` gửi hai message `order.paid` cùng một EventId. Subscriber nhận lần 1, in `Nhan`, xử lý 500 ms rồi ack; lần 2 `TryAdd` trả `false` nên in `Bo qua trung lap: EVT-0210-xxxxxx` cùng mã rồi ack ngay, chỉ có **một** dòng `Nhan` cho EventId đó.
+
+**Dự đoán trước (PT4b – comment khối `if (!processedIds.TryAdd(...))`):** Subscriber không còn nhớ EventId nên xử lý cả hai message: in **hai** dòng `Nhan` cho cùng một EventId của lượt `dup` thứ hai và thực hiện xử lý hai lần (với thanh toán thật đây là nguy cơ trừ tiền/gửi hàng hai lần). Sau khi khôi phục khối `TryAdd`, `dup` lại chỉ còn một lần xử lý và một dòng `Bo qua trung lap`.
+
+**Kết quả thực tế PT4a:** Lúc 17:30:04 publisher `dup` phát 2 lần cùng `EVT-0210-bda85c` key=order.paid (158 và 166 byte). Subscriber `order.*` lúc 17:30:04 in một dòng `Nhan: EVT-0210-bda85c [order.paid] v1.0 - Thanh toan don hang (lan 1)`, đến 17:30:05 in `Bo qua trung lap: EVT-0210-bda85c` → chỉ xử lý một lần, khớp dự đoán.
+
+![PT4a – có TryAdd: bỏ qua trùng](anh/PT4a.png)
 
 *README được cập nhật dần theo từng bước.*
