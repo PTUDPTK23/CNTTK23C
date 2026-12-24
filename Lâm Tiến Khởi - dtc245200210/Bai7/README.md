@@ -86,6 +86,10 @@ Trang quản trị: <http://localhost:15672> (guest / guest).
 
 **Dự đoán trước:** Chỉ đổi tạm routing key lúc publish ở Grading.Worker thành `submission.grade` (thiếu `d`), binding của Notification.Api vẫn là `submission.graded`; không có binding nào khớp `submission.grade`. Với `mandatory: false`, RabbitMQ bỏ message không báo lỗi nên worker vẫn in `Da phat ... key=submission.grade`. Notification.Api không nhận được sự kiện, không lưu thông báo, client không nhận SignalR và sau khoảng 15 giây in `Qua thoi gian cho thong bao SubmissionGraded`; Submission.Api vẫn `Processing`. Sau khi khôi phục `submission.graded`, chạy lại thì client nhận SignalR bình thường.
 
+**Kết quả thực tế PT3:** Sửa tạm dòng 91 `routingKey: "submission.grade"` trong `Grading.Worker/Program.cs`, build lại riêng project worker (0 lỗi), chạy lại worker rồi chạy máy khách lúc 23:41:26. Máy khách nộp bài thành công (API trả `202`) và in `Da nop submission 21004, status=Processing`, `Dang theo doi submission:21004, cho toi da 15 giay...` rồi sau 15 giây in `Qua thoi gian cho thong bao SubmissionGraded.`. Worker lúc 23:41:28 vẫn in `Da cham submission 21004: score=8. Da phat event submission.graded.` và **không có dòng lỗi nào** (`mandatory: false` nên RabbitMQ không báo khi không có binding khớp `submission.grade`). `GET /api/submissions/21004` vẫn `Processing`; `GET :5300/api/submissions/21004/notifications` trả `404`; hàng đợi `edusubmit.notifications.submission-graded` Ready 0, Consumers 1 (sự kiện bị bỏ vì không binding nào khớp). Khớp dự đoán. Đã khôi phục ngay `routingKey: MessagingNames.SubmissionGradedRoutingKey` (`submission.graded`), build lại và chạy đúng ở CD1.
+
+![PT3 – routingKey sai submission.grade: worker vẫn in Da phat, không lỗi; máy khách hết 15 giây chờ thông báo](anh/PT3.png)
+
 ### PT4 – Xử lý trùng với `dup`
 
 **Dự đoán trước (PT4a – có `TryAdd`):** Publisher `dup` gửi hai message `order.paid` cùng một EventId. Subscriber nhận lần 1, in `Nhan`, xử lý 500 ms rồi ack; lần 2 `TryAdd` trả `false` nên in `Bo qua trung lap: EVT-0210-xxxxxx` cùng mã rồi ack ngay, chỉ có **một** dòng `Nhan` cho EventId đó.
