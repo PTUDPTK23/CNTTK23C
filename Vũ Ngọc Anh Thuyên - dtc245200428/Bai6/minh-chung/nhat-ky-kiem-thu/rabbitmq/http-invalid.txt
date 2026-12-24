@@ -1,0 +1,18 @@
+2026-12-17T15:37:00.350+07:00  POST /api/submissions
+{"assignmentId": 1, "studentId": "SV001", "answerText": "Em dùng RabbitMQ để chuyển việc chấm bài sang worker.", "priority": 9}
+HTTP 400 Bad Request
+{"error":"priority chi nhan gia tri tu 1 den 3 (1: thuong, 2: cao, 3: khan)."}
+2026-12-17T15:37:00.353+07:00  POST /api/submissions
+{"assignmentId": 1, "studentId": " ", "answerText": "Em dùng RabbitMQ để chuyển việc chấm bài sang worker."}
+HTTP 400 Bad Request
+{"error":"studentId va answerText la bat buoc, khong duoc de trong."}
+2026-12-17T15:37:00.379+07:00  POST /api/submissions
+{"assignmentId": 1, "studentId": "SV003"}
+HTTP 400 Bad Request
+{"error":"studentId va answerText la bat buoc, khong duoc de trong."}
+2026-12-17T15:37:00.398+07:00  POST /api/submissions
+{ abc
+HTTP 400 Bad Request
+{"error":"Du lieu JSON khong hop le."}
+GET /api/submissions/9999 -> HTTP 404
+{"error":"Khong tim thay submission 9999."}
