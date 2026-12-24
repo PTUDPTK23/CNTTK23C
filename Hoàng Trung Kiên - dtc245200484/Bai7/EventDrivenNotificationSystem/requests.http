@@ -12,7 +12,11 @@ GET {{noti}}/
 POST {{api}}/api/submissions
 Content-Type: application/json
 
-{ "assignmentId": 1, "studentId": "dtc245200484", "answerText": "Su kien la mot su that da xay ra, publisher khong biet ai nhan." }
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200484",
+  "answerText": "Su kien la mot su that da xay ra, publisher khong biet ai nhan."
+}
 
 ### 4. Kiem tra bai nop
 GET {{api}}/api/submissions/{{id}}
