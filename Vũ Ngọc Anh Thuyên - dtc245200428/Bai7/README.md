@@ -56,8 +56,9 @@
 | B3 | P6 – Bindings | `Exchanges -> demo.events -> Bindings` đủ 3 dòng (`#`, `order.*`, `user.*`), góc phải `Cluster rabbit@rmq-dtc245200428` | ![B3](anh/B3.png) |
 | B4 | E8 – EduSubmit 7.3 | 4 terminal: API (`15:30:28`), Worker (`15:30:30`), Notification (`15:30:30`), Client nhận SignalR bài `42801`, `score=8` | ![B4](anh/B4.png) |
 | B5 | E8 – Connections | `Grading.Worker-dtc245200428`, `Notification.Api-dtc245200428`, `Cluster rabbit@rmq-dtc245200428` | ![B5](anh/B5.png) |
-| B6 | E9 – `requests.http` | Ca 5 trả `200 Graded`, `submissionId: 42801`, `studentId: "dtc245200428"`, `score: 8` | ![B6](anh/B6.png) |
-| B6-phụ | E9 – Ca 4 (`Processing`) | `GET :5200/api/submissions/42801` vẫn trả `200 Processing` sau khi đã chấm | ![B6-phu](anh/B6-phu.png) |
+| B6 | E9 – `requests.http` | Ca 5 trả `200 Graded`, `submissionId: 42801`, `studentId: "dtc245200428"`, `score: 8` (sạch, không còn ô `Start discussion`) | ![B6](anh/B6.png) |
+| B6-phụ | E9 – Ca 4 (`Processing`) | `GET :5200/api/submissions/42801` vẫn trả `200 Processing` cho cùng `submissionId = 42801` | ![B6-phu](anh/B6-phu.png) |
+| B6-ca2 | E9 – Ca 2 (`Notification.Api`) | `GET :5300/` trả `200 OK` có `"student": "dtc245200428"` | ![B6-ca2](anh/B6-ca2.png) |
 | CD1 | Chạy đúng sau PT | Chạy lại luồng EduSubmit đầy đủ sau khi khôi phục phá thử: bài `42801` (`15:49:15 -> 15:49:17`, `score=8`) | ![CD1](anh/CD1.png) |
 | B7 | BT1 – `Analytics.Worker` (cộng điểm) | Nghe `submission.received` (`da nhan 1 bai, da cham 0 bai`, `16:13:34`) và `submission.graded` (`da nhan 1 bai, da cham 1 bai`, `16:13:36`, `Score: 8`) cho cùng bài `42801`, có `[dtc245200428]`, đồng thời `RealtimeClient` nhận đúng SignalR `score=8` | ![B7](anh/B7.png) |
 
@@ -67,13 +68,13 @@
 | --- | --- | --- | --- |
 | 1 | `GET http://localhost:5200/` | `200`, có MSSV | `200 OK` — `Submission.Api (Bai 7) [dtc245200428] dang chay.` |
 | 2 | `GET http://localhost:5300/` | `200`, có `"student":"dtc245200428"` | `200 OK` — `{"service":"Notification.Api","student":"dtc245200428","status":"running"}` |
-| 3 | `POST http://localhost:5200/api/submissions` | `202 Processing` | `202 Accepted` — `{"submissionId":42802,"status":"Processing","statusUrl":"/api/submissions/42802"}` (lần chạy E8 trả `42801`) |
+| 3 | `POST http://localhost:5200/api/submissions` | `202 Processing` | `202 Accepted` — `{"submissionId":42801,"status":"Processing","statusUrl":"/api/submissions/42801"}` |
 | 4 | `GET http://localhost:5200/api/submissions/42801` | `200 Processing` | `200 OK` — `{"submissionId":42801,"status":"Processing"}` |
-| 5 | `GET http://localhost:5300/api/submissions/42801/notifications` | `200 Graded`, đúng ID & điểm | `200 OK` — `{"submissionId":42801,"studentId":"dtc245200428","score":8,"status":"Graded","gradedAt":"2026-12-24T08:30:30.876756+00:00"}` |
+| 5 | `GET http://localhost:5300/api/submissions/42801/notifications` | `200 Graded`, đúng ID & điểm | `200 OK` — `{"submissionId":42801,"studentId":"dtc245200428","score":8,"status":"Graded","gradedAt":"2026-12-24T09:16:55.5139561+00:00"}` |
 | 6 | `GET http://localhost:5300/api/submissions/99999/notifications` | `404` | `404 Not Found` |
 | 7 | `GET http://localhost:5200/api/submissions/99999` | `404` | `404 Not Found` |
 | 8 | `POST http://localhost:5200/api/submissions` (JSON hỏng) | `400` | `400 Bad Request` |
-| 9 | `POST http://localhost:5300/hubs/submissions/negotiate?negotiateVersion=1` | `200`, có `connectionId` & 3 transport | `200 OK` — `connectionId: UwpUbt1vhO3Bair1mOCRAA`, `availableTransports`: WebSockets, ServerSentEvents, LongPolling |
+| 9 | `POST http://localhost:5300/hubs/submissions/negotiate?negotiateVersion=1` | `200`, có `connectionId` & 3 transport | `200 OK` — `connectionId: v8aFmj-eP6crRiPbOqAhwQ`, `availableTransports`: WebSockets, ServerSentEvents, LongPolling |
 
 ## Bảng phá thử PT1–PT4
 
