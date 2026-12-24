@@ -78,6 +78,7 @@ public sealed class RabbitMqGradedEventSubscriber(
     ILogger<RabbitMqGradedEventSubscriber> logger) : BackgroundService
 {
     private readonly string _hostName = configuration["RabbitMq:HostName"] ?? "localhost";
+    private readonly SemaphoreSlim _logWriteLock = new(1, 1);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -124,6 +125,25 @@ public sealed class RabbitMqGradedEventSubscriber(
                 return;
             }
 
+            var logLine = JsonSerializer.Serialize(gradedEvent) + Environment.NewLine;
+            await _logWriteLock.WaitAsync(stoppingToken);
+            try
+            {
+                await File.AppendAllTextAsync("notifications.jsonl", logLine, stoppingToken);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "{Tag} Loi ghi notifications.jsonl cho submission {SubmissionId}",
+                    StudentInfo.Tag, gradedEvent.SubmissionId);
+                await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false,
+                    cancellationToken: stoppingToken);
+                return;
+            }
+            finally
+            {
+                _logWriteLock.Release();
+            }
+
             store.Save(gradedEvent);
 
             var notification = new SubmissionNotification(
@@ -138,7 +158,7 @@ public sealed class RabbitMqGradedEventSubscriber(
                 .SendAsync("SubmissionGraded", notification, stoppingToken);
 
             logger.LogInformation(
-                "{Tag} Nhan event submission.graded: submission {SubmissionId} score={Score} -> da gui SignalR nhom submission:{SubmissionId}",
+                "{Tag} Nhan event submission.graded: submission {SubmissionId} score={Score} -> da luu va gui SignalR nhom submission:{SubmissionId}",
                 StudentInfo.Tag, gradedEvent.SubmissionId, gradedEvent.Score, gradedEvent.SubmissionId);
 
             await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false, cancellationToken: stoppingToken);

@@ -70,4 +70,12 @@ docker run --name edusubmit-rabbitmq --hostname rmq-dtc245200452 --rm -p 5672:56
 - `EduSubmit.Contracts/Messages.cs` bổ sung `SubmissionReceivedRoutingKey` (`"submission.received"`), `AnalyticsQueue` (`"edusubmit.analytics.submission-events"`) và `SubmissionReceivedEvent`.
 - `Submission.Api` phát thêm `submission.received` lên exchange `edusubmit.submission.events` mà không biết ai sẽ nhận.
 - `Analytics.Worker` khai báo hàng đợi bền riêng `edusubmit.analytics.submission-events`, bind cả `submission.received` và `submission.graded`, không chỉnh sửa `Grading.Worker` và `Notification.Api`.
-- Kết quả chạy thật (`![B7](anh/B7.png)`): `submission.received` tăng bộ đếm `da nhan 1 bai, da cham 0 bai` → `submission.graded` tăng bộ đếm `da nhan 1 bai, da cham 1 bai`.
+- Kết quả chạy thật (`anh/B7.png`): `submission.received` tăng bộ đếm `da nhan 1 bai, da cham 0 bai` → `submission.graded` tăng bộ đếm `da nhan 1 bai, da cham 1 bai`.
+
+![B7 - Analytics.Worker](anh/B7.png)
+
+### BT3 – Ghi nhật ký thông báo (`notifications.jsonl`)
+- `Notification.Api` ghi mỗi sự kiện `SubmissionGradedEvent` nhận được thành một dòng JSON vào tệp `notifications.jsonl` bằng `File.AppendAllTextAsync` (bảo vệ ghi đồng thời bằng `SemaphoreSlim`).
+- Nếu ghi tệp bị lỗi (`catch`), hệ thống gọi `BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false)` rồi thoát hàm.
+- **Vì sao không để `requeue: true` khi lỗi ghi tệp?**
+  - Lỗi I/O cục bộ (đĩa đầy, thiếu quyền ghi, tệp bị khóa kéo dài hoặc đường dẫn hỏng) thường không tự biến mất sau vài mili-giây. Nếu đặt `requeue: true`, RabbitMQ sẽ đưa tin quay lại đầu hàng đợi và giao lại ngay lập tức cho cùng worker đó, tạo thành **vòng lặp vô hạn (*infinite redelivery loop*)** gây đầy log, nghẽn CPU/I/O và chặn các thông điệp hợp lệ phía sau. Dùng `requeue: false` giúp loại bỏ/đẩy sang Dead-Letter Queue (nếu có cấu hình DLX) để kiểm tra mà không làm treo hệ thống.
