@@ -72,6 +72,8 @@
 | `P5-3` | Chạy publisher, xem Queues | `order.star`: Ready 3 · `hash`: Ready 5 · Consumers 0 | `demo.subscriber.order.star`: Ready 3, Consumers 0 · `demo.subscriber.hash`: Ready 5, Consumers 0 | ĐẠT |
 | `P5-4` | Enter ở 2 subscriber, xem lại Queues | 2 hàng đợi biến mất (`autoDelete`) | 0 hàng đợi subscriber | ĐẠT |
 
+![P5](anh/P5.jpg)
+
 - **B2 (`anh/B2.png`):** PubSubDemo – 4 cửa sổ (3 subscriber `order.*`, `user.*`, `#` nhận 3 / 2 / 5 và publisher).
 - **B3 (`anh/B3.png`):** Trang quản trị RabbitMQ cho PubSubDemo.
 - **B4 (`anh/B4.png`):** EduSubmit 7.3 – 4 cửa sổ chạy end-to-end qua SignalR.
