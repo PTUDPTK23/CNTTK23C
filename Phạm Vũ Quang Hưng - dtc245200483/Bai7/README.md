@@ -106,6 +106,19 @@
 
 ---
 
+## PHẦN 3: `EventDrivenNotificationSystem` (EDUSUBMIT 7.3 — CHẤM XONG PHÁT SỰ KIỆN, BÁO QUA SIGNALR)
+
+### Bước 1: Tạo solution và 5 project (`E1-1`, `E1-2`)
+* **Thao tác:** Tạo solution `EventDrivenNotificationSystem.slnx` gồm 5 project (`EduSubmit.Contracts`, `Submission.Api`, `Grading.Worker`, `Notification.Api`, `Submission.RealtimeClient`), cài gói `RabbitMQ.Client` (`7.2.2`) & `Microsoft.AspNetCore.SignalR.Client` (`10.0.15`), tạo `.gitignore`, đặt cổng `5200` (`Submission.Api`) và `5300` (`Notification.Api`), cấu hình `RabbitMq:HostName = "localhost"`.
+* **Minh chứng:**
+  ![E1a - Tạo solution 5 project, cài gói và gitignore](anh/E1-tao-solution-5-project.jpg)
+  ![E1b - Cấu hình cổng 5200 cho Submission.Api](anh/E1-submission-launchsettings.png)
+  ![E1c - Cấu hình cổng 5300 cho Notification.Api](anh/E1-notification-launchsettings.png)
+  ![E1d - Cấu hình appsettings.json cho Submission.Api](anh/E1-submission-appsettings.png)
+  ![E1e - Cấu hình appsettings.json cho Notification.Api](anh/E1-notification-appsettings.png)
+
+---
+
 ## PHẦN 4: PHÁ THỬ `PubSubDemo` (`PT1`, `PT4`)
 
 *(Các ca `PT2`, `PT3` thuộc Phần 3 `EventDrivenNotificationSystem` sẽ bổ sung sau khi hoàn thành Phần 3).*
