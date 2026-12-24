@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Collections.Concurrent;
+using System.Text;
 using System.Text.Json;
 using EventContracts;
 using RabbitMQ.Client;
@@ -41,7 +42,9 @@ await channel.QueueBindAsync(
 Console.WriteLine($"{StudentInfo.Tag} Subscriber dang lang nghe: exchange={EventNames.Exchange}, pattern={bindingPattern}");
 Console.WriteLine($"{StudentInfo.Tag} Queue: {queueName}");
 
+var processedIds = new ConcurrentDictionary<string, byte>();
 var consumer = new AsyncEventingBasicConsumer(channel);
+
 consumer.ReceivedAsync += async (_, eventArgs) =>
 {
     var json = Encoding.UTF8.GetString(eventArgs.Body.Span);
@@ -53,12 +56,24 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
         return;
     }
 
-    Console.WriteLine($"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Nhan: {evt.EventId} [{eventArgs.RoutingKey}] v{evt.Version} - {evt.Message}");
+    if (!processedIds.TryAdd(evt.EventId, 0))
+    {
+        Console.WriteLine($"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Bo qua trung lap: {evt.EventId}");
+        await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false);
+        return;
+    }
 
-    await Task.Delay(500);
+    Console.WriteLine(
+        $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Nhan: {evt.EventId} [{eventArgs.RoutingKey}] v{evt.Version} - {evt.Message}");
+
+    await Task.Delay(TimeSpan.FromMilliseconds(500));
     await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false);
 };
 
-await channel.BasicConsumeAsync(queue: queueName, autoAck: false, consumer: consumer);
+await channel.BasicConsumeAsync(
+    queue: queueName,
+    autoAck: false,
+    consumer: consumer);
+
 Console.WriteLine($"{StudentInfo.Tag} Nhan Ctrl+C de dung.");
 await Task.Delay(Timeout.InfiniteTimeSpan);
