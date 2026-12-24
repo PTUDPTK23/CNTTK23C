@@ -32,8 +32,8 @@
 | B1 | B0 – RabbitMQ | Node `rabbit@rmq-dtc245200428` tại Overview (góc phải & bảng Nodes) và terminal khởi động broker | ![B1](anh/B1.png) |
 | B2 | P6 – PubSubDemo | 4 terminal: publisher phát 5 (`EVT-0428-31e887`, `d93d48`, `536783`, `b254c0`, `6a2b1f`), `order.*` nhận 3, `user.*` nhận 2, `#` nhận 5 | ![B2](anh/B2.png) |
 | B3 | P6 – Bindings | `Exchanges -> demo.events -> Bindings` đủ 3 dòng (`#`, `order.*`, `user.*`), góc phải `Cluster rabbit@rmq-dtc245200428` | ![B3](anh/B3.png) |
-| B4 | E8 – EduSubmit 7.3 | 4 terminal: API, Notification, Worker, Client nhận SignalR bài `42801` | Chờ cập nhật |
-| B5 | E8 – Connections | `Grading.Worker-dtc245200428`, `Notification.Api-dtc245200428`, `rabbit@rmq-dtc245200428` | Chờ cập nhật |
+| B4 | E8 – EduSubmit 7.3 | 4 terminal: API (`15:30:28`), Worker (`15:30:30`), Notification (`15:30:30`), Client nhận SignalR bài `42801`, `score=8` | ![B4](anh/B4.png) |
+| B5 | E8 – Connections | `Grading.Worker-dtc245200428`, `Notification.Api-dtc245200428`, `Cluster rabbit@rmq-dtc245200428` | ![B5](anh/B5.png) |
 | B6 | E9 – `requests.http` | Ca 5 trả `200 Graded`, đúng `submissionId`, `studentId`, `score` | Chờ cập nhật |
 | CD1 | Chạy đúng sau PT | Chạy lại luồng EduSubmit đầy đủ sau khi khôi phục phá thử | Chờ cập nhật |
 | B7 | BT1 – Analytics.Worker | Nghe `submission.received` và `submission.graded` (cộng điểm) | Chờ cập nhật |
