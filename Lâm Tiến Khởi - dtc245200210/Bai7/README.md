@@ -154,4 +154,158 @@ Cùng ID **21001**, điểm 8 khớp với log worker/Notification và SignalR c
 
 ![B7 – Analytics.Worker in đủ submission.received và submission.graded cùng SubmissionId 21001, số đếm đã nhận 1 / đã chấm 0 rồi 1](anh/B7.png)
 
-*README được cập nhật dần theo từng bước.*
+## 8. Lệnh chạy theo thứ tự
+
+Tất cả lệnh chạy trong PowerShell tại thư mục `Bai7/`. Các cửa sổ phải được mở **theo đúng thứ tự** dưới đây (đợi dịch vụ trước in dòng “dang chay/nghe” rồi mới mở cửa sổ sau).
+
+**Bước 0 – broker (giữ cửa sổ này mở suốt bài):**
+
+```powershell
+docker run --name edusubmit-rabbitmq --hostname rmq-dtc245200210 --rm `
+  -p 127.0.0.1:5672:5672 -p 127.0.0.1:15672:15672 rabbitmq:3-management
+# Trình duyệt: http://localhost:15672 (guest / guest)
+```
+
+**Phần 2 – PubSubDemo:**
+
+```powershell
+cd PubSubDemo
+dotnet build PubSubDemo.slnx
+
+# Bốn cửa sổ (P6): mở 3 subscriber trước, đợi cả 3 báo đã bind và bắt đầu nghe rồi mới phát
+dotnet run --project src/EventSubscriber -- "order.*"
+dotnet run --project src/EventSubscriber -- "user.*"
+dotnet run --project src/EventSubscriber -- "#"
+dotnet run --project src/EventPublisher
+
+# P7 và các ca phá thử (chạy subscriber order.* trước, rồi publisher với tham số)
+dotnet run --project src/EventSubscriber -- "order.*"
+dotnet run --project src/EventPublisher -- dup          # PT4a (có TryAdd) / PT4b (tạm bỏ khối TryAdd)
+dotnet run --project src/EventPublisher -- v2           # payload v2 thêm trường Priority
+dotnet run --project src/EventPublisher -- all          # phát lại 5 sự kiện
+dotnet run --project src/EventPublisher -- order.created.v2   # PT1: cần thêm order.#, # và order.* đang nghe
+```
+
+**Phần 3 + BT1 – EventDrivenNotificationSystem (mỗi dòng một cửa sổ, theo thứ tự):**
+
+```powershell
+cd ..\EventDrivenNotificationSystem
+dotnet build EventDrivenNotificationSystem.slnx
+
+dotnet run --project src/Submission.Api            # cổng 5200
+dotnet run --project src/Notification.Api          # cổng 5300
+dotnet run --project src/Grading.Worker            # nghe edusubmit.grading.jobs
+dotnet run --project src/Analytics.Worker          # BT1: nghe submission.received + submission.graded
+dotnet run --project src/Submission.RealtimeClient # nộp bài 21001 và chờ SignalR tối đa 15 giây
+```
+
+Kiểm thử HTTP bằng VS Code + REST Client: mở `EventDrivenNotificationSystem/requests.http`, bấm **Send Request** cho từng ca (thứ tự 1 → 9; ca 5 chờ vài giây đến khi Graded). Có thể chạy cùng lúc nhiều cửa sổ; khi muốn ID quay lại 21001 thì dừng hết tiến trình ứng dụng (giữ broker) rồi khởi động lại `Submission.Api`.
+
+## 9. Bảng tổng hợp ảnh minh chứng
+
+Tất cả ảnh đều là ảnh chụp màn hình thật 1920 × 1080 (PNG, có thanh tác vụ và đồng hồ), mỗi tệp nhỏ hơn 1 MB và đều được nhúng trong README này.
+
+| Ảnh | Nội dung minh chứng | Dung lượng |
+|---|---|---|
+| `anh/B1.png` | B0: lệnh `docker run ... --hostname rmq-dtc245200210` và RabbitMQ Management Overview có `rabbit@rmq-dtc245200210` | 379.558 byte |
+| `anh/B2.png` | P6: 4 cửa sổ – publisher phát 5 sự kiện, `order.*` nhận 3, `user.*` nhận 2, `#` nhận 5, cùng EventId `EVT-0210-…` | 341.045 byte |
+| `anh/B3.png` | P6: `demo.events` → Bindings có đúng `#`, `order.*`, `user.*`, node `rabbit@rmq-dtc245200210` | 259.071 byte |
+| `anh/B4.png` | E8: 4 cửa sổ luồng EduSubmit cho bài `21001` – API nhận bài, worker chấm `score=8` phát `submission.graded`, Notification.Api gửi SignalR nhóm `submission:21001`, client nhận `SignalR: submission 21001 da cham xong, score=8` | 332.269 byte |
+| `anh/B5.png` | E8: tab Connections có `Grading.Worker-dtc245200210`, `Notification.Api-dtc245200210`, user guest, node `rabbit@rmq-dtc245200210` | 275.690 byte |
+| `anh/B6.png` | E9: VS Code REST Client – `requests.http` bên trái, phản hồi ca 5 `HTTP/1.1 200 OK`, `submissionId: 21001`, `studentId: dtc245200210`, `score: 8`, `status: Graded` bên phải | 352.423 byte |
+| `anh/CD1.png` | Chạy đúng từ đầu đến cuối sau khi khôi phục PT3: 4 cửa sổ mới cho bài `21001`, worker `score=8`, Notification.Api gửi SignalR, client nhận `score=8` | 326.453 byte |
+| `anh/B7.png` | BT1: `Analytics.Worker` in `submission.received` và `submission.graded` cùng `SubmissionId: 21001`, `Score: 8`, số đếm `da nhan 1 bai, da cham 0 bai` rồi `da nhan 1 bai, da cham 1 bai`, có `[dtc245200210]` | 151.838 byte |
+| `anh/PT1.png` | PT1: `EVT-0210-130672` key `order.created.v2` – `order.*` không nhận, `order.#` và `#` cùng nhận | 286.108 byte |
+| `anh/PT2a.png` | PT2a: Notification.Api tắt – queue `edusubmit.notifications.submission-graded` Ready 2, Consumers 0; worker đã chấm và phát sự kiện cho `21002`, `21003` | 307.503 byte |
+| `anh/PT2b.png` | PT2b: bật lại Notification.Api – nhận đủ sự kiện `21002`, `21003`, queue Ready 0, Consumers 1 | 305.494 byte |
+| `anh/PT3.png` | PT3: dòng mã sai `routingKey: "submission.grade"`, worker vẫn in `Da phat`, client in `Qua thoi gian cho thong bao SubmissionGraded` | 420.743 byte |
+| `anh/PT4a.png` | PT4a: có `TryAdd` – một dòng `Nhan` và `Bo qua trung lap` cùng EventId `EVT-0210-bda85c` | 236.549 byte |
+| `anh/PT4b.png` | PT4b: bỏ khối `TryAdd` – hai dòng `Nhan` cho cùng EventId `EVT-0210-5b448f` | 227.182 byte |
+
+## 10. Bảng request mong đợi / thực tế (`requests.http`, E9)
+
+| Ca | Request | Mong đợi | Thực tế (chạy bằng VS Code REST Client lúc 23:22–23:33 ngày 24/12/2026) |
+|---|---|---|---|
+| 1 | `GET {{api}}/` | 200, có MSSV | `200` body `Submission.Api (Bai 7) [dtc245200210] dang chay.` |
+| 2 | `GET {{noti}}/` | 200, có `"student":"dtc245200210"` | `200` `{"service":"Notification.Api","student":"dtc245200210","status":"running"}` |
+| 3 | `POST {{api}}/api/submissions` (JSON bài làm) | 202 Processing, bài đầu 21001 | `202` `{"submissionId":21001,"status":"Processing","statusUrl":"/api/submissions/21001"}` |
+| 4 | `GET {{api}}/api/submissions/{{id}}` | 200 Processing | `200` `{"submissionId":21001,"status":"Processing"}` |
+| 5 | `GET {{noti}}/api/submissions/{{id}}/notifications` | 200 Graded, đúng submissionId, studentId, score | Ngay lúc đầu `404`; sau ~4 giây `200` `{"submissionId":21001,"studentId":"dtc245200210","score":8,"status":"Graded","gradedAt":"2026-12-24T16:22:44.7162663+00:00"}` (ảnh B6) |
+| 6 | `GET {{noti}}/api/submissions/99999/notifications` | 404 | `404` |
+| 7 | `GET {{api}}/api/submissions/99999` | 404 | `404` |
+| 8 | `POST {{api}}/api/submissions` (JSON cố ý thiếu phần cuối) | 400 | `400` |
+| 9 | `POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1` | 200, có connectionId và availableTransports | `200` JSON có `connectionId`, `connectionToken`, `availableTransports` gồm 3 transport (WebSockets, ServerSentEvents, LongPolling); token không đưa vào ảnh |
+
+## 11. Bảng tổng hợp 4 ca phá thử
+
+| Ca | Thao tác | Dự đoán trước | Kết quả thực | Giải thích | Ảnh |
+|---|---|---|---|---|---|
+| PT1 | Ba subscriber `order.*`, `order.#`, `#` đang nghe; phát `order.created.v2` (3 từ) | `order.*` không nhận; `order.#` và `#` cùng nhận một EventId | Publisher phát `EVT-0210-130672` key `order.created.v2` (162 byte) lúc 22:47:08; `order.*` im lặng; `order.#` và `#` đều nhận `EVT-0210-130672 [order.created.v2] v1.0 - Su kien order.created.v2 #1` | `*` khớp đúng một từ sau `order.` (không khớp `created.v2` gồm 2 từ), `#` khớp 0 hoặc nhiều từ; exchange chép bản sao vào từng queue khớp mẫu | `anh/PT1.png` |
+| PT2 | Chỉ tắt Notification.Api; gửi ca 3 hai lần (nhận `21002`, `21003`); đợi worker chấm xong cả hai; bật lại Notification.Api | Queue bền giữ 2 sự kiện: Ready 2, Consumers 0; bật lại thì nhận đủ 2, Ready về 0, GET cả hai ID trả 200 Graded | Lúc 23:35:39 và 23:35:42 worker phát sự kiện cho `21002`, `21003`; queue `edusubmit.notifications.submission-graded` Ready 2, Consumers 0 lúc 23:37:07; bật lại lúc 23:37:42 nhận đủ `21002`, `21003` score=8, gửi SignalR; Ready 0, Consumers 1; GET cả hai trả `200` Graded (`21002` `gradedAt` 16:35:39, `21003` 16:35:42) | Khác P4 (chưa có queue/binding nên exchange bỏ tin), ở đây queue bền đã bind `submission.graded` nên RabbitMQ giữ bản sao tới khi consumer trở lại; worker và API không hề bị ảnh hưởng | `anh/PT2a.png`, `anh/PT2b.png` |
+| PT3 | Sửa tạm routing key publish của worker thành `submission.grade` (thiếu `d`), build lại riêng worker, chạy client mới (bài `21004`), chờ đủ 15 giây | Không binding nào khớp; `mandatory=false` nên worker vẫn in `Da phat`, không lỗi; Notification không nhận, client hết 15 giây chờ, API vẫn Processing | Worker lúc 23:41:28 vẫn in `Da cham submission 21004: score=8. Da phat event submission.graded.` không lỗi; client in `Qua thoi gian cho thong bao SubmissionGraded.`; API `21004` vẫn `Processing`; `GET :5300/.../21004/notifications` trả `404`; queue Ready 0, Consumers 1 | Topic exchange bỏ message không khớp binding nào; vì `mandatory=false` broker không trả lỗi cho publisher; sự kiện mất im lặng. Đã khôi phục `submission.graded`, build lại và chạy đúng ở CD1 (`21001` score=8) | `anh/PT3.png` |
+| PT4a | Subscriber `order.*` có `TryAdd`; publisher `dup` gửi hai tin `order.paid` cùng EventId | Một dòng `Nhan`, lần hai in `Bo qua trung lap` rồi ACK ngay | Publisher phát 2 lần `EVT-0210-bda85c` (158 và 166 byte) lúc 17:30:04; subscriber in `Nhan` một lần lúc 17:30:04, `Bo qua trung lap: EVT-0210-bda85c` lúc 17:30:05 | `ConcurrentDictionary.TryAdd` trả `false` ở lần trùng nên bỏ qua, chỉ xử lý nghiệp vụ một lần; khôi phục xong chạy lại `EVT-0210-8c79a0` vẫn đúng 1 `Nhan` + 1 `Bo qua trung lap` | `anh/PT4a.png` |
+| PT4b | Comment toàn bộ khối `if (!processedIds.TryAdd(...))`, giữ ACK cuối; chạy lại subscriber và `dup` | Cả hai tin cùng được xử lý: hai dòng `Nhan` cho cùng EventId | Publisher phát 2 lần `EVT-0210-5b448f` lúc 22:48:27; subscriber in hai dòng `Nhan` cho cùng ID: 22:48:27 `(lan 1)` và 22:48:28 `(lan 2 - TRUNG)`. Sau khi khôi phục khối `TryAdd` và build lại, `EVT-0210-8c79a0` chỉ xử lý một lần | Không còn bộ nhớ chống trùng nên mỗi lần giao tin đều chạy nghiệp vụ; với thanh toán/gửi hàng thật đây là nguy cơ trừ tiền hoặc gửi hàng hai lần. Vì vậy consumer phải idempotent | `anh/PT4b.png` |
+
+## 12. Trả lời ba câu hỏi (theo số liệu thật của lần chạy này)
+
+### Câu 1 – Yêu cầu khác sự kiện thế nào, vì sao Grading.Worker không gọi HTTP tới Notification.Api?
+
+**Yêu cầu (request/command)** là lời nhờ một thành phần *cụ thể* làm một việc và chờ phản hồi; người gửi phải biết địa chỉ, phải xử lý lỗi/timeout, và hai bên gắn chặt nhau (nếu Notification.Api tắt thì lời gọi HTTP thất bại ngay). **Sự kiện (event)** là thông báo “một sự thật đã xảy ra” đã xong (ví dụ `SubmissionGradedEvent {SubmissionId: 21001, Score: 8}`) phát lên topic exchange `edusubmit.submission.events` với key `submission.graded`; người phát không biết và không cần biết ai đang nghe, không chờ ai trả lời.
+
+`Grading.Worker` không gọi HTTP tới `Notification.Api` vì: (1) worker chỉ có nhiệm vụ chấm bài rồi công bố sự kiện, việc thông báo là mối quan tâm của dịch vụ khác; (2) nếu gọi HTTP trực tiếp, khi Notification.Api chết (như PT2) worker sẽ lỗi hoặc phải tự retry, còn với RabbitMQ queue bền `edusubmit.notifications.submission-graded` đã giữ 2 sự kiện cho `21002`, `21003` và trả về Ready 0 khi Notification.Api bật lại; (3) thêm dịch vụ mới không phải sửa worker: ở BT1 chỉ thêm `Analytics.Worker` tự bind queue riêng `edusubmit.analytics.submission-events` với `submission.received` + `submission.graded`, `Grading.Worker` và `Notification.Api` giữ nguyên mà vẫn nhận đủ 2 sự kiện cho cùng bài `21001` lúc 23:49:57 và 23:49:59.
+
+Số liệu thật ở B4 (bài `21001`): 23:18:16 API nhận bài và trả `202` `Processing`; 23:18:18 worker chấm `score=8` và phát `submission.graded`; cùng lúc 23:18:18 Notification.Api lưu thông báo và gửi SignalR nhóm `submission:21001`; client nhận `SignalR: submission 21001 da cham xong, score=8` sau khoảng 2 giây. Trong khi đó `GET /api/submissions/21001` ở API vẫn chỉ trả `Processing` (kết quả đi theo sự kiện chứ không ghi ngược vào API).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as Submission.RealtimeClient
+    participant API as Submission.Api (:5200)
+    participant JQ as Queue edusubmit.grading.jobs
+    participant W as Grading.Worker
+    participant EX as Exchange edusubmit.submission.events (topic)
+    participant NQ as Queue edusubmit.notifications.submission-graded
+    participant N as Notification.Api (:5300)
+    participant HUB as SignalR Hub /hubs/submissions
+
+    C->>API: POST /api/submissions (studentId "dtc245200210", assignmentId 1)
+    API->>API: Interlocked.Increment -> submissionId 21001 (Processing)
+    API->>JQ: Publish GradingJobMessage (submissionId 21001, Persistent=true)
+    API-->>C: 202 Accepted {submissionId:21001, status:"Processing", statusUrl:"/api/submissions/21001"}
+    C->>N: SignalR WatchSubmission(21001)
+    N->>HUB: JoinGroup("submission:21001")
+    JQ->>W: Deliver job (23:18:16)
+    W->>W: Cham bai ~2 giay -> score=8
+    W->>EX: Publish SubmissionGradedEvent {SubmissionId:21001, Score:8} key="submission.graded" (23:18:18)
+    EX->>NQ: Khop binding "submission.graded" -> chep ban sao
+    W->>JQ: BasicAck job
+    NQ->>N: Deliver event (23:18:18)
+    N->>N: NotificationStore.Save(21001, score=8, Graded)
+    N->>HUB: Send "SubmissionGraded" to group "submission:21001"
+    HUB-->>C: SubmissionGraded {submissionId:21001, score:8}
+    N->>NQ: BasicAck event
+    Note over C: 23:18:18 "SignalR: submission 21001 da cham xong, score=8"
+```
+
+*(BT1 bổ sung thêm nhánh: ngay sau khi đẩy job, `Submission.Api` phát `SubmissionReceivedEvent` key `submission.received` lên cùng exchange; `Analytics.Worker` nhận bản sao riêng mà không ảnh hưởng luồng trên.)*
+
+### Câu 2 – Vì sao mỗi subscriber một queue riêng? So sánh với nhiều worker chung queue ở Bài 6
+
+Với pub/sub, mỗi subscriber cần **queue riêng** để mỗi subscriber nhận **một bản sao** của mọi sự kiện khớp mẫu. Nếu nhiều subscriber dùng chung một queue, RabbitMQ sẽ phân phối mỗi message cho đúng **một** consumer (mô hình công việc – competing consumers), tức là subscriber này nhận thì subscriber kia không nhận.
+
+**Số liệu B2 (P6):** publisher phát 5 sự kiện `EVT-0210-8e98d8` (order.created), `EVT-0210-7b9e9c` (order.paid), `EVT-0210-deea97` (order.shipped), `EVT-0210-e880da` (user.registered), `EVT-0210-0d2104` (user.updated). `order.*` nhận 3 tin order, `user.*` nhận 2 tin user, `#` nhận đủ 5 tin – tổng **10 lượt giao** từ 5 sự kiện; cùng một EventId (ví dụ `EVT-0210-8e98d8`) xuất hiện ở cả cửa sổ `order.*` và `#`. Nếu dùng chung queue thì tổng chỉ còn 5 lượt giao và mỗi mã chỉ hiện ở một cửa sổ. Tương tự ở PT1, key `order.created.v2` mang `EVT-0210-130672`: `order.*` nhận **0** tin, còn `order.#` (binding `order.#`) và `#` (binding `#`) mỗi queue nhận **1** bản sao cùng mã.
+
+**So với Bài 6:** `edusubmit.grading.jobs` là hàng đợi công việc dùng chung cho các worker chấm bài – mỗi job chỉ cần một worker làm. Trong bài này E3 cho thấy `edusubmit.grading.jobs` Ready 1, Consumers 0; bật E4 thì Ready 0, Unacked 0, Consumers 1 và bài `21001` được chấm đúng một lần. Ở PT2, khi Notification.Api tắt, worker vẫn là consumer duy nhất của `edusubmit.grading.jobs` nên xử lý liền `21002`, `21003`; còn queue thông báo `edusubmit.notifications.submission-graded` đứng riêng với Ready 2, Consumers 0. Nhờ tách queue riêng mà sau này thêm `Analytics.Worker` (BT1) chỉ cần queue bền thứ ba `edusubmit.analytics.submission-events` bind `submission.received` + `submission.graded`, không giành mất sự kiện của Notification.Api: trong lần chạy BT1, Notification.Api vẫn báo `score=8` cho `21001` còn Analytics.Worker đếm `da nhan 1 bai, da cham 1 bai`.
+
+### Câu 3 – Vì sao phát trước rồi mới ACK? Phân tích sập giữa chừng, giao ít nhất một lần, xử lý trùng và giới hạn lưu ID trong RAM
+
+**Vì sao phát trước rồi mới ACK:** trong `Grading.Worker`, sau khi chấm xong (khoảng 2 giây), worker gọi `PublishGradedEventAsync(...)` lên `edusubmit.submission.events` rồi **mới** gọi `BasicAckAsync` cho job trong `edusubmit.grading.jobs` (E5). Nếu ACK job trước rồi mới phát, việc công bố kết quả không còn gì bảo đảm.
+
+**Các tình huống sập giữa chừng:**
+
+- Sập *trước khi* phát sự kiện (đang chấm hoặc vừa chấm xong, chưa publish): job vẫn chưa được ACK nên khi kết nối được thiết lập lại RabbitMQ giao lại job → worker chấm và phát lại; không mất kết quả.
+- Sập *sau khi* đã phát nhưng *trước khi* ACK job: sự kiện đã nằm trong queue thông báo (không mất), đồng thời job chưa ACK sẽ được giao lại → worker chấm lại và phát thêm một sự kiện nữa. Đây là hệ quả của mô hình **giao ít nhất một lần (at-least-once)**: không mất tin nhưng có thể trùng. Vì vậy phía nhận phải **idempotent** (xử lý theo khóa/mã sự kiện, ví dụ `ConcurrentDictionary` + `TryAdd(evt.EventId, 0)` ở `EventSubscriber`).
+
+**Bằng chứng PT4a và PT4b:** ở PT4a, publisher `dup` phát hai lần cùng `EVT-0210-bda85c`; subscriber có `TryAdd` chỉ in một dòng `Nhan` lúc 17:30:04 rồi `Bo qua trung lap: EVT-0210-bda85c` lúc 17:30:05. Ở PT4b, sau khi comment khối `TryAdd`, cùng kiểu phát trùng `EVT-0210-5b448f` lúc 22:48:27 bị xử lý hai lần (hai dòng `Nhan`, `(lan 1)` và `(lan 2 - TRUNG)`), tức nếu là thanh toán/gửi hàng thì đã trừ tiền hoặc giao hàng hai lần. Khôi phục khối `TryAdd` rồi thử lại với `EVT-0210-8c79a0` cho đúng một lần xử lý.
+
+**Giới hạn của việc lưu ID trong RAM:** `ConcurrentDictionary` chỉ nằm trong tiến trình subscriber – khởi động lại là mất sạch nên tin phát lại sau đó (như sự kiện gửi lại do worker sập trước ACK) vẫn bị xử lý trùng; nó cũng không dùng chung được cho nhiều instance/queue khác nhau và phình bộ nhớ dần theo thời gian. Hệ thống thật cần lưu khóa chống trùng bền vững (bảng unique key trong CSDL, Redis, hoặc outbox + inbox) và giới hạn thời gian lưu ID.
