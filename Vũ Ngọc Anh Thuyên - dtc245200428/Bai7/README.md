@@ -6,7 +6,7 @@
 - **Môn học:** Phát triển ứng dụng phân tán
 - **Công nghệ:** C#, .NET 10 (`10.0.405`), `RabbitMQ.Client 7.2.2`, `Microsoft.AspNetCore.SignalR.Client 10.0.15`, RabbitMQ `3.13.7` (Erlang `26.2.5.16`), VS Code + REST Client (`humao.rest-client`), PowerShell (Windows)
 
-> **Lưu ý môi trường:** Máy thực hành không cài Docker Desktop nên dùng RabbitMQ `3.13.7` + Erlang `26.2.5.16` cục bộ (thư mục dữ liệu riêng `%LOCALAPPDATA%\Bai7-RabbitMQ\data`) qua script [`bat-rabbitmq-local.ps1`](bat-rabbitmq-local.ps1) với `RABBITMQ_NODENAME=rabbit@rmq-dtc245200428`, `erl_inetrc` ánh xạ `127.0.0.1 -> rmq-dtc245200428`, và đặt tên hiển thị cluster `rabbit@rmq-dtc245200428` qua HTTP API chính thức (`PUT /api/cluster-name`). Trên máy có Docker Desktop, có thể thay bằng lệnh:
+> **Lưu ý môi trường (đối chiếu B1 với slide 59):** Máy thực hành không cài Docker Desktop nên không chạy được lệnh `docker run --name edusubmit-rabbitmq --hostname rmq-dtc245200428 ...`. Thay vào đó, bài dùng RabbitMQ `3.13.7` + Erlang `26.2.5.16` cục bộ (thư mục dữ liệu riêng `%LOCALAPPDATA%\Bai7-RabbitMQ\data`) qua script [`bat-rabbitmq-local.ps1`](bat-rabbitmq-local.ps1) với `RABBITMQ_NODENAME=rabbit@rmq-dtc245200428`, `erl_inetrc` ánh xạ `127.0.0.1 -> rmq-dtc245200428`, và đặt tên hiển thị cluster `rabbit@rmq-dtc245200428` qua HTTP API chính thức (`PUT /api/cluster-name`). Do đó trong `B1.png` terminal hiển thị log `rabbitmq-server.bat` cục bộ (kèm `rabbit@rmq-dtc245200428.log` và `Starting broker... completed`), còn `B1-phu.png` bổ sung kiểm tra thực tế máy không có Docker và đối chiếu trực tiếp `/api/overview` với trang Overview. Trên máy có Docker Desktop, có thể thay bằng lệnh:
 > ```powershell
 > docker run --name edusubmit-rabbitmq --hostname rmq-dtc245200428 --rm -p 127.0.0.1:5672:5672 -p 127.0.0.1:15672:15672 rabbitmq:3-management
 > ```
@@ -51,7 +51,8 @@
 
 | Ảnh | Bước | Nội dung kiểm tra | Minh chứng |
 | --- | --- | --- | --- |
-| B1 | B0 – RabbitMQ | Node `rabbit@rmq-dtc245200428` tại Overview (góc phải & bảng Nodes) và terminal khởi động broker | ![B1](anh/B1.png) |
+| B1 | B0 – RabbitMQ | Node `rabbit@rmq-dtc245200428` tại Overview (góc phải & bảng Nodes) và terminal khởi động broker cục bộ | ![B1](anh/B1.png) |
+| B1-phụ | B0 – Đối chiếu Docker / local | Xác nhận máy chưa cài Docker nên dùng [`bat-rabbitmq-local.ps1`](bat-rabbitmq-local.ps1); live `/api/overview` và Overview đều trả `node = rabbit@rmq-dtc245200428`, `cluster_name = rabbit@rmq-dtc245200428` | ![B1-phu](anh/B1-phu.png) |
 | B2 | P6 – PubSubDemo | 4 terminal: publisher phát 5 (`EVT-0428-31e887`, `d93d48`, `536783`, `b254c0`, `6a2b1f`), `order.*` nhận 3, `user.*` nhận 2, `#` nhận 5 | ![B2](anh/B2.png) |
 | B3 | P6 – Bindings | `Exchanges -> demo.events -> Bindings` đủ 3 dòng (`#`, `order.*`, `user.*`), góc phải `Cluster rabbit@rmq-dtc245200428` | ![B3](anh/B3.png) |
 | B4 | E8 – EduSubmit 7.3 | 4 terminal: API (`15:30:28`), Worker (`15:30:30`), Notification (`15:30:30`), Client nhận SignalR bài `42801`, `score=8` | ![B4](anh/B4.png) |
