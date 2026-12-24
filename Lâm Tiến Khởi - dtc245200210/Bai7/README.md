@@ -99,5 +99,6 @@ Trang quản trị: <http://localhost:15672> (guest / guest).
 | Bước | Nội dung | Kết quả thực tế |
 |---|---|---|
 | E1 | Tạo `EventDrivenNotificationSystem.slnx` gồm 5 project `EduSubmit.Contracts`, `Submission.Api` (cổng 5200), `Grading.Worker`, `Notification.Api` (cổng 5300), `Submission.RealtimeClient`; thêm reference, `RabbitMQ.Client` 7.2.2 cho 2 API + worker, `Microsoft.AspNetCore.SignalR.Client` 10.0.15 cho client; đặt `launchSettings.json` và `appsettings.json` | `dotnet build`: 0 Warning(s), 0 Error(s); `.slnx` có đủ 5 dự án |
+| E2 | `StudentInfo.cs` (`Mssv = "dtc245200210"`, `SubmissionIdBase = 21000`, `Tag`), `Messages.cs` (`MessagingNames`, `SubmitAssignmentRequest`, `GradingJobMessage`, `SubmissionGradedEvent`, `SubmissionAcceptedResponse`, `SubmissionStatusResponse`, `SubmissionNotification`) | `dotnet build`: 0 Warning(s), 0 Error(s) |
 
 *README được cập nhật dần theo từng bước.*
