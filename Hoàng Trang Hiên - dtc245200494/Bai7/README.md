@@ -74,6 +74,16 @@
 
 ![P5](anh/P5.jpg)
 
+### Phần 2 – Bước 6: Subscriber nhận tin và ack (`B2.png`, `B3.png`)
+
+| Mã ca | Kiểm tra | Mong đợi | Thực tế | Kết quả |
+| :---: | :--- | :--- | :--- | :---: |
+| `P6-1` | Subscriber `order.*` | Nhận 3 (`order.created`, `order.paid`, `order.shipped`) | Nhận đủ 3 dòng (`EVT-0494-945400`, `EVT-0494-586e46`, `EVT-0494-ccdbef`) | ĐẠT |
+| `P6-2` | Subscriber `user.*` | Nhận 2 (`user.registered`, `user.updated`) | Nhận đủ 2 dòng (`EVT-0494-713946`, `EVT-0494-9b8f4e`) | ĐẠT |
+| `P6-3` | Subscriber `#` | Nhận 5 (tất cả sự kiện) | Nhận đủ 5 dòng | ĐẠT |
+| `P6-4` | Cùng `EventId` giữa các subscriber | Cùng một sự kiện có cùng `EventId` ở `order.*` và `#` | `EVT-0494-945400` có ở cả `order.*` và `#` (exchange nhân bản) | ĐẠT |
+| `P6-5` | Exchanges → `demo.events` → Bindings | 3 dòng: `#`, `order.*`, `user.*` | Đủ 3 dòng `demo.subscriber.hash`, `demo.subscriber.order.star`, `demo.subscriber.user.star` | ĐẠT |
+
 - **B2 (`anh/B2.png`):** PubSubDemo – 4 cửa sổ (3 subscriber `order.*`, `user.*`, `#` nhận 3 / 2 / 5 và publisher).
 - **B3 (`anh/B3.png`):** Trang quản trị RabbitMQ cho PubSubDemo.
 - **B4 (`anh/B4.png`):** EduSubmit 7.3 – 4 cửa sổ chạy end-to-end qua SignalR.
