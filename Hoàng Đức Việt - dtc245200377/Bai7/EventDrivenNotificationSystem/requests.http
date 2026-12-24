@@ -45,3 +45,4 @@ Content-Type: application/json
 ### 9.
 # Mong đợi: 200 OK – hub SignalR sẵn sàng (có connectionId)
 POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1
+

@@ -1,4 +1,4 @@
-﻿// ===== Bài 7 – PI 7.3: máy khách console – nộp bài qua REST, chờ kết quả qua SignalR (Mã nguồn 7.13) =====
+// ===== Bài 7 – PI 7.3: máy khách console – nộp bài qua REST, chờ kết quả qua SignalR (Mã nguồn 7.13) =====
 // Chạy (sau khi đã chạy Submission.Api, Grading.Worker, Notification.Api):
 //   dotnet run --project src/Submission.RealtimeClient
 //   dotnet run --project src/Submission.RealtimeClient -- http://localhost:5200 http://localhost:5300

@@ -1,4 +1,4 @@
-﻿// ===== Bài 7 – PI 7.3: Grading.Worker – nhận JOB (như Bài 6) rồi PHÁT SỰ KIỆN khi chấm xong (Mã nguồn 7.9) =====
+// ===== Bài 7 – PI 7.3: Grading.Worker – nhận JOB (như Bài 6) rồi PHÁT SỰ KIỆN khi chấm xong (Mã nguồn 7.9) =====
 // Worker KHÔNG gọi Notification.Api (không HTTP, không gRPC). Worker chỉ publish "submission.graded"
 // lên topic exchange; ai quan tâm thì tự bind hàng đợi của mình vào.
 // Chạy: dotnet run --project src/Grading.Worker

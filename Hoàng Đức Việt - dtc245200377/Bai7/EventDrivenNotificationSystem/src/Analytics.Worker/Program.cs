@@ -1,4 +1,4 @@
-﻿// ===== Bài 7 – BT1: Analytics.Worker – dịch vụ thứ ba nghe submission.received + submission.graded =====
+// ===== Bài 7 – BT1: Analytics.Worker – dịch vụ thứ ba nghe submission.received + submission.graded =====
 // Không sửa Grading.Worker và Notification.Api (0 dòng sửa).
 using System.Text;
 using EduSubmit.Contracts;

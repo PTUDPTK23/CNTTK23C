@@ -101,3 +101,4 @@
 
 - Đã bổ sung `SubmissionReceivedEvent` (`submission.received`) được phát từ `Submission.Api` lên exchange `edusubmit.submission.events` và tạo mới project `Analytics.Worker` bind hàng đợi bền `edusubmit.analytics.submission-events` vào cả `submission.received` và `submission.graded`.
 - `Grading.Worker` và `Notification.Api` giữ nguyên **0 dòng sửa**; khi nộp bài `37701`, `Analytics.Worker` nhận và thống kê chính xác `da nhan 1 bai, da cham 0 bai` → `da nhan 1 bai, da cham 1 bai` (xem ảnh `B7.png`).
+
