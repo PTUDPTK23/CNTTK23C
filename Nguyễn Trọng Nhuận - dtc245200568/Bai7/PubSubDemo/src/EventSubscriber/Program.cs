@@ -1,4 +1,5 @@
-// Bước 6: nhận tin và ack
+// Bước 7a: nhận tin, ack và chống xử lý trùng (idempotency)
+using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using EventContracts;
@@ -40,6 +41,9 @@ await channel.QueueBindAsync(
 
 Console.WriteLine($"{StudentInfo.Tag} Subscriber dang lang nghe: exchange={EventNames.Exchange}, pattern={bindingPattern}");
 Console.WriteLine($"{StudentInfo.Tag} Queue: {queueName}");
+// Mã nguồn 7.6: kho EventId đã xử lý (trong bộ nhớ - tắt tiến trình là mất)
+var processedIds = new ConcurrentDictionary<string, byte>();
+
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, eventArgs) =>
 {
@@ -49,6 +53,14 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
     if (evt is null)
     {
         await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false);
+        return;
+    }
+
+    // Idempotency: EventId đã gặp -> bỏ qua nhưng VẪN ack (để RabbitMQ xóa tin)
+    if (!processedIds.TryAdd(evt.EventId, 0))
+    {
+        Console.WriteLine($"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Bo qua trung lap: {evt.EventId}");
+        await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false);
         return;
     }
 
