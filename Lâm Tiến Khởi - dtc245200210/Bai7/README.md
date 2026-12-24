@@ -109,4 +109,6 @@ Trang quản trị: <http://localhost:15672> (guest / guest).
 
 ![B4 – 4 cửa sổ: nộp bài 21001, worker chấm và phát sự kiện, Notification.Api đẩy SignalR, client nhận kết quả](anh/B4.png)
 
+![B5 – RabbitMQ Management, tab Connections: Grading.Worker-dtc245200210, Notification.Api-dtc245200210, cụm rabbit@rmq-dtc245200210](anh/B5.png)
+
 *README được cập nhật dần theo từng bước.*
