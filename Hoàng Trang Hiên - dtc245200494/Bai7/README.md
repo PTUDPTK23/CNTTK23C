@@ -63,6 +63,15 @@
 
 ![P4](anh/P4.jpg)
 
+### Phần 2 – Bước 5: Subscriber tạo hàng đợi riêng và đăng ký theo mẫu (chưa nhận tin)
+
+| Mã ca | Kiểm tra | Mong đợi | Thực tế | Kết quả |
+| :---: | :--- | :--- | :--- | :---: |
+| `P5-1` | Bật 2 subscriber (`order.*`, `#`) | Mỗi cửa sổ in tên hàng đợi riêng | `Queue: demo.subscriber.order.star`, `Queue: demo.subscriber.hash` | ĐẠT |
+| `P5-2` | Exchanges → `demo.events` → Bindings | 2 dòng: `order.*`, `#` | `demo.subscriber.order.star (order.*)` và `demo.subscriber.hash (#)` | ĐẠT |
+| `P5-3` | Chạy publisher, xem Queues | `order.star`: Ready 3 · `hash`: Ready 5 · Consumers 0 | `demo.subscriber.order.star`: Ready 3, Consumers 0 · `demo.subscriber.hash`: Ready 5, Consumers 0 | ĐẠT |
+| `P5-4` | Enter ở 2 subscriber, xem lại Queues | 2 hàng đợi biến mất (`autoDelete`) | 0 hàng đợi subscriber | ĐẠT |
+
 - **B2 (`anh/B2.png`):** PubSubDemo – 4 cửa sổ (3 subscriber `order.*`, `user.*`, `#` nhận 3 / 2 / 5 và publisher).
 - **B3 (`anh/B3.png`):** Trang quản trị RabbitMQ cho PubSubDemo.
 - **B4 (`anh/B4.png`):** EduSubmit 7.3 – 4 cửa sổ chạy end-to-end qua SignalR.
