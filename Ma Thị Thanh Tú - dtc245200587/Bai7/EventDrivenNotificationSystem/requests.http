@@ -31,3 +31,6 @@ POST {{api}}/api/submissions
 Content-Type: application/json
 
 { "assignmentId": 1, "studentId":
+
+### 9. Mong đợi: 200 – hub SignalR sẵn sàng (có connectionId)
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1
