@@ -13,6 +13,10 @@ public static class MessagingNames
 
     // Hàng đợi RIÊNG của dịch vụ thông báo (dịch vụ khác tạo hàng đợi khác)
     public const string NotificationQueue = "edusubmit.notifications.submission-graded";
+
+    // BT1: Analytics.Worker (sự kiện tiếp nhận bài + hàng đợi thống kê riêng)
+    public const string SubmissionReceivedRoutingKey = "submission.received";
+    public const string AnalyticsQueue = "edusubmit.analytics.submission-events";
 }
 
 public sealed record SubmitAssignmentRequest(
@@ -52,3 +56,10 @@ public sealed record SubmissionNotification(
     int Score,
     string Status,
     DateTimeOffset GradedAt);
+
+// BT1: Sự kiện khi Submission.Api vừa tiếp nhận bài nộp
+public sealed record SubmissionReceivedEvent(
+    int SubmissionId,
+    int AssignmentId,
+    string StudentId,
+    DateTimeOffset ReceivedAt);
