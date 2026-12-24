@@ -61,6 +61,8 @@
 | `P4-2` | Tab Queues | Không có hàng đợi `demo.subscriber.*` nào (chưa có subscriber) | 0 hàng đợi subscriber | ĐẠT |
 | `P4-3` | 5 sự kiện vừa phát đi đâu? | Mất hẳn | Mất hẳn vì exchange không lưu tin, chưa có hàng đợi nào bind tới `demo.events` | ĐẠT |
 
+![P4](anh/P4.jpg)
+
 - **B2 (`anh/B2.png`):** PubSubDemo – 4 cửa sổ (3 subscriber `order.*`, `user.*`, `#` nhận 3 / 2 / 5 và publisher).
 - **B3 (`anh/B3.png`):** Trang quản trị RabbitMQ cho PubSubDemo.
 - **B4 (`anh/B4.png`):** EduSubmit 7.3 – 4 cửa sổ chạy end-to-end qua SignalR.
