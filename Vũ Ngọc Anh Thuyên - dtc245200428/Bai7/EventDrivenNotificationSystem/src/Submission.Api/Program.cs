@@ -35,8 +35,15 @@ app.MapPost("/api/submissions", async (
         request.AnswerText,
         DateTimeOffset.UtcNow);
 
-    await publisher.PublishAsync(job, cancellationToken);
-    Console.WriteLine($"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Nhan bai {submissionId}, da day job vao hang doi");
+    var receivedEvent = new SubmissionReceivedEvent(
+        submissionId,
+        request.AssignmentId,
+        request.StudentId,
+        DateTimeOffset.UtcNow);
+
+    await publisher.PublishJobAndReceivedAsync(job, receivedEvent, cancellationToken);
+
+    Console.WriteLine($"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Nhan bai {submissionId}, da day job va phat submission.received");
 
     // 202 = "da tiep nhan, ket qua chua co" (khac 200 = "day la ket qua")
     return Results.Accepted(
@@ -84,8 +91,9 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
     private readonly string _hostName =
         configuration["RabbitMq:HostName"] ?? "localhost";
 
-    public async Task PublishAsync(
+    public async Task PublishJobAndReceivedAsync(
         GradingJobMessage job,
+        SubmissionReceivedEvent receivedEvent,
         CancellationToken cancellationToken)
     {
         var factory = new ConnectionFactory
@@ -107,20 +115,44 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
             arguments: null,
             cancellationToken: cancellationToken);
 
-        var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(job));
-        var properties = new BasicProperties
+        await channel.ExchangeDeclareAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            type: ExchangeType.Topic,
+            durable: true,
+            autoDelete: false,
+            arguments: null,
+            cancellationToken: cancellationToken);
+
+        // BT1: phat submission.received truoc de job khong bi cham xong truoc khi client nhan 202
+        var eventBody = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(receivedEvent));
+        var eventProps = new BasicProperties
+        {
+            ContentType = "application/json",
+            MessageId = receivedEvent.SubmissionId.ToString(CultureInfo.InvariantCulture),
+            Type = nameof(SubmissionReceivedEvent),
+            Persistent = true
+        };
+        await channel.BasicPublishAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            routingKey: MessagingNames.SubmissionReceivedRoutingKey,
+            mandatory: false,
+            basicProperties: eventProps,
+            body: eventBody,
+            cancellationToken: cancellationToken);
+
+        var jobBody = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(job));
+        var jobProps = new BasicProperties
         {
             ContentType = "application/json",
             MessageId = job.SubmissionId.ToString(CultureInfo.InvariantCulture),
             Persistent = true
         };
-
         await channel.BasicPublishAsync(
             exchange: string.Empty,
             routingKey: MessagingNames.GradingQueue,
             mandatory: false,
-            basicProperties: properties,
-            body: body,
+            basicProperties: jobProps,
+            body: jobBody,
             cancellationToken: cancellationToken);
     }
 }

@@ -9,10 +9,14 @@ public static class MessagingNames
 
     // Bai 7: exchange SU KIEN (mot su kien -> moi hang doi da bind)
     public const string SubmissionEventsExchange = "edusubmit.submission.events";
+    public const string SubmissionReceivedRoutingKey = "submission.received";
     public const string SubmissionGradedRoutingKey = "submission.graded";
 
     // Hang doi RIENG cua dich vu thong bao (dich vu khac tao hang doi khac)
     public const string NotificationQueue = "edusubmit.notifications.submission-graded";
+
+    // BT1: hang doi RIENG cua dich vu thong ke
+    public const string AnalyticsQueue = "edusubmit.analytics.submission-events";
 }
 
 public sealed record SubmitAssignmentRequest(
@@ -26,6 +30,13 @@ public sealed record GradingJobMessage(
     string StudentId,
     string AnswerText,
     DateTimeOffset SubmittedAt);
+
+// BT1: su kien "Da tiep nhan bai nop X"
+public sealed record SubmissionReceivedEvent(
+    int SubmissionId,
+    int AssignmentId,
+    string StudentId,
+    DateTimeOffset ReceivedAt);
 
 // Su kien = "Bai nop X da duoc cham xong" - du du lieu de ben nhan phan ung ma khong phai hoi lai
 public sealed record SubmissionGradedEvent(
