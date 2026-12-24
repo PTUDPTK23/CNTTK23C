@@ -1,0 +1,69 @@
+@baseUrl = http://localhost:5000
+
+### Health / GET /
+GET {{baseUrl}}/
+
+### Nop bai hop le: mong doi 202 va Location/statusUrl
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV001",
+  "answerText": "RabbitMQ giup API xep bai vao queue va tra loi som cho may khach.",
+  "priority": 1
+}
+
+### Gui bai khac de thu worker
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV002",
+  "answerText": "Bai lam dai hon 80 ky tu de nhan diem toi da trong ham Grade cua worker.",
+  "priority": 3
+}
+
+### Hoi trang thai (thay 1001 bang submissionId vua nhan)
+GET {{baseUrl}}/api/submissions/1001
+
+### ID khong ton tai -> 404
+GET {{baseUrl}}/api/submissions/9999
+
+### Thieu answerText -> 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV003"
+}
+
+### Priority ngoai 1..3 -> 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV004",
+  "answerText": "Bai lam thu priority sai.",
+  "priority": 9
+}
+
+### JSON hong -> 400, khong xep vao queue
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### Thu tat RabbitMQ roi POST hop le: mong doi 503 va bai khong duoc chap nhan
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV005",
+  "answerText": "Thu gui bai khi broker dang tat.",
+  "priority": 1
+}

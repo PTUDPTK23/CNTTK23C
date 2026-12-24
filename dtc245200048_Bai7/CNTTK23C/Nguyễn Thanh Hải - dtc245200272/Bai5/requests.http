@@ -1,0 +1,49 @@
+### 1. Submit a long answer (expected score 10)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "sv001",
+  "answerText": "This answer is deliberately long enough to reach the highest grading threshold of eighty characters."
+}
+
+### 2. Submit a medium answer (expected score 8)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "sv001",
+  "answerText": "A medium answer with over forty characters."
+}
+
+### 3. Submit an answer of at least twelve characters (expected score 6)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "sv002",
+  "answerText": "Twelve chars!"
+}
+
+### 4. Submit a short answer (expected score 3)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "sv003",
+  "answerText": "short"
+}
+
+### 5. Missing answerText (expected 400, not 500)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "sv004"
+}
+
+### 6. Null body (expected 400)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+null
