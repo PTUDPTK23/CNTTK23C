@@ -66,3 +66,15 @@
 * **Minh chứng:**
   ![P4a - EventPublisher phát 5 sự kiện mang mã EVT-0483](anh/P4-phat-5-su-kien.jpg)
   ![P4b - Tab Queues trống (0 hàng đợi) vì exchange không giữ tin](anh/P4-queues-rong.png)
+
+---
+
+### Bước 5: `EventSubscriber` tạo hàng đợi riêng & bind theo mẫu (`P5-1` – `P5-4`)
+* **Thao tác:** Cập nhật `src/EventSubscriber/Program.cs` tạo hàng đợi tạm riêng (`exclusive: true`, `autoDelete: true`) theo đối số `order.*` / `#`, bind vào `demo.events` (chưa bật consumer), rồi phát 5 sự kiện từ `EventPublisher` và kiểm tra `autoDelete` khi nhấn Enter tắt 2 subscriber.
+* **Minh chứng:**
+  ![P5a - Code EventSubscriber Bước 5](anh/P5-code.jpg)
+  ![P5b - Chạy 2 subscriber (order.*, #) và EventPublisher](anh/P5-chay-2sub-pub.jpg)
+  ![P5c - Exchange demo.events hiện 2 bindings (# và order.*)](anh/P5-bindings.png)
+  ![P5d - Tab Queues hiện hash Ready=5 và order.star Ready=3](anh/P5-queues-ready.png)
+  ![P5e - P5-4 nhấn Enter tắt 2 subscriber](anh/P5-tat-subscriber.jpg)
+  ![P5f - P5-4 Tab Queues về 0 hàng đợi do autoDelete](anh/P5-queues-autodelete.png)
