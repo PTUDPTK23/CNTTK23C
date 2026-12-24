@@ -68,6 +68,10 @@ Trang quản trị: <http://localhost:15672> (guest / guest).
 
 **Dự đoán trước:** Bật ba subscriber `order.*`, `order.#`, `#` rồi phát `order.created.v2` (3 từ ngăn bởi dấu chấm). `order.*` khớp đúng một từ sau `order.` nên **không nhận** tin này. `order.#` khớp 0 hoặc nhiều từ sau `order.` nên **có nhận**, `#` khớp mọi routing key nên **có nhận**. `order.#` và `#` nhận cùng một EventId `EVT-0210-xxxxxx` (bản sao do exchange chép cho từng queue), publisher in một dòng `Da phat ... key=order.created.v2`; tab Queues cho thấy `order.star` không tăng, hai queue còn lại mỗi queue nhận bản sao.
 
+**Kết quả thực tế PT1:** Lúc 22:47:08 publisher phát `EVT-0210-130672` key=`order.created.v2` (162 byte). `order.*` (`demo.subscriber.order.star`) đang nghe nhưng không in dòng `Nhan` nào; `order.#` và `#` cùng nhận đúng `EVT-0210-130672 [order.created.v2] v1.0 - Su kien order.created.v2 #1`. Khớp dự đoán: `order.*` chỉ khớp đúng một từ sau `order.` nên không khớp key ba từ; `order.#` khớp phần còn lại gồm nhiều từ; `#` khớp mọi routing key. Exchange chép bản sao cho cả hai queue khớp mẫu.
+
+![PT1 – order.created.v2 với order.*, order.#, #](anh/PT1.png)
+
 ### PT2 – Tắt Notification.Api, gửi ca 3 hai lần
 
 **Dự đoán trước:** Queue bền `edusubmit.notifications.submission-graded` vẫn còn binding `submission.graded` nhưng **Consumers 0** khi Notification.Api tắt. Gửi ca 3 hai lần tạo hai job với hai ID khác nhau; Grading.Worker chấm xong cả hai, phát hai sự kiện `submission.graded`; topic exchange `edusubmit.submission.events` chép mỗi sự kiện vào queue nên queue **Ready 2, Consumers 0, Unacked 0** (sự kiện không mất như P4 vì đã có binding và queue bền giữ tin). Khi bật lại Notification.Api, BackgroundService nhận đủ hai sự kiện đúng hai SubmissionId, lưu thông báo rồi ACK nên **Ready về 0**; GET thông báo của cả hai ID trả 200 `Graded`.
