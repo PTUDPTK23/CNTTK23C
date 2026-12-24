@@ -130,4 +130,28 @@ Sau khi khôi phục `routingKey: MessagingNames.SubmissionGradedRoutingKey` (`s
 
 ![CD1 – chạy đúng từ đầu đến cuối sau khôi phục: 4 cửa sổ, submission 21001, worker score=8, Notification.Api gửi SignalR, client nhận score=8](anh/CD1.png)
 
+## 7. BT1 (cộng điểm) – Analytics.Worker đếm bài đã nhận và đã chấm
+
+- `EduSubmit.Contracts/Messages.cs`: thêm `SubmissionReceivedRoutingKey = "submission.received"`, `AnalyticsQueue = "edusubmit.analytics.submission-events"`, record `SubmissionReceivedEvent(SubmissionId, AssignmentId, StudentId, ReceivedAt)`.
+- `Submission.Api`: sau khi đẩy job vào `edusubmit.grading.jobs`, khai báo exchange `edusubmit.submission.events` (Topic, bền) và phát thêm `SubmissionReceivedEvent` với routing key `submission.received` (`Persistent = true`, `MessageId = SubmissionId`, `Type = SubmissionReceivedEvent`); API vẫn không biết ai nhận.
+- `Analytics.Worker` (project console mới, thêm vào solution, reference `EduSubmit.Contracts`, `RabbitMQ.Client` 7.2.2): `ClientProvidedName = Analytics.Worker-dtc245200210`, khai báo cùng exchange, tạo queue bền riêng `edusubmit.analytics.submission-events`, bind hai lần `submission.received` và `submission.graded`, đếm `receivedCount`/`gradedCount`, in nguyên JSON sự kiện kèm dòng `Thong ke: da nhan X bai, da cham Y bai`, ACK sau khi xử lý.
+- **Không sửa `Grading.Worker` và `Notification.Api`** trong BT1. Build solution: 0 Warning(s), 0 Error(s).
+
+Chạy (sau khi đã có broker và các dịch vụ chính):
+
+```powershell
+cd "EventDrivenNotificationSystem"
+dotnet run --project src/Analytics.Worker
+# cửa sổ khác: chạy Submission.Api, Notification.Api, Grading.Worker rồi nộp bài mới
+```
+
+**Kết quả thực tế:** Khởi động lại sạch API/Notification/Grading/Analytics rồi chạy `Submission.RealtimeClient` nộp bài đầu tiên **21001** lúc 23:49:57. Analytics.Worker đã bind sẵn hai key (`edusubmit.submission.events` → `edusubmit.analytics.submission-events`: `submission.graded`, `submission.received`), Connections có `Grading.Worker-dtc245200210`, `Analytics.Worker-dtc245200210`, `Notification.Api-dtc245200210`. Nhật ký Analytics.Worker:
+
+- 23:49:57 `submission.received  {"SubmissionId":21001,"AssignmentId":1,"StudentId":"dtc245200210","ReceivedAt":"2026-12-24T16:49:57.1905732+00:00"}` → `Thong ke: da nhan 1 bai, da cham 0 bai`.
+- 23:49:59 `submission.graded    {"SubmissionId":21001,"AssignmentId":1,"StudentId":"dtc245200210","Score":8,"Status":"Graded","GradedAt":"2026-12-24T16:49:59.2394654+00:00"}` → `Thong ke: da nhan 1 bai, da cham 1 bai`.
+
+Cùng ID **21001**, điểm 8 khớp với log worker/Notification và SignalR của client; luồng chính không bị ảnh hưởng.
+
+![B7 – Analytics.Worker in đủ submission.received và submission.graded cùng SubmissionId 21001, số đếm đã nhận 1 / đã chấm 0 rồi 1](anh/B7.png)
+
 *README được cập nhật dần theo từng bước.*
