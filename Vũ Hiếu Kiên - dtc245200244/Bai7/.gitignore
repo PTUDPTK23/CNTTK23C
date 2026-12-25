@@ -1,0 +1,9 @@
+﻿# Build output
+bin/
+obj/
+
+# IDE / user files
+.vs/
+.idea/
+*.user
+*.suo
