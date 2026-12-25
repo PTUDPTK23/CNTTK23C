@@ -3,7 +3,7 @@
 Cập nhật: 25/12/2026. Hạn nộp: 17h40 ngày 24/12/2026. Không nộp đúng hạn: 0 điểm. Tiêu chí: [TieuChiCham_Bai7.md](TieuChiCham_Bai7.md).
 
 - Điểm là tạm thời, giảng viên còn rà soát. Phần giải thích và dự đoán/giải thích phá thử đang được chấm tự động.
-- Dòng "Chờ xác nhận": giảng viên chưa chốt điểm.
+- Dòng "Chờ đổi tên PR": chấm sau khi PR được đặt lại đúng tên.
 - Phúc khảo bằng bình luận trên PR tương ứng.
 
 | MSSV | Họ tên | PR | Mốc nộp | Chạy được (4) | Phá thử (2) | Giải thích (2) | requests.http (1) | Git & PR (1) | Cộng (0,5) | Điểm (/10) | Ghi chú |
@@ -18,7 +18,7 @@ Cập nhật: 25/12/2026. Hạn nộp: 17h40 ngày 24/12/2026. Không nộp đú
 | DTC245200171 | Nguyễn Thành Long | #279 | Sau hạn | — | — | — | — | — | — | 0 | Nộp sau hạn → 0 |
 | DTC245200210 | Lâm Tiến Khởi | #280 | Sau hạn | — | — | — | — | — | — | 0 | Nộp sau hạn → 0 |
 | DTC245200214 | Trần Quang Dự | #262 | Đúng hạn | 3,75 | 0 | 0 | 1 | 0,75 | 0 | 5,5 | Ảnh đạt một nửa B4; 0 điểm PT1,PT2,PT3,PT4; Giải thích 0/2 (tạm); tên PR sai |
-| DTC245200225 | Dương Minh Quang | #247 | Đúng hạn | — | — | — | — | — | — | Chờ xác nhận |  |
+| DTC245200225 | Dương Minh Quang | #247 | Đúng hạn | 4 | 2 | 1,75 | 1 | 1 | 0,5 | 10 | Giải thích 1.75/2 (tạm) |
 | DTC245200244 | Vũ Hiếu Kiên | #266 | Đúng hạn | 4 | 2 | 2 | 1 | 1 | 0,5 | 10 |  |
 | DTC245200251 | Trương Thị Bích Ngọc | #274 | Đúng hạn | 3,5 | 1,5 | 1,75 | 1 | 1 | 0 | 8,75 | Thiếu/không hợp lệ ảnh B1; 0,25: PT2, PT4; Giải thích 1.75/2 (tạm) |
 | DTC245200257 | Lương Hải Anh | — | Không nộp | — | — | — | — | — | — | 0 | Không có PR Bài 7 |
@@ -37,8 +37,8 @@ Cập nhật: 25/12/2026. Hạn nộp: 17h40 ngày 24/12/2026. Không nộp đú
 | DTC245200424 | Ma Thị Uyên | #278 | Sau hạn | — | — | — | — | — | — | 0 | Nộp sau hạn → 0 |
 | DTC245200428 | Vũ Ngọc Anh Thuyên | #240 | Đúng hạn | 4 | 2 | 2 | 1 | 1 | 0,5 | 10 |  |
 | DTC245200452 | Nguyễn Tuấn Đạt | #235 | Đúng hạn | 4 | 2 | 0,75 | 1 | 1 | 0,5 | 9,25 | Giải thích 0.75/2 (tạm) |
-| DTC245200477 | Phan Ngô Huy Hoàng | #259 | Đúng hạn | — | — | — | — | — | — | Chờ xác nhận |  |
-| DTC245200483 | Phạm Vũ Quang Hưng | #233 | Đúng hạn | — | — | — | — | — | — | Chờ xác nhận |  |
+| DTC245200477 | Phan Ngô Huy Hoàng | #259 | Đúng hạn | 4 | 2 | 1,25 | 1 | 1 | 0,5 | 9,75 | Giải thích 1.25/2 (tạm) |
+| DTC245200483 | Phạm Vũ Quang Hưng | #233 | Đúng hạn | 4 | 2 | 0,75 | 1 | 1 | 0,5 | 9,25 | Giải thích 0.75/2 (tạm) |
 | DTC245200484 | Hoàng Trung Kiên | #232 | Đúng hạn | 2,25 | 1 | 0 | 0,5 | 1 | 0,5 | 5,25 | Thiếu/không hợp lệ ảnh B1,B3,B5; Ảnh đạt một nửa B2; 0,25: PT1 (thiếu dự đoán/giải thích), PT2 (thiếu dự đoán/giải thích), PT3 (thiếu dự đoán/giải thích), PT4 (thiếu dự đoán/giải thích); Giải thích 0/2 (tạm); requests.http thiếu ca/mã mong đợi |
 | DTC245200486 | Nguyễn Thanh Sơn | #254 | Đúng hạn | 3,75 | 2 | 1 | 1 | 1 | 0,5 | 9,25 | Ảnh đạt một nửa B3; Giải thích 1/2 (tạm) |
 | DTC245200494 | Hoàng Trang Hiên | #237 | Đúng hạn | 4 | 1,25 | 1 | 1 | 1 | 0 | 8,25 | 0 điểm PT3; 0,25: PT4; Giải thích 1/2 (tạm) |
