@@ -1,0 +1,7 @@
+# Khong dua thu muc build vao git
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.log
