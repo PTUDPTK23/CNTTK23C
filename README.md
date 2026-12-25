@@ -9,6 +9,7 @@ Thư mục nộp bài tập và dự án của sinh viên lớp Phát triển �
 - Tên PR: `Bai7 - MSSV - Họ tên`; chỉ sửa trong thư mục của mình.
 - Thang 10: Chạy được 4 · Phá thử có ảnh 2 · Giải thích 2 · `requests.http` 1 · Git & PR 1; cộng tối đa 0,5.
 - Tiêu chí đầy đủ: [TieuChiCham_Bai7.md](TieuChiCham_Bai7.md)
+- Bảng điểm tạm: [BangDiem_Bai7.md](BangDiem_Bai7.md)
 
 ## 📢 Thông báo – Bài 6: RabbitMQ và Worker Service (cập nhật 17/12/2026)
 
