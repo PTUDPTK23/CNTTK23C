@@ -1,0 +1,20 @@
+@submissionUrl = http://localhost:5200
+@notificationUrl = http://localhost:5300
+@mssv = dtc245200867
+
+### 1. Nop bai moi (nhan 202 Accepted + ma bai tiep theo, vd 86702)
+# @name submit
+POST {{submissionUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "{{mssv}}",
+  "answerText": "Kien truc event-driven giup tach roi service bang RabbitMQ va SignalR."
+}
+
+### 2. Xem trang thai tai Submission.Api
+GET {{submissionUrl}}/api/submissions/{{submit.response.body.submissionId}}
+
+### 3. Doi ~3 giay roi xem ket qua thong bao tai Notification.Api
+GET {{notificationUrl}}/api/submissions/{{submit.response.body.submissionId}}/notifications
