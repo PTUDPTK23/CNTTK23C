@@ -1,0 +1,67 @@
+
+### 1. GET kiểm tra API
+GET http://localhost:5200/
+
+###
+
+### 2. Truy vấn rút gọn
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { id title } }"
+}
+
+###
+
+### 3. Truy vấn đầy đủ
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { id title author year genre } }"
+}
+
+###
+
+### 4. Truy vấn sai trường Title
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { Title } }"
+}
+
+###
+
+### 5. Truy vấn book có argument chưa hỗ trợ
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": "{ book(id: 3) { title } }"
+}
+
+###
+
+### 6. Truy vấn rỗng
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+###
+
+### 7. Gửi POST không có Content-Type
+POST http://localhost:5200/graphql
+
+{
+  "query": "{ books { id title } }"
+}
+
+###
+
+### 8. Gửi GET đến endpoint GraphQL
+GET http://localhost:5200/graphql
