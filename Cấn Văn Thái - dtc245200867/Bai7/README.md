@@ -1,4 +1,4 @@
-# Bài 7: Pub/Sub & Event-Driven Notification System
+# Bài 7: Event-driven và Pub/Sub
 
 - **Họ và tên:** Cấn Văn Thái
 - **MSSV:** `dtc245200867`
@@ -7,130 +7,64 @@
 
 ---
 
-## 1. Cấu trúc thư mục
+## 1. Bảng ảnh bắt buộc (B1–B6, B7)
 
-```text
-Bai7/
-├── Anh/                                # Toàn bộ ảnh minh chứng (B1–B7, PT1–PT4)
-├── PubSubDemo/                         # Phần 1–2: Topic exchange & chống trùng lặp
-└── EventDrivenNotificationSystem/      # Phần 3 & BT1: Hệ thống EduSubmit 7.3
-    ├── EventDrivenNotificationSystem.slnx
-    ├── requests.http                   # Đủ 8 ca kiểm thử kèm mã HTTP mong đợi
-    └── src/
-        ├── EduSubmit.Contracts/        # Messages.cs, StudentInfo.cs
-        ├── Submission.Api/             # http://localhost:5200
-        ├── Grading.Worker/             # Chấm điểm & phát event submission.graded
-        ├── Notification.Api/           # http://localhost:5300 (SignalR Hub)
-        ├── Submission.RealtimeClient/  # Client nộp bài & nhận thông báo real-time
-        └── Audit.Subscriber/           # Subscriber thứ ba ghi log (BT1)
-```
-
----
-
-## 2. Kết quả chạy & ảnh minh chứng
-
-### Chuẩn bị
-- **B1 — RabbitMQ:** Chạy Docker trên Ubuntu VM (`192.168.119.128`) với hostname `rabbit@rmq-dtc245200867`.
+| Ảnh | Nội dung | Kết quả chính chủ |
+| :--- | :--- | :--- |
+| `B1.png` | Bật RabbitMQ Docker mang MSSV | `rabbit@rmq-dtc245200867` |
+| `B2.png` | `PubSubDemo` chạy 4 cửa sổ | `order.*` nhận 3, `user.*` nhận 2, `#` nhận 5 (`EVT-0867-...`) |
+| `B3.png` | Trang quản trị RabbitMQ | Exchange `demo.events` (`topic`, `durable: true`), 3 bindings |
+| `B4.png` | EduSubmit 7.3 chạy end-to-end | Bài `86701` → `score=8` qua SignalR lúc `15:10:41` |
+| `B5.png` | Tab Connections RabbitMQ | `Grading.Worker-dtc245200867`, `Notification.Api-dtc245200867` |
+| `B6.png` | Kiểm thử `requests.http` | Bài `86702` → `200`, `"status": "Graded"`, `"score": 8` |
+| `B7.png` | Điểm cộng BT1 (`Audit.Subscriber`) | Nghe queue riêng `edusubmit.audit.submission-graded` |
 
 ![B1](Anh/B1.png)
-
-### Phần 1–2: `PubSubDemo`
-- **B2 — Kết quả chạy Pub/Sub:** Phát 5 sự kiện qua topic exchange `demo.events`, các subscriber khớp pattern (`order.*` nhận 3, `user.*` nhận 2, `#` nhận 5) đều nhận đúng bản sao message.
-
 ![B2](Anh/B2.png)
-
-- **B3 — Giao diện quản trị RabbitMQ:** Exchange `demo.events` (`topic`, `durable: true`) bind đúng 3 queue: `demo.subscriber.hash` (`#`), `demo.subscriber.order.star` (`order.*`), `demo.subscriber.user.star` (`user.*`).
-
 ![B3](Anh/B3.png)
-
-### Phần 3: `EventDrivenNotificationSystem` (EduSubmit 7.3)
-- **B4 — Luồng end-to-end (`86701`):** `Submission.Api` nhận bài → `Grading.Worker` chấm `score=8` và phát `submission.graded` → `Notification.Api` đẩy SignalR về `Submission.RealtimeClient` (~2 giây).
-
 ![B4](Anh/B4.png)
-
-- **B5 — RabbitMQ Connections:** Đủ 2 kết nối `Notification.Api-dtc245200867` và `Grading.Worker-dtc245200867` đang `running`.
-
 ![B5](Anh/B5.png)
-
-- **B6 — Kiểm thử bằng `requests.http` (`86702`):** Gửi `POST /api/submissions` nhận `202 Accepted` và tra cứu kết quả `Graded` (`score: 8`) từ `Notification.Api` nhận `200 OK`.
-
 ![B6](Anh/B6.png)
-
----
-
-## 3. Các ca phá thử (Dự đoán → Thực tế → Giải thích)
-
-### PT1 — Routing wildcard (`order.*` so với `order.#` và `#`)
-- **Dự đoán:** Khi phát sự kiện có routing key 3 từ `order.created.v2`, subscriber dùng pattern `order.*` sẽ **không** nhận được vì dấu `*` chỉ khớp đúng **1 từ** sau `order.`. Trong khi đó, subscriber dùng pattern `order.#` và `#` sẽ **nhận được** vì dấu `#` khớp **0 hoặc nhiều từ**.
-- **Thực tế:** Đúng như dự đoán. Chỉ `order.#` và `#` nhận được message `order.created.v2`, còn `order.*` và `user.*` không nhận được.
-- **Giải thích:** Trên RabbitMQ **Topic Exchange**, routing key là các từ phân tách bởi dấu chấm (`.`). Wildcard `*` đại diện cho đúng 1 từ, còn `#` đại diện cho 0 hoặc nhiều từ. Nhờ vậy, publisher không cần biết danh sách người nhận mà chỉ cần gắn đúng routing key.
-
-![PT1](Anh/PT1.png)
-
-### PT2 — Tắt `Notification.Api` (Durable Queue)
-- **Dự đoán:** Khi tắt `Notification.Api` rồi nộp bài mới (`86703`), `Submission.Api` vẫn nhận bài bình thường và `Grading.Worker` vẫn chấm xong rồi phát event `submission.graded`. Event sẽ không bị mất mà nằm chờ trong queue `edusubmit.notifications.submission-graded` (`Ready = 1`). Khi bật lại `Notification.Api`, service sẽ tự động lấy event cũ ra xử lý.
-- **Thực tế:**
-  - **PT2a:** `Submission.Api` trả `202 Accepted` cho bài `86703`, `Grading.Worker` chấm `score=8`. Trên RabbitMQ, queue `edusubmit.notifications.submission-graded` (có cờ `D` – durable) ghi nhận `Ready = 1`.
-  - **PT2b:** Ngay khi bật lại `Notification.Api`, log lập tức nhận sự kiện `submission.graded` cho bài `86703` (`score=8`) và đẩy SignalR.
-- **Giải thích:** Vì queue `edusubmit.notifications.submission-graded` được khai báo `durable: true` và **đã bind sẵn** vào exchange trước khi `Notification.Api` tắt, RabbitMQ lưu giữ tin nhắn an toàn thay vì hủy bỏ. Đây là cơ chế đảm bảo độ tin cậy và tính chịu lỗi (fault tolerance) khi một subscriber tạm ngưng.
-
-![PT2a](Anh/PT2a.png)
-![PT2b](Anh/PT2b.png)
-
-### PT3 — Tắt `Grading.Worker` (Xử lý bất đồng bộ)
-- **Dự đoán:** Khi tắt `Grading.Worker` rồi nộp bài mới, `Submission.Api` **không bị treo hay lỗi 500** mà vẫn trả về `202 Accepted` ngay lập tức. Job chấm bài sẽ nằm chờ trong queue `edusubmit.grading.jobs` (`Ready > 0`). Khi bật lại `Grading.Worker`, worker sẽ tự động lấy toàn bộ các job đang chờ ra chấm và phát event sang `Notification.Api`.
-- **Thực tế:**
-  - **PT3a:** Dù `Grading.Worker` đã tắt, `POST /api/submissions` vẫn trả `202 Accepted`. Queue `edusubmit.grading.jobs` (cờ `D` – durable) hiển thị `Ready = 2` (2 bài đang nằm chờ).
-  - **PT3b:** Khi bật lại `Grading.Worker`, nó tự động rút lần lượt cả 2 bài `86704` và `86705` ra chấm (`score=8`, cách nhau ~2 giây) và phát event sang `Notification.Api`.
-- **Giải thích:** `Submission.Api` và `Grading.Worker` được tách rời hoàn toàn (loose coupling) qua hàng đợi công việc `edusubmit.grading.jobs`. Người dùng không phải chờ quá trình chấm điểm tốn thời gian mới nhận được phản hồi HTTP (`202 Accepted`), đồng thời không bị mất bài nộp khi worker tạm dừng hoặc quá tải.
-
-![PT3a](Anh/PT3a.png)
-![PT3b](Anh/PT3b.png)
-
-### PT4 — Chống xử lý trùng lặp (Idempotency)
-- **Dự đoán:** Khi gửi trùng một event (cùng `EventId` `EVT-0867-3c99a5`):
-  - Khi bật `TryAdd` (PT4a): Subscriber chỉ xử lý **1 lần** duy nhất và bỏ qua bản sao trùng lặp.
-  - Khi tạm tắt `TryAdd` (PT4b): Subscriber sẽ xử lý **2 lần** cùng một mã sự kiện.
-- **Thực tế:**
-  - **PT4a:** Bật `TryAdd` → log ghi nhận chỉ xử lý lần đầu và bỏ qua bản trùng.
-  - **PT4b:** Tắt `TryAdd` → cả `order.*` và `#` đều in ra 2 lần cùng mã `EVT-0867-3c99a5`.
-- **Giải thích:** Trong hệ thống phân tán, RabbitMQ đảm bảo cơ chế **at-least-once delivery** (giao ít nhất một lần) nên tin nhắn có thể bị gửi lại khi có lỗi mạng hoặc retry. Do đó, consumer cần cài đặt **idempotent** (lưu tập `EventId` đã xử lý bằng `ConcurrentDictionary.TryAdd`) để tránh xử lý lặp gây sai lệch dữ liệu.
-
-![PT4a](Anh/PT4a.png)
-![PT4b](Anh/PT4b.png)
-
----
-
-## 4. Bài tập mở rộng (BT1)
-
-- **BT1 — Subscriber thứ ba (`Audit.Subscriber`):** Thêm service dùng queue riêng (`edusubmit.audit.submission-graded`) cùng bind vào exchange `edusubmit.submission.events` với routing key `submission.graded`. Khi có bài được chấm, cả `Notification.Api` và `Audit.Subscriber` đều đồng thời nhận được bản sao sự kiện mà không cần sửa code của `Submission.Api`, `Grading.Worker` hay `Notification.Api`.
-
 ![B7](Anh/B7.png)
 
 ---
 
-## 5. Giải thích kiến trúc
+## 2. Bảng ca phá thử (PT1–PT4)
 
-1. **Tại sao dùng Pub/Sub (Topic Exchange) thay vì gọi HTTP trực tiếp?**
-   - Giúp **tách rời (loose coupling)** giữa bên phát (`Grading.Worker`) và các bên nhận (`Notification.Api`, `Audit.Subscriber`). Khi muốn thêm dịch vụ mới (ví dụ gửi email, ghi audit log), chỉ cần tạo subscriber mới với queue riêng bind vào exchange mà không phải sửa code bên phát.
-2. **Tại sao `Submission.Api` trả `202 Accepted` thay vì `200 OK`?**
-   - Vì việc chấm bài diễn ra **bất đồng bộ** ở `Grading.Worker`. `202 Accepted` báo cho client biết hệ thống đã tiếp nhận bài nộp hợp lệ và đang đưa vào hàng đợi xử lý (`Processing`), tránh nghẽn kết nối HTTP.
-3. **Vai trò của `durable: true` trên Exchange và Queue:**
-   - Giữ lại cấu trúc exchange/queue và tin nhắn đang chờ ngay cả khi consumer tạm tắt (PT2, PT3) hoặc broker khởi động lại, giúp hệ thống không bị mất sự kiện.
-4. **Tại sao mỗi Subscriber phải dùng một Queue riêng?**
-   - Nếu nhiều subscriber dùng chung một queue, RabbitMQ sẽ chia tải theo kiểu Round-Robin (mỗi tin chỉ đến 1 subscriber). Dùng queue riêng cho mỗi subscriber giúp exchange **sao chép (fan-out)** cùng một sự kiện đến tất cả subscriber khớp pattern.
-5. **Tại sao phải dùng `TryAdd` để chống trùng lặp?**
-   - Cơ chế **at-least-once** của message broker không loại trừ khả năng một tin nhắn đến 2 lần. Kiểm tra `EventId` bằng `TryAdd` đảm bảo tính **idempotency** (xử lý 1 lần hay nhiều lần đều cho cùng một trạng thái dữ liệu đúng).
+| Ca | Dự đoán (trước khi chạy) | Kết quả thật | Giải thích | Ảnh |
+| :--- | :--- | :--- | :--- | :--- |
+| **PT1** | Phát `order.created.v2` (3 từ): `order.*` **không nhận**, `order.#` và `#` **nhận được**. | Đúng như dự đoán: `order.*` không nhận, `order.#` và `#` nhận được `EVT-0867-349776` (`order.created.v2`). | Trên Topic Exchange, dấu `*` chỉ khớp **đúng 1 từ** phân tách bởi dấu chấm, còn `#` khớp **0 hoặc nhiều từ**. | ![PT1](Anh/PT1.png) |
+| **PT2** | Tắt `Notification.Api`, nộp bài mới (`86703`): `Grading.Worker` vẫn chấm xong, sự kiện nằm chờ trong hàng đợi bền `edusubmit.notifications.submission-graded`. Bật lại thì nhận đủ. | **PT2a:** Queue có cờ `D`, `Ready = 1` (bài `86703`). **PT2b:** Bật lại `Notification.Api` tự nhận ngay sự kiện `86703` (`score=8`). | Queue được khai báo `durable: true` và đã bind sẵn vào exchange nên RabbitMQ giữ tin nhắn an toàn khi subscriber tạm ngưng. | ![PT2a](Anh/PT2a.png) ![PT2b](Anh/PT2b.png) |
+| **PT3** | Sửa tạm `routingKey` ở `Grading.Worker` thành `"submission.grade"` (thiếu chữ `d`): worker vẫn in `Da phat event` (không lỗi), nhưng `Notification.Api` không nhận được, client bị timeout. | Worker vẫn chấm bài `86701` (`score=8`) và in `Da phat event submission.graded.` không báo lỗi; không có queue nào khớp `"submission.grade"` nên client in `Qua thoi gian cho thong bao SubmissionGraded.`. | RabbitMQ Topic Exchange không báo lỗi khi phát sự kiện sai routing key — nếu không có queue nào khớp binding, message sẽ bị âm thầm bỏ qua (drop). | ![PT3](Anh/PT3.png) |
+| **PT4** | Phát trùng `EventId` (`EVT-0867-3c99a5`): bật `TryAdd` (**PT4a**) thì chỉ xử lý 1 lần; tắt `TryAdd` (**PT4b**) thì xử lý 2 lần. | **PT4a:** Bỏ qua bản trùng. **PT4b:** Cả `order.*` và `#` đều in `Nhan` **2 lần** cùng mã `EVT-0867-3c99a5`. | RabbitMQ giao tin theo cơ chế **at-least-once** nên tin có thể lặp lại; subscriber cần cài đặt **idempotent** (dùng `TryAdd` lưu `EventId`) để tránh xử lý trùng. | ![PT4a](Anh/PT4a.png) ![PT4b](Anh/PT4b.png) |
 
 ---
 
-## 6. Lệnh chạy nhanh
+## 3. Ba câu giải thích (tiêu chí 3)
 
-```powershell
-# Đứng tại thư mục Bai7\EventDrivenNotificationSystem
-dotnet run --project src/Submission.Api
-dotnet run --project src/Notification.Api
-dotnet run --project src/Grading.Worker
-dotnet run --project src/Audit.Subscriber
-dotnet run --project src/Submission.RealtimeClient
-```
+### Câu 1. Sự kiện khác yêu cầu thế nào? Vì sao `Grading.Worker` không gọi `Notification.Api` bằng HTTP?
+- **Yêu cầu (Command/Request):** Ra lệnh cho một dịch vụ cụ thể làm một việc và chờ kết quả (ví dụ `POST /api/submissions` gửi bài chấm).
+- **Sự kiện (Event):** Thông báo **việc đã xảy ra** trong quá khứ (`submission.graded`), bên phát không cần biết ai đang nghe.
+- **Lý do không gọi HTTP trực tiếp:** Giúp **tách rời (loose coupling)** giữa `Grading.Worker` và `Notification.Api`. Nếu `Notification.Api` tắt (như ca **PT2**), worker không bị lỗi hay nghẽn; khi cần thêm subscriber mới (như `Audit.Subscriber` ở **BT1**), chỉ cần tạo queue riêng bind vào exchange mà không phải sửa code worker.
+- **Luồng thực tế với mã bài `86701` (`B4.png`):**
+  ```text
+  Submission.RealtimeClient -> Submission.Api (POST /api/submissions -> 202, mã 86701)
+    -> Queue edusubmit.grading.jobs
+    -> Grading.Worker (chấm bài 86701, score=8)
+    -> Exchange edusubmit.submission.events (routingKey: submission.graded)
+    -> Queue edusubmit.notifications.submission-graded
+    -> Notification.Api (đẩy SignalR nhóm submission:86701)
+    -> Submission.RealtimeClient (nhận thông báo lúc 15:10:41: score=8)
+  ```
+
+### Câu 2. Vì sao mỗi subscriber một hàng đợi riêng? So sánh với Bài 6.
+- **Bài 6 (Work Queue):** Nhiều worker dùng **chung 1 hàng đợi** (`edusubmit.grading.queue`) để **chia việc** theo kiểu Round-Robin (mỗi job chỉ giao cho **1** worker xử lý).
+- **Bài 7 (Pub/Sub):** Mỗi subscriber tạo **1 hàng đợi riêng** bind vào exchange `demo.events` để exchange **sao chép (fan-out)** cùng một sự kiện đến mọi subscriber khớp pattern.
+- **Dẫn chứng thực tế:**
+  - **`B2.png`:** Publisher phát 5 sự kiện → `order.*` nhận **3**, `user.*` nhận **2**, `#` nhận đủ **5** (các tin được sao chép độc lập sang 3 queue).
+  - **`PT1.png`:** Phát `order.created.v2` → `order.*` không nhận, còn `order.#` và `#` đều nhận được bản sao `EVT-0867-349776`.
+
+### Câu 3. Vì sao worker phát sự kiện trước, ack job sau? RabbitMQ giao "ít nhất một lần" thì subscriber phải làm gì?
+- **Phát sự kiện trước, ack job sau:** Để đảm bảo **không mất dữ liệu**. Nếu worker ack job trước rồi mới crash trước khi kịp phát `submission.graded`, bài nộp coi như đã bị lấy khỏi queue nhưng kết quả sẽ không bao giờ được phát đi. Khi phát trước rồi mới ack, nếu worker sập trước lúc ack thì RabbitMQ sẽ giao lại job để chấm và phát lại sự kiện.
+- **Cơ chế "ít nhất một lần" (at-least-once delivery):** Có thể khiến subscriber nhận cùng một `EventId` nhiều lần. Do đó, subscriber **bắt buộc phải xử lý lũy đẳng (idempotent)** bằng cách lưu các `EventId` đã xử lý (ví dụ `ConcurrentDictionary.TryAdd`) và bỏ qua bản trùng.
+- **Dẫn chứng `PT4`:** Khi bật `TryAdd` (`PT4a`), bản trùng `EVT-0867-3c99a5` bị bỏ qua; khi tạm tắt `TryAdd` (`PT4b`), cả `order.*` và `#` đều xử lý **2 lần** cùng một sự kiện.
