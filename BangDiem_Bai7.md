@@ -16,7 +16,7 @@ Cập nhật: 26/12/2026. Hạn nộp: 17h40 ngày 24/12/2026. Không nộp đú
 | DTC245200137 | Nguyễn Thị Thanh Thảo | #275 | Đúng hạn | 4 | 1,5 | 0 | 1 | 0,75 | 0 | 7,25 | 0 điểm PT3; Giải thích 0/2 (tạm); 2 commit |
 | DTC245200171 | Nguyễn Thành Long | #279 | Sau hạn | — | — | — | — | — | — | 0 | Nộp sau hạn → 0 |
 | DTC245200210 | Lâm Tiến Khởi | #280 | Sau hạn | — | — | — | — | — | — | 0 | Nộp sau hạn → 0 |
-| DTC245200214 | Trần Quang Dự | #262 | Đúng hạn | 3,75 | 0 | 0 | 1 | 0,75 | 0 | 5,5 | Ảnh đạt một nửa B4; 0 điểm PT1,PT2,PT3,PT4; Giải thích 0/2 (tạm); tên PR sai |
+| DTC245200214 | Trần Quang Dự | #262 | Đúng hạn | 3,75 | 0 | 0 | 1 | 1 | 0 | 5,75 | Ảnh đạt một nửa B4; 0 điểm PT1,PT2,PT3,PT4; Giải thích 0/2 (tạm); đã đổi tên PR đúng hạn 26/12 |
 | DTC245200225 | Dương Minh Quang | #247 | Đúng hạn | 4 | 2 | 1,75 | 1 | 1 | 0,5 | 10 | Giải thích 1.75/2 (tạm) |
 | DTC245200244 | Vũ Hiếu Kiên | #266 | Đúng hạn | 4 | 2 | 2 | 1 | 1 | 0,5 | 10 |  |
 | DTC245200251 | Trương Thị Bích Ngọc | #274 | Đúng hạn | 3,5 | 1,5 | 1,75 | 1 | 1 | 0 | 8,75 | Thiếu/không hợp lệ ảnh B1; 0,25: PT2, PT4; Giải thích 1.75/2 (tạm) |
@@ -44,7 +44,7 @@ Cập nhật: 26/12/2026. Hạn nộp: 17h40 ngày 24/12/2026. Không nộp đú
 | DTC245200495 | Trần Bình Quân | #268 | Đúng hạn | 0,5 | 0 | 0 | 1 | 0,5 | 0 | 2 | Code thiếu thành phần; Thiếu/không hợp lệ ảnh B1,B2,B3,B4,B5,B6; 0 điểm PT1,PT2,PT3,PT4; Giải thích 0/2 (tạm); 1 commit |
 | DTC245200533 | Phan Khắc Quang | #245 | Đúng hạn | 4 | 1,75 | 1 | 1 | 1 | 0,5 | 9,25 | 0,25: PT2; Giải thích 1/2 (tạm) |
 | DTC245200568 | Nguyễn Trọng Nhuận | #277 | Sau hạn | — | — | — | — | — | — | 0 | Nộp sau hạn → 0 |
-| DTC245200572 | Lê Hoàng Quân | #252 | Đúng hạn | 3 | 0,75 | 0 | 0,5 | 0,25 | 0 | 4,5 | Thiếu/không hợp lệ ảnh B3,B5; 0 điểm PT1; 0,25: PT2 (thiếu dự đoán/giải thích), PT3 (thiếu dự đoán/giải thích), PT4 (thiếu dự đoán/giải thích); Giải thích 0/2 (tạm); requests.http thiếu ca/mã mong đợi; 1 commit; tên PR sai |
+| DTC245200572 | Lê Hoàng Quân | #252 | Đúng hạn | 3 | 0,75 | 0 | 0,5 | 0,5 | 0 | 4,75 | Thiếu/không hợp lệ ảnh B3,B5; 0 điểm PT1; 0,25: PT2 (thiếu dự đoán/giải thích), PT3 (thiếu dự đoán/giải thích), PT4 (thiếu dự đoán/giải thích); Giải thích 0/2 (tạm); requests.http thiếu ca/mã mong đợi; 1 commit; đã đổi tên PR đúng hạn 26/12 |
 | DTC245200573 | Lý Kiều Trang | #267 | Đúng hạn | 4 | 0 | 0 | 1 | 1 | 0 | 6 | 0 điểm PT1,PT2,PT3,PT4; Giải thích 0/2 (tạm) |
 | DTC245200587 | Ma Thị Thanh Tú | #273 | Đúng hạn | 4 | 0,5 | 0 | 1 | 1 | 0 | 6,5 | 0 điểm PT3,PT4; 0,25: PT1 (thiếu dự đoán/giải thích), PT2 (thiếu dự đoán/giải thích); Giải thích 0/2 (tạm) |
 | DTC245200598 | Nguyễn Mạnh Kiên | #243 | Đúng hạn | 2,75 | 0 | 0 | 1 | 0,75 | 0 | 4,5 | Thiếu/không hợp lệ ảnh B5,B6; Ảnh đạt một nửa B4; 0 điểm PT1,PT2,PT3,PT4; Giải thích 0/2 (tạm); 2 commit |
