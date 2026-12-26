@@ -1,9 +1,0 @@
-**/bin/
-**/obj/
-**/.vs/
-*.user
-*.suo
-*.log
-notifications.jsonl
-__pycache__/
-anh-chay-lai/

@@ -1,5 +1,0 @@
-[dtc245200244] Subscriber dang lang nghe: exchange=demo.events, pattern=order.*
-[dtc245200244] Queue: demo.subscriber.order.star
-[dtc245200244] Nhan Ctrl+C de dung.
-[dtc245200244] [16:33:55] Nhan: EVT-0244-57daf5 [order.paid] v1.0 - Thanh toan don hang (lan 1)
-[dtc245200244] [16:33:56] Bo qua trung lap: EVT-0244-57daf5

@@ -1,9 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src/EduSubmit.Api/EduSubmit.Api.csproj" />
-    <Project Path="src/EduSubmit.Audit/EduSubmit.Audit.csproj" />
-    <Project Path="src/EduSubmit.Contracts/EduSubmit.Contracts.csproj" />
-    <Project Path="src/EduSubmit.Judge/EduSubmit.Judge.csproj" />
-    <Project Path="src/EduSubmit.Notify/EduSubmit.Notify.csproj" />
-  </Folder>
-</Solution>

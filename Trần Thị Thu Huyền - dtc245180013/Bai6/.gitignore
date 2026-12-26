@@ -1,9 +1,0 @@
-# .NET build artifacts
-bin/
-obj/
-.vs/
-*.user
-*.suo
-*.cache
-TestResults/
-*.log

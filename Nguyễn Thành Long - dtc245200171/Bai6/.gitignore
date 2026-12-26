@@ -1,9 +1,0 @@
-**/[Bb]in/
-**/[Oo]bj/
-.venv/
-.vscode/
-.vs/
-.idea/
-*.user
-*.suo
-*.pdf

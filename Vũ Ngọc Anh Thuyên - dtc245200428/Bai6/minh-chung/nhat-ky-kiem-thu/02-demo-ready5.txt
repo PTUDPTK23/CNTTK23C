@@ -1,8 +1,0 @@
-﻿[15:36:19.949] Da gui TASK-0001: Cham bai 1 (uu tien 1, 107 byte)
-[15:36:19.955] Da gui TASK-0002: Cham bai 2 (uu tien 1, 107 byte)
-[15:36:19.955] Da gui TASK-0003: Cham bai 3 (uu tien 1, 107 byte)
-[15:36:19.955] Da gui TASK-0004: Cham bai 4 (uu tien 1, 107 byte)
-[15:36:19.955] Da gui TASK-0005: Cham bai 5 (uu tien 1, 107 byte)
-Xong. Da dua 5 cong viec vao 'demo.task.queue' tai localhost. Khong cho ai xu ly!
-2026-12-17T15:36:21.619+07:00 GET /api/queues/%2F/demo.task.queue
-demo.task.queue   Ready=5   Unacked=0   Consumers=0
