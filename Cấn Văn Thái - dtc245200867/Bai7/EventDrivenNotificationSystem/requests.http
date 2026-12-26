@@ -2,7 +2,16 @@
 @notificationUrl = http://localhost:5300
 @mssv = dtc245200867
 
-### 1. Nop bai moi (nhan 202 Accepted + ma bai tiep theo, vd 86702)
+### 1. Kiem tra Submission.Api
+# Mong doi: 200
+GET {{submissionUrl}}/
+
+### 2. Kiem tra Notification.Api
+# Mong doi: 200, co "student":"dtc245200867"
+GET {{notificationUrl}}/
+
+### 3. Nop bai moi
+# Mong doi: 202 Processing
 # @name submit
 POST {{submissionUrl}}/api/submissions
 Content-Type: application/json
@@ -13,8 +22,25 @@ Content-Type: application/json
   "answerText": "Kien truc event-driven giup tach roi service bang RabbitMQ va SignalR."
 }
 
-### 2. Xem trang thai tai Submission.Api
+### 4. Xem trang thai tai Submission.Api (ket qua khong quay ve API)
+# Mong doi: 200 Processing (ket qua khong quay ve API)
 GET {{submissionUrl}}/api/submissions/{{submit.response.body.submissionId}}
 
-### 3. Doi ~3 giay roi xem ket qua thong bao tai Notification.Api
+### 5. Doi ~3 giay roi xem ket qua thong bao tai Notification.Api
+# Mong doi: 200 Graded + diem
 GET {{notificationUrl}}/api/submissions/{{submit.response.body.submissionId}}/notifications
+
+### 6. Tra cuu thong bao cho ma bai khong ton tai tai Notification.Api
+# Mong doi: 404
+GET {{notificationUrl}}/api/submissions/99999/notifications
+
+### 7. Tra cuu ma bai khong ton tai tai Submission.Api
+# Mong doi: 404
+GET {{submissionUrl}}/api/submissions/99999
+
+### 8. Gui JSON hong
+# Mong doi: 400
+POST {{submissionUrl}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "{{mssv}}"

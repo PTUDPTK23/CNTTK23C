@@ -81,7 +81,8 @@ static async Task PublishGradedEventAsync(IChannel channel, SubmissionGradedEven
 
     await channel.BasicPublishAsync(
         exchange: MessagingNames.SubmissionEventsExchange,
-        routingKey: MessagingNames.SubmissionGradedRoutingKey,
+       routingKey: MessagingNames.SubmissionGradedRoutingKey,
+
         mandatory: false,
         basicProperties: properties,
         body: body);
