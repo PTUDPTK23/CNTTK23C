@@ -1,9 +1,8 @@
-# Bảng điểm Bài 7 – CNTT K23C (tạm thời)
+# Bảng điểm Bài 7 – CNTT K23C (chấm sau hạn đổi tên 26/12)
 
-Cập nhật: 25/12/2026. Hạn nộp: 17h40 ngày 24/12/2026. Không nộp đúng hạn: 0 điểm. Tiêu chí: [TieuChiCham_Bai7.md](TieuChiCham_Bai7.md).
+Cập nhật: 26/12/2026. Hạn nộp: 17h40 ngày 24/12/2026. Không nộp đúng hạn: 0 điểm. Tiêu chí: [TieuChiCham_Bai7.md](TieuChiCham_Bai7.md).
 
-- Điểm là tạm thời, giảng viên còn rà soát. Phần giải thích và dự đoán/giải thích phá thử đang được chấm tự động.
-- Dòng "Chờ đổi tên PR": chấm sau khi PR được đặt lại đúng tên.
+- Giảng viên còn rà soát. Phần giải thích và dự đoán/giải thích phá thử đang được chấm tự động.
 - Phúc khảo bằng bình luận trên PR tương ứng.
 
 | MSSV | Họ tên | PR | Mốc nộp | Chạy được (4) | Phá thử (2) | Giải thích (2) | requests.http (1) | Git & PR (1) | Cộng (0,5) | Điểm (/10) | Ghi chú |
