@@ -1,8 +1,0 @@
-﻿2026-12-17T15:38:13.867+07:00  POST /api/submissions
-{"assignmentId": 1, "studentId": "SV777", "answerText": "Em dùng RabbitMQ để chuyển việc chấm bài sang worker."}
-HTTP 202 Accepted
-Location: /api/submissions/1016
-{"submissionId":1016,"status":"Processing","statusUrl":"/api/submissions/1016"}
-[15:38:13] [W1] Nhan #1016 (student=SV777, priority=1), cham 30s...
-2026-12-17T15:38:16.768+07:00 GET /api/queues/%2F/edusubmit.grading.jobs
-edusubmit.grading.jobs   Ready=0   Unacked=1   Consumers=1

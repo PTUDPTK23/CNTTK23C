@@ -1,6 +1,0 @@
-[dtc245200244] Analytics.Worker dang nghe submission.received + submission.graded
-[dtc245200244] Nhan Ctrl+C de dung.
-[dtc245200244] [16:11:12] submission.received  {"SubmissionId":24401,"AssignmentId":1,"StudentId":"dtc245200244","ReceivedAt":"2026-12-24T09:11:12.2184261+00:00"}
-[dtc245200244]     Thong ke: da nhan 1 bai, da cham 0 bai
-[dtc245200244] [16:11:14] submission.graded    {"SubmissionId":24401,"AssignmentId":1,"StudentId":"dtc245200244","Score":8,"Status":"Graded","GradedAt":"2026-12-24T09:11:14.2739215+00:00"}
-[dtc245200244]     Thong ke: da nhan 1 bai, da cham 1 bai

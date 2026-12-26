@@ -1,8 +1,0 @@
-[dtc245200244] Subscriber dang lang nghe: exchange=demo.events, pattern=#
-[dtc245200244] Queue: demo.subscriber.hash
-[dtc245200244] Nhan Ctrl+C de dung.
-[dtc245200244] [15:57:34] Nhan: EVT-0244-7db043 [order.created] v1.0 - Su kien order.created
-[dtc245200244] [15:57:35] Nhan: EVT-0244-8a8fe6 [order.paid] v1.0 - Su kien order.paid
-[dtc245200244] [15:57:35] Nhan: EVT-0244-f95ec4 [order.shipped] v1.0 - Su kien order.shipped
-[dtc245200244] [15:57:36] Nhan: EVT-0244-0e7c55 [user.registered] v1.0 - Su kien user.registered
-[dtc245200244] [15:57:36] Nhan: EVT-0244-95691e [user.updated] v1.0 - Su kien user.updated
