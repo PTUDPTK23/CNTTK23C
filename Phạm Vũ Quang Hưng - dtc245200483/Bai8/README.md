@@ -116,3 +116,14 @@
   * `O10-3` (Ca 17): JSON hỏng trả `400 Bad Request`.
 * **Minh chứng:**
   ![Bai1_O10 - POST /api/jobs và Idempotency-Key](anh/Bai1_O10.png)
+
+---
+
+### Bước O11 – Dừng êm, giết ngay và quan sát
+* **Thao tác:** Chạy `docker compose stop backendworker`, kiểm tra `docker compose logs backendworker`, bật lại rồi `docker compose kill backendworker`, kiểm tra `docker compose ps -a`, bật lại rồi chạy `docker stats` và `docker images`.
+* **Kiểm tra (`O11-1` – `O11-4`):**
+  * `O11-1`: `docker compose stop` gửi tín hiệu `SIGTERM`, `DemoWorkerService.StopAsync` ghi `[dtc245200483] Worker dang dung (SIGTERM)... xu ly not 0 task, da xu ly 1 task. Tam biet!`.
+  * `O11-2`: `docker compose kill` gửi `SIGKILL` nên container thoát ngay với trạng thái `Exited (137)`.
+  * `O11-3`, `O11-4`: `webapi` dùng ~`34.11MiB` RAM (`343MB` image), `backendworker` dùng ~`18.02MiB` RAM (`342MB` image) nhờ multi-stage build với `aspnet:10.0`.
+* **Minh chứng:**
+  ![Bai1_O11 - Dừng êm SIGTERM, Exited 137 và docker stats/images](anh/Bai1_O11.png)
