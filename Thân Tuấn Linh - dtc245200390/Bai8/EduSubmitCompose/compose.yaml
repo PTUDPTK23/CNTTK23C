@@ -1,0 +1,62 @@
+# ===== Bài 8 – PI 8.3: Mã nguồn 8.14 (đã chỉnh) – EduSubmit nhiều tiến trình bằng Docker Compose =====
+name: edusubmit-${MSSV}
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    hostname: rmq-${MSSV} # tên node RabbitMQ hiện ở góc phải trang quản trị
+    ports:
+      - "5672:5672" # AMQP
+      - "15672:15672" # trang quản trị http://localhost:15672 (guest/guest)
+    healthcheck:
+      # "check_port_connectivity" thử kết nối vào các cổng (5672...) -> healthy = dịch vụ khác kết nối được.
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  submission-api:
+    build:
+      context: .
+      dockerfile: docker/Submission.Api.Dockerfile
+    image: edusubmit/submission-api:bai8
+    ports:
+      - "5200:8080"
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+  notification-api:
+    build:
+      context: .
+      dockerfile: docker/Notification.Api.Dockerfile
+    image: edusubmit/notification-api:bai8
+    ports:
+      - "5300:8080"
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+  grading-worker:
+    build:
+      context: .
+      dockerfile: docker/Grading.Worker.Dockerfile
+    image: edusubmit/grading-worker:bai8
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+  realtime-client:
+    build:
+      context: .
+      dockerfile: docker/Submission.RealtimeClient.Dockerfile
+    image: edusubmit/realtime-client:bai8
+    profiles: ["client"]
+    command:
+      - "http://submission-api:8080"
+      - "http://notification-api:8080"
+    depends_on:
+      - submission-api
+      - notification-api
+      - grading-worker
