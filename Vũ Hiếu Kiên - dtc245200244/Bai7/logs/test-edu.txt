@@ -1,0 +1,77 @@
+api up: 200
+noti up: 200
+GET api: (200, 'Submission.Api (Bai 7) [dtc245200244] dang chay.')
+GET noti: (200, '{"service":"Notification.Api","student":"dtc245200244","status":"running"}')
+POST: (202, '{"submissionId":24401,"status":"Processing","statusUrl":"/api/submissions/24401"}')
+GET status: (200, '{"submissionId":24401,"status":"Processing"}')
+GET noti early: (404, '')
+GET noti later: (200, '{"submissionId":24401,"studentId":"dtc245200244","score":8,"status":"Graded","gradedAt":"2026-12-24T09:36:47.4421123+00:00"}')
+GET noti 99999: (404, '')
+GET api 99999: (404, '')
+POST bad json: (400, 'Microsoft.AspNetCore.Http.BadHttpRequestException: Failed to read parameter "SubmitAssignmentRequest request" from the request body as JSON.\r\n ---> System.Text.Json.JsonException: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. Path: $.studentId | LineNumber: 0 | BytePositionInLine: 34.\r\n ---> System.Text.Json.JsonReaderException: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 34.\r\n   at System.Text.Json.ThrowHelper.ThrowJsonReaderException(Utf8JsonReader& json, ExceptionResource resource, Byte nextByte, ReadOnlySpan`1 bytes)\r\n   at System.Text.Json.Utf8JsonReader.ReadSingleSegment()\r\n   at System.Text.Json.Utf8JsonReader.Read()\r\n   at System.Text.Json.Serialization.Converters.ObjectWithParameterizedConstructorConverter`1.ReadConstructorArgumentsWithContinuation(ReadStack& state, Utf8JsonReader& reader, JsonSerializerOptions options)\r\n   at System.Text.Json.Serialization.Converters.ObjectWithParameterizedConstructorConverter`1.OnTryRead(Utf8JsonReader& reader, Type typeToConvert, JsonSerializerOptions options, ReadStack& state, T& value)\r\n   at System.Text.Json.Serialization.JsonConverter`1.TryRead(Utf8JsonReader& reader, Type typeToConvert, JsonSerializerOptions options, ReadStack& state, T& value, Boolean& isPopulatedValue)\r\n   at System.Text.Json.Serialization.JsonConverter`1.ReadCore(Utf8JsonReader& reader, T& value, JsonSerializerOptions options, ReadStack& state)\r\n   --- End of inner exception stack trace ---\r\n   at System.Text.Json.ThrowHelper.ReThrowWithPath(ReadStack& state, JsonReaderException ex)\r\n   at System.Text.Json.Serialization.JsonConverter`1.ReadCore(Utf8JsonReader& reader, T& value, JsonSerializerOptions options, ReadStack& state)\r\n   at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.ContinueDeserialize[TReadBufferState,TStream](TReadBufferState& bufferState, JsonReaderState& jsonReaderState, ReadStack& readStack, T& value)\r\n   at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.DeserializeAsync[TReadBufferState,TStream](TStream utf8Json, TReadBufferState bufferState, CancellationToken cancellationToken)\r\n   at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.DeserializeAsObjectAsync(PipeReader utf8Json, CancellationToken cancellationToken)\r\n   at Microsoft.AspNetCore.Http.HttpRequestJsonExtensions.ReadFromJsonAsync(HttpRequest request, JsonTypeInfo jsonTypeInfo, CancellationToken cancellationToken)\r\n   at Microsoft.AspNetCore.Http.HttpRequestJsonExtensions.ReadFromJsonAsync(HttpRequest request, JsonTypeInfo jsonTypeInfo, CancellationToken cancellationToken)\r\n   at Microsoft.AspNetCore.Http.RequestDelegateFactory.<HandleRequestBodyAndCompileRequestDelegateForJson>g__TryReadBodyAsync|102_0(HttpContext httpContext, Type bodyType, String parameterTypeName, String parameterName, Boolean allowEmptyRequestBody, Boolean throwOnBadRequest, JsonTypeInfo jsonTypeInfo)\r\n   --- End of inner exception stack trace ---\r\n   at Microsoft.AspNetCore.Http.RequestDelegateFactory.Log.InvalidJsonRequestBody(HttpContext httpContext, String parameterTypeName, String parameterName, Exception exception, Boolean shouldThrow)\r\n   at Microsoft.AspNetCore.Http.RequestDelegateFactory.<HandleRequestBodyAndCompileRequestDelegateForJson>g__TryReadBodyAsync|102_0(HttpContext httpContext, Type bodyType, String parameterTypeName, String parameterName, Boolean allowEmptyRequestBody, Boolean throwOnBadRequest, JsonTypeInfo jsonTypeInfo)\r\n   at Microsoft.AspNetCore.Http.RequestDelegateFactory.<>c__DisplayClass102_2.<<HandleRequestBodyAndCompileRequestDelegateForJson>b__2>d.MoveNext()\r\n--- End of stack trace from previous location ---\r\n   at Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddlewareImpl.Invoke(HttpContext context)\r\n\r\nHEADERS\r\n=======\r\nConnection: close\r\nHost: localhost:5200\r\nUser-Agent: Python-urllib/3.13\r\nAccept-Encoding: identity\r\nContent-Type: application/json\r\nContent-Length: 34\r\n')
+NEGOTIATE: (200, '{"negotiateVersion":1,"connectionId":"OjxIqh_kWCGJH3JAhXHCfw","connectionToken":"mVMbt7oAHKi6JAJOssYMiA","availableTransports":[{"transport":"WebSockets","transferFormats":["Text","Binary"]},{"transport":"ServerSentEvents","transferFormats":["Text"]},{"transport":"LongPolling","transferFormats":["Text","Binary"]}]}')
+QUEUE edusubmit.analytics.submission-events ready 0 unacked 0 consumers 1
+QUEUE edusubmit.grading.jobs ready 0 unacked 0 consumers 1
+QUEUE edusubmit.notifications.submission-graded ready 0 unacked 0 consumers 1
+=== CLIENT ===
+[dtc245200244] Da ket noi SignalR: http://localhost:5300/hubs/submissions
+[dtc245200244] [16:36:53] Da nop submission 24402, status=Processing
+[dtc245200244] Dang theo doi submission:24402, cho toi da 15 giay...
+[dtc245200244] [16:36:55] SignalR: submission 24402 da cham xong, score=8
+
+
+=== Submission.Api ===
+meterizedConstructorConverter`1.ReadConstructorArgumentsWithContinuation(ReadStack& state, Utf8JsonReader& reader, JsonSerializerOptions options)
+         at System.Text.Json.Serialization.Converters.ObjectWithParameterizedConstructorConverter`1.OnTryRead(Utf8JsonReader& reader, Type typeToConvert, JsonSerializerOptions options, ReadStack& state, T& value)
+         at System.Text.Json.Serialization.JsonConverter`1.TryRead(Utf8JsonReader& reader, Type typeToConvert, JsonSerializerOptions options, ReadStack& state, T& value, Boolean& isPopulatedValue)
+         at System.Text.Json.Serialization.JsonConverter`1.ReadCore(Utf8JsonReader& reader, T& value, JsonSerializerOptions options, ReadStack& state)
+         --- End of inner exception stack trace ---
+         at System.Text.Json.ThrowHelper.ReThrowWithPath(ReadStack& state, JsonReaderException ex)
+         at System.Text.Json.Serialization.JsonConverter`1.ReadCore(Utf8JsonReader& reader, T& value, JsonSerializerOptions options, ReadStack& state)
+         at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.ContinueDeserialize[TReadBufferState,TStream](TReadBufferState& bufferState, JsonReaderState& jsonReaderState, ReadStack& readStack, T& value)
+         at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.DeserializeAsync[TReadBufferState,TStream](TStream utf8Json, TReadBufferState bufferState, CancellationToken cancellationToken)
+         at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.DeserializeAsObjectAsync(PipeReader utf8Json, CancellationToken cancellationToken)
+         at Microsoft.AspNetCore.Http.HttpRequestJsonExtensions.ReadFromJsonAsync(HttpRequest request, JsonTypeInfo jsonTypeInfo, CancellationToken cancellationToken)
+         at Microsoft.AspNetCore.Http.HttpRequestJsonExtensions.ReadFromJsonAsync(HttpRequest request, JsonTypeInfo jsonTypeInfo, CancellationToken cancellationToken)
+         at Microsoft.AspNetCore.Http.RequestDelegateFactory.<HandleRequestBodyAndCompileRequestDelegateForJson>g__TryReadBodyAsync|102_0(HttpContext httpContext, Type bodyType, String parameterTypeName, String parameterName, Boolean allowEmptyRequestBody, Boolean throwOnBadRequest, JsonTypeInfo jsonTypeInfo)
+         --- End of inner exception stack trace ---
+         at Microsoft.AspNetCore.Http.RequestDelegateFactory.Log.InvalidJsonRequestBody(HttpContext httpContext, String parameterTypeName, String parameterName, Exception exception, Boolean shouldThrow)
+         at Microsoft.AspNetCore.Htt
+=== Notification.Api ===
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5300
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: E:\UDPT\Bai7\EventDrivenNotificationSystem\src\Notification.Api
+info: RabbitMqGradedEventSubscriber[0]
+      [dtc245200244] Notification.Api dang nghe event submission.graded
+info: RabbitMqGradedEventSubscriber[0]
+      [dtc245200244] Nhan event submission.graded: submission 24401 score=8 -> da gui SignalR nhom submission:24401
+[dtc245200244] Ket noi _AXIUO2lK-ytVPPQL7XuVQ theo doi submission:24402
+info: RabbitMqGradedEventSubscriber[0]
+      [dtc245200244] Nhan event submission.graded: submission 24402 score=8 -> da gui SignalR nhom submission:24402
+
+=== Grading.Worker ===
+[dtc245200244] Grading.Worker dang nghe job va se phat event submission.graded.
+[dtc245200244] Nhan Ctrl+C de dung worker.
+[dtc245200244] [16:36:47] Da cham submission 24401: score=8. Da phat event submission.graded.
+[dtc245200244] [16:36:55] Da cham submission 24402: score=8. Da phat event submission.graded.
+
+=== Analytics.Worker ===
+[dtc245200244] Analytics.Worker dang nghe submission.received + submission.graded
+[dtc245200244] Nhan Ctrl+C de dung.
+[dtc245200244] [16:36:45] submission.received  {"SubmissionId":24401,"AssignmentId":1,"StudentId":"dtc245200244","ReceivedAt":"2026-12-24T09:36:45.3989987+00:00"}
+[dtc245200244]     Thong ke: da nhan 1 bai, da cham 0 bai
+[dtc245200244] [16:36:47] submission.graded    {"SubmissionId":24401,"AssignmentId":1,"StudentId":"dtc245200244","Score":8,"Status":"Graded","GradedAt":"2026-12-24T09:36:47.4421123+00:00"}
+[dtc245200244]     Thong ke: da nhan 1 bai, da cham 1 bai
+[dtc245200244] [16:36:53] submission.received  {"SubmissionId":24402,"AssignmentId":1,"StudentId":"dtc245200244","ReceivedAt":"2026-12-24T09:36:53.003162+00:00"}
+[dtc245200244]     Thong ke: da nhan 2 bai, da cham 1 bai
+[dtc245200244] [16:36:55] submission.graded    {"SubmissionId":24402,"AssignmentId":1,"StudentId":"dtc245200244","Score":8,"Status":"Graded","GradedAt":"2026-12-24T09:36:55.0099425+00:00"}
+[dtc245200244]     Thong ke: da nhan 2 bai, da cham 2 bai
+
+JSONL exists: True {"receivedAt":"2026-12-24T09:36:47.4746167+00:00","SubmissionId":24401,"StudentId":"dtc245200244","Score":8,"Status":"Graded","GradedAt":"2026-12-24T09:36:47.4421123+00:00"}
+{"receivedAt":"2026-12-24T09:36:55.0115378+00:00","SubmissionId":24402,"StudentId":"dtc245200244","Score":8,"Status":"Graded","GradedAt":"2026-12-24T09:36:55.0099425+00:00"}
+

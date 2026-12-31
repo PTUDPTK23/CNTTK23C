@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "http": {
+      "applicationUrl": "http://localhost:5200",
+      "dotnetRunMessages": true,
+      "commandName": "Project",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "launchBrowser": false
+    }
+  }
+}

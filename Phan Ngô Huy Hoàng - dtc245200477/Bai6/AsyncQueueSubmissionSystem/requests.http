@@ -1,0 +1,89 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra API dang chay (200 OK)
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le - mac dinh priority = 1 (202 Accepted)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Hang doi giup tach thoi gian giua Submission.Api va Grading.Worker."
+}
+
+### 3. Nop bai hop le - BT1 priority = 3 khan cap (202 Accepted)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "Bai nop uu tien muc 3 de kiem tra BT1 va thu nghiem trong Grading.Worker.",
+  "priority": 3
+}
+
+### 4. Nop them 2 bai de kiem tra Ready = 4 khi chua bat worker (202 Accepted)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV003",
+  "answerText": "Cau tra loi ngan",
+  "priority": 2
+}
+
+###
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV004",
+  "answerText": "Bai nop thu 4 cho kiem tra hang doi edusubmit.grading.jobs"
+}
+
+### 5. Hoi trang thai bai vua nop (200 OK - Processing)
+GET {{baseUrl}}/api/submissions/1001
+
+### 6. Hoi trang thai ma khong ton tai (404 Not Found)
+GET {{baseUrl}}/api/submissions/9999
+
+### 7. BT1 - Sai priority = 9 (400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV005",
+  "answerText": "Test priority ngoai khoang 1..3",
+  "priority": 9
+}
+
+### 8. Thieu answerText (400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV006"
+}
+
+### 9. JSON hong cu phap (400 Bad Request - khong vao hang doi)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 10. Ghi chu ca Pha thu: tat RabbitMQ (docker stop edusubmit-rabbitmq) roi gui POST
+# Ket qua: API tra 500 BrokerUnreachableException (khong ket noi duoc port 5672)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV999",
+  "answerText": "Gui khi RabbitMQ da tat"
+}
