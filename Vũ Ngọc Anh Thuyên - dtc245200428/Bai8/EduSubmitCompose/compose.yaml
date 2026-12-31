@@ -22,6 +22,7 @@ services:
       context: .
       dockerfile: docker/Submission.Api.Dockerfile
     image: edusubmit/submission-api:bai8
+    restart: on-failure
     ports:
       - "5200:8080"                                   # máy thật :5200 -> container :8080
     environment:
@@ -35,6 +36,7 @@ services:
       context: .
       dockerfile: docker/Notification.Api.Dockerfile
     image: edusubmit/notification-api:bai8
+    restart: on-failure
     ports:
       - "5300:8080"
     environment:
@@ -48,6 +50,7 @@ services:
       context: .
       dockerfile: docker/Grading.Worker.Dockerfile
     image: edusubmit/grading-worker:bai8
+    restart: on-failure
     environment:
       RabbitMq__HostName: rabbitmq                    # worker không có "ports": nó chỉ nói chuyện với RabbitMQ
     depends_on:
@@ -59,6 +62,7 @@ services:
       context: .
       dockerfile: docker/Analytics.Worker.Dockerfile
     image: edusubmit/analytics-worker:bai8
+    restart: on-failure
     profiles: ["analytics"]                           # BT4: bật khi cần bằng: docker compose --profile analytics up -d --build
     environment:
       RabbitMq__HostName: rabbitmq
