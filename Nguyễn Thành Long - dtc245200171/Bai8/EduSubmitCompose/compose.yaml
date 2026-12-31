@@ -1,4 +1,4 @@
-# ===== Bài 8 – PI 8.3: Mã nguồn 8.14 (đã chỉnh) – EduSubmit nhiều tiến trình bằng Docker Compose =====
+﻿# ===== Bài 8 – PI 8.3: Mã nguồn 8.14 (đã chỉnh) – EduSubmit nhiều tiến trình bằng Docker Compose =====
 # MSSV lấy từ tệp .env -> container: edusubmit-<MSSV>-submission-api-1, ... ; RabbitMQ: rabbit@rmq-<MSSV>
 name: edusubmit-${MSSV}
 
@@ -24,6 +24,7 @@ services:
       - "5200:8080"                          # máy thật :5200 -> container :8080
     environment:
       RabbitMq__HostName: rabbitmq           # "__" = dấu ":" -> khóa RabbitMq:HostName; "rabbitmq" = TÊN service
+    restart: on-failure
     depends_on:
       rabbitmq:
         condition: service_healthy           # chờ RabbitMQ KHỎE (nhận kết nối), không chỉ "container đã chạy"
@@ -37,6 +38,7 @@ services:
       - "5300:8080"
     environment:
       RabbitMq__HostName: rabbitmq
+    restart: on-failure
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -48,6 +50,19 @@ services:
     image: edusubmit/grading-worker:bai8
     environment:
       RabbitMq__HostName: rabbitmq           # worker không có "ports": nó chỉ nói chuyện với RabbitMQ
+    restart: on-failure
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  analytics-worker:
+    build:
+      context: .
+      dockerfile: docker/Analytics.Worker.Dockerfile
+    image: edusubmit/analytics-worker:bai8
+    environment:
+      RabbitMq__HostName: rabbitmq
+    restart: on-failure
     depends_on:
       rabbitmq:
         condition: service_healthy

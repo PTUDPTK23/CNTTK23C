@@ -14,7 +14,7 @@ var factory = new ConnectionFactory
     ClientProvidedName = $"Grading.Worker-{StudentInfo.Mssv}"
 };
 
-await using var connection = await factory.CreateConnectionAsync();
+await using var connection = await ConnectWithRetryAsync(factory);
 await using var channel = await connection.CreateChannelAsync();
 
 await channel.QueueDeclareAsync(
@@ -99,4 +99,23 @@ static int Grade(string answerText)
         >= 12 => 6,
         _ => 3
     };
+}
+
+static async Task<IConnection> ConnectWithRetryAsync(ConnectionFactory factory)
+{
+    int[] baseDelaysSec = [1, 2, 4, 8];
+    for (var attempt = 0; ; attempt++)
+    {
+        try
+        {
+            return await factory.CreateConnectionAsync();
+        }
+        catch (Exception ex) when (attempt < baseDelaysSec.Length)
+        {
+            var jitterMs = Random.Shared.Next(0, 500);
+            var delayMs = baseDelaysSec[attempt] * 1000 + jitterMs;
+            Console.WriteLine($"{StudentInfo.Tag} Chua ket noi duoc RabbitMQ ({ex.GetType().Name}). Thu lai lan {attempt + 1} sau {delayMs} ms...");
+            await Task.Delay(delayMs);
+        }
+    }
 }
