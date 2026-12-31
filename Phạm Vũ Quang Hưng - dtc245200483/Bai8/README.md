@@ -82,3 +82,14 @@
 * **Thao tác:** Tạo `.dockerignore`, `src/WebApi/Dockerfile` và `src/BackendWorker/Dockerfile` sử dụng multi-stage build (`sdk:10.0` để restore/publish, `aspnet:10.0` để chạy gọn nhẹ ~340 MB kèm `HEALTHCHECK` dùng `--health`).
 * **Minh chứng:**
   ![Bai1_O7 - Dockerfile hai giai đoạn và .dockerignore](anh/Bai1_O7.png)
+
+---
+
+### Bước O8 – `compose.yaml`: chạy hai container bằng một lệnh (`B2`)
+* **Thao tác:** Tạo `.env` (`MSSV=dtc245200483`) và `compose.yaml` (`name: opsdemo-${MSSV}`, `webapi` ánh xạ `5000:8080` với `BackendUrl=http://backendworker:8080`, `DEMO_RunMode=docker-compose`, `depends_on: backendworker: condition: service_healthy`; `backendworker` ánh xạ `5100:8080`). Chạy `docker compose up -d --build`.
+* **Kiểm tra (`O8-1` – `O8-6`):**
+  * `O8-1`, `O8-2`: `backendworker-1` đạt `Healthy` rồi `webapi-1` mới `Started`; `docker compose ps` hiện cả 2 container `opsdemo-dtc245200483-backendworker-1` và `opsdemo-dtc245200483-webapi-1` ở trạng thái `(healthy)`.
+  * `O8-3`, `O8-4`: Ca 3 trả `"runMode":"docker-compose"`, `"backendUrl":"http://backendworker:8080"`; Ca 4 cho thấy `webapi` (`b8d0e5b047bf`) và `backend` (`076f5d36ff6b`) là 2 container độc lập, `processId: 1`.
+  * `O8-5`, `O8-6`: Dừng `backendworker` → `/health` vẫn `200 Healthy`, `/health/ready` trả `503 Unhealthy`; bật lại `backendworker` bình thường.
+* **Minh chứng (`B2`):**
+  ![B2 - docker compose ps 2 container healthy và phản hồi ca 3](anh/B2.png)
