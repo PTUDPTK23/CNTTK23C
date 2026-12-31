@@ -161,3 +161,10 @@
 * **Thao tác:** Tạo `.dockerignore` và 4 `Dockerfile` multi-stage trong `docker/` (`Submission.Api.Dockerfile`, `Notification.Api.Dockerfile` dùng `aspnet:10.0` kèm `HEALTHCHECK --start-period=15s`; `Grading.Worker.Dockerfile`, `Submission.RealtimeClient.Dockerfile` dùng `runtime:10.0`), chép `src/EduSubmit.Contracts/` trước khi `dotnet restore` để tận dụng cache.
 * **Minh chứng:**
   ![Bai2_E3 - Bốn Dockerfile và .dockerignore cho EduSubmitCompose](anh/Bai2_E3.png)
+
+---
+
+### Bước E4 – `compose.yaml` cho cả `EduSubmit`
+* **Thao tác:** Tạo `.env` (`MSSV=dtc245200483`) và `compose.yaml` (`name: edusubmit-${MSSV}`) gồm 5 service: `rabbitmq` (`rabbitmq:3-management`, `hostname: rmq-dtc245200483`, healthcheck `check_port_connectivity`), `submission-api` (`5200:8080`), `notification-api` (`5300:8080`), `grading-worker` (chờ `rabbitmq` healthy, `RabbitMq__HostName: rabbitmq`), và `realtime-client` (`profiles: ["client"]`).
+* **Minh chứng:**
+  ![Bai2_E4 - .env và compose.yaml cho EduSubmitCompose](anh/Bai2_E4.png)
