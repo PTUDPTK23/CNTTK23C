@@ -1,0 +1,97 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra dich vu (GET /) -> 200
+GET {{baseUrl}}/
+
+### 2. So sanh REST (GET /api/assignments) -> 200 (tra du moi truong)
+GET {{baseUrl}}/api/assignments
+
+### 3. Truy van hop le 1 - Danh sach cho sinh vien (id, title, isOpen) -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### 4. Truy van hop le 2 - Bang dieu khien giang vien (id, title, dueDate, submissionCount) -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### 5. BT1 - Truy van co truong maxPoints (id, title, maxPoints) -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title maxPoints } }"
+}
+
+### 6. Truy van truong la (score) -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### 7. Truy van rong -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### 8. Sai hoa thuong ten truong (Title) -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { Title } }"
+}
+
+### 9. Truyen truy van long chua ho tro -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { title submissions { status } } }"
+}
+
+### 10. Truyen argument chua ho tro -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignment(id: 1) { title } }"
+}
+
+### 11. Trung ten truong (Distinct giu 1 lan) -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id id title } }"
+}
+
+### 12. Sai khoa JSON {"q": "..."} -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "q": "query { assignments { id } }"
+}
+
+### 13. Sai phuong thuc HTTP (GET /graphql) -> 405
+GET {{baseUrl}}/graphql
+
+### 14. Thieu header Content-Type -> 415
+POST {{baseUrl}}/graphql
+
+{
+  "query": "query { assignments { id } }"
+}
