@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+option csharp_namespace = "Contracts";
+
+service WaterOffice {
+  rpc RequestWater (RequestWaterRequest) returns (RequestWaterReply);
+}
+
+message RequestWaterRequest {
+  string location = 1;
+  int32 bottle_count = 2;
+}
+
+message RequestWaterReply {
+  string ticket_id = 1;
+}
