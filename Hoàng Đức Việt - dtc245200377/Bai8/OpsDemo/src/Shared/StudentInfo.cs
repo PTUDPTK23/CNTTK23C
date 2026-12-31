@@ -13,3 +13,4 @@ public static class StudentInfo
 
     public static string Tag => $"[{Mssv}]";
 }
+

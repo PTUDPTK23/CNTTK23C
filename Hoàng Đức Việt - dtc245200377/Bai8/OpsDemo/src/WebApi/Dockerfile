@@ -22,3 +22,4 @@ ENV ASPNETCORE_HTTP_PORTS=8080
 HEALTHCHECK --interval=10s --timeout=5s --start-period=10s --retries=3 \
     CMD ["dotnet", "WebApi.dll", "--health"]
 ENTRYPOINT ["dotnet", "WebApi.dll"]
+

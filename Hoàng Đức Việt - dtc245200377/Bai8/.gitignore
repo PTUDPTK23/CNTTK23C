@@ -9,3 +9,4 @@
 # Always keep .env tracked as required for Bai 8
 !.env
 !**/.env
+

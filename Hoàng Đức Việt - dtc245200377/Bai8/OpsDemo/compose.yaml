@@ -26,3 +26,4 @@ services:
     environment:
       - TaskIntervalSeconds=5
     stop_grace_period: 10s                          # docker stop chờ 10 s rồi mới SIGKILL
+
