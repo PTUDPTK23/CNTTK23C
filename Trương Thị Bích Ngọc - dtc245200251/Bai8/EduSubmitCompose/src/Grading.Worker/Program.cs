@@ -13,7 +13,30 @@ var factory = new ConnectionFactory
     ClientProvidedName = $"Grading.Worker-{StudentInfo.Mssv}"
 };
 
-await using var connection = await factory.CreateConnectionAsync();
+// Bài 8 – BT3(1): Thử lại kết nối RabbitMQ lần đầu với backoff tăng dần (1, 2, 4, 8s) + jitter
+static async Task<IConnection> ConnectWithRetryAsync(ConnectionFactory factory, int maxRetries = 4)
+{
+    var baseDelaysSeconds = new[] { 1, 2, 4, 8 };
+    for (var attempt = 1; ; attempt++)
+    {
+        try
+        {
+            var conn = await factory.CreateConnectionAsync();
+            Console.WriteLine($"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Ket noi RabbitMQ ({factory.HostName}) thanh cong o lan thu {attempt}.");
+            return conn;
+        }
+        catch (Exception ex) when (attempt <= maxRetries)
+        {
+            var baseSec = baseDelaysSeconds[Math.Min(attempt - 1, baseDelaysSeconds.Length - 1)];
+            var jitterMs = Random.Shared.Next(100, 500);
+            var delayMs = baseSec * 1000 + jitterMs;
+            Console.WriteLine($"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Ket noi RabbitMQ that bai (lan {attempt}/{maxRetries + 1}). Thu lai sau {delayMs} ms. Ly do: {ex.GetType().Name}");
+            await Task.Delay(delayMs);
+        }
+    }
+}
+
+await using var connection = await ConnectWithRetryAsync(factory);
 await using var channel = await connection.CreateChannelAsync();
 
 // Hàng đợi CÔNG VIỆC - giữ nguyên Bài 6

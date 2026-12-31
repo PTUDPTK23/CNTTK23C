@@ -41,15 +41,29 @@ app.MapPost("/api/submissions", async (
         request.AnswerText,
         now);
 
-    await publisher.PublishAsync(job, cancellationToken);
+    // Bài 8 – BT3(3): Bắt lỗi không gửi được job sang RabbitMQ -> đánh dấu Failed và trả 503 rõ ràng
+    try
+    {
+        await publisher.PublishAsync(job, cancellationToken);
 
-    var receivedEvent = new SubmissionReceivedEvent(
-        submissionId,
-        request.AssignmentId,
-        request.StudentId,
-        now);
+        var receivedEvent = new SubmissionReceivedEvent(
+            submissionId,
+            request.AssignmentId,
+            request.StudentId,
+            now);
 
-    await publisher.PublishReceivedEventAsync(receivedEvent, cancellationToken);
+        await publisher.PublishReceivedEventAsync(receivedEvent, cancellationToken);
+    }
+    catch (Exception ex)
+    {
+        store.MarkFailed(submissionId);
+        app.Logger.LogError(ex, "{Tag} Khong gui duoc submission {SubmissionId} toi RabbitMQ -> danh dau Failed",
+            StudentInfo.Tag, submissionId);
+        return Results.Problem(
+            title: "Khong the gui bai nop toi RabbitMQ",
+            detail: $"Submission {submissionId} da duoc danh dau Failed do RabbitMQ khong san sang. Loi: {ex.GetType().Name}",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
 
     app.Logger.LogInformation("{Tag} Nhan bai {SubmissionId}, da day job vao hang doi va phat event submission.received",
         StudentInfo.Tag, submissionId);
@@ -89,6 +103,9 @@ public sealed class SubmissionStore
         _statuses[submissionId] = "Processing";
         return submissionId;
     }
+
+    public void MarkFailed(int submissionId) =>
+        _statuses[submissionId] = "Failed";
 
     public string? GetStatus(int submissionId) =>
         _statuses.GetValueOrDefault(submissionId);
