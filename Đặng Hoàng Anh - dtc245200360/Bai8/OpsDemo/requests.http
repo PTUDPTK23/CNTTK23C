@@ -1,0 +1,85 @@
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1. 200 Healthy
+GET {{web}}/health
+
+### 2. 200 Healthy (Unhealthy nếu Backend tắt)
+GET {{web}}/health/ready
+
+### 3. Cấu hình hiệu lực
+GET {{web}}/api/config
+
+### 4. 200, elapsedMs nhỏ
+GET {{web}}/api/status
+
+### 5. Lỗi 503 hai lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### 6. 200 sau khi retry
+GET {{web}}/api/status
+
+### 7. Chậm 3 giây một lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "slow", "count": 1, "delayMs": 3000 }
+
+### 8. 200 sau ~3 giây
+GET {{web}}/api/status
+
+### 9. Lỗi 503 mười lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 10 }
+
+### 10. 503 sau 4 lần thử
+GET {{web}}/api/status
+
+### 11. Tắt lỗi
+DELETE {{be}}/admin/fault
+
+### 12. Bật lose-reply
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13. (PT1a) POST không có khóa - ghi dự đoán trước
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai khong co khoa" }
+
+### 14. Bật lại lose-reply
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. (PT1b) POST có khóa - ghi dự đoán trước
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200360-bai-01
+
+{ "title": "Nop bai co khoa" }
+
+### 16. Danh sách task
+GET {{be}}/api/tasks
+
+### 17. JSON hỏng, mong đợi 400
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title":
+
+### 18. Tạo job bình thường, 201
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai binh thuong" }
+

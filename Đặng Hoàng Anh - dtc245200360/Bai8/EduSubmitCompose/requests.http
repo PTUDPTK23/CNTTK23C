@@ -1,0 +1,41 @@
+@api = http://localhost:5200
+@noti = http://localhost:5300
+# Đổi thành submissionId nhận được ở ca 4
+@id = 36001
+
+### 1. 200 Healthy
+GET {{api}}/health
+
+### 2. 200 Healthy
+GET {{noti}}/health
+
+### 3. MSSV và mã container
+GET {{noti}}/
+
+### 4. 202 Processing
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200360", "answerText": "Docker Compose khoi dong ca he thong bang mot lenh." }
+
+### 5. 200 Graded sau ~2 giây
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. 200 Processing
+GET {{api}}/api/submissions/{{id}}
+
+### 7. 404
+GET {{api}}/api/submissions/99999
+
+### 8. 400 JSON hỏng
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. (PT3) Gửi khi RabbitMQ tắt - ghi dự đoán trước
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200360", "answerText": "Nop luc RabbitMQ tat" }
+
