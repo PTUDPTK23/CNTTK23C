@@ -168,3 +168,13 @@
 * **Thao tác:** Tạo `.env` (`MSSV=dtc245200483`) và `compose.yaml` (`name: edusubmit-${MSSV}`) gồm 5 service: `rabbitmq` (`rabbitmq:3-management`, `hostname: rmq-dtc245200483`, healthcheck `check_port_connectivity`), `submission-api` (`5200:8080`), `notification-api` (`5300:8080`), `grading-worker` (chờ `rabbitmq` healthy, `RabbitMq__HostName: rabbitmq`), và `realtime-client` (`profiles: ["client"]`).
 * **Minh chứng:**
   ![Bai2_E4 - .env và compose.yaml cho EduSubmitCompose](anh/Bai2_E4.png)
+
+---
+
+### Bước E5 – Build và chạy cả hệ thống (`B4`)
+* **Thao tác:** Chạy `docker compose --profile client build` để build cả 4 image (`edusubmit/submission-api:bai8`, `edusubmit/notification-api:bai8`, `edusubmit/grading-worker:bai8`, `edusubmit/realtime-client:bai8`), rồi chạy `docker compose up -d` và kiểm tra `docker compose ps`.
+* **Kiểm tra (`E5-1`, `E5-2`):**
+  * `E5-1`: Build thành công cả 4 image.
+  * `E5-2`: `docker compose ps` hiện đủ 4 container mang MSSV `edusubmit-dtc245200483-...` đang `Up`, 3 container (`rabbitmq`, `submission-api`, `notification-api`) ở trạng thái `(healthy)`, đúng các cổng `5200`, `5300`, `5672`, `15672`.
+* **Minh chứng (`B4`):**
+  ![B4 - docker compose ps 4 container Up, 3 healthy](anh/B4.png)
