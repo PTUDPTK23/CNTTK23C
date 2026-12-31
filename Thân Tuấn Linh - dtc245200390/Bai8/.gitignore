@@ -1,0 +1,8 @@
+# Không đưa thư mục làm việc của công cụ lên GitHub
+.freebuff/
+
+# Thư mục biên dịch (đã có .gitignore trong từng project)
+**/bin/
+**/obj/
+**/.vs/
+**/*.user
