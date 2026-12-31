@@ -105,3 +105,14 @@
   * `O9-5` (Ca 11): `DELETE /admin/fault` trả `204`.
 * **Minh chứng (`B3`):**
   ![B3 - Phản hồi ca 6 (200, elapsedMs > 1000) và log retry](anh/B3.png)
+
+---
+
+### Bước O10 – Tạo job qua `POST` và header `Idempotency-Key`
+* **Thao tác:** Hoàn thiện `src/WebApi/Program.cs` với endpoint `POST /api/jobs` (sinh `jobId` từ `StudentInfo.IdBase = 48300`, chuyển tiếp header `Idempotency-Key` sang `BackendWorker /api/tasks`). Cập nhật `requests.http` đầy đủ 17 ca + ca 18, chạy `docker compose up -d --build`.
+* **Kiểm tra (`O10-1` – `O10-3`):**
+  * `O10-1` (Ca 18): Trả `201 Created`, `jobId: 48301`, `taskNo: 1`.
+  * `O10-2` (Ca 16): Ban đầu `done: false`; sau ~5 giây dịch vụ nền `DemoWorkerService` xử lý xong nên `done: true`.
+  * `O10-3` (Ca 17): JSON hỏng trả `400 Bad Request`.
+* **Minh chứng:**
+  ![Bai1_O10 - POST /api/jobs và Idempotency-Key](anh/Bai1_O10.png)
