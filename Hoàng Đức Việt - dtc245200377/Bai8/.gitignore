@@ -1,0 +1,12 @@
+# Ignore Visual Studio & build artifacts
+.vs/
+**/[Bb]in/
+**/[Oo]bj/
+*.user
+*.suo
+*.log
+
+# Always keep .env tracked as required for Bai 8
+!.env
+!**/.env
+
