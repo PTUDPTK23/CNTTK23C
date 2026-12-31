@@ -1,0 +1,46 @@
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 48401
+
+### CA1 - Submission API health
+GET {{api}}/health
+
+### CA2 - Notification API health
+GET {{noti}}/health
+
+### CA3 - Notification API information
+GET {{noti}}/
+
+### CA4 - Submit assignment
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200484",
+  "answerText": "Docker Compose khoi dong ca he thong bang mot lenh."
+}
+
+### CA5 - Get grading notification
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### CA6 - Check submission status
+GET {{api}}/api/submissions/{{id}}
+
+### CA7 - Submission not found
+GET {{api}}/api/submissions/99999
+
+### CA8 - Invalid JSON
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+### CA9 - Submit khi RabbitMQ dung
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200484",
+  "answerText": "Kiem tra khi RabbitMQ bi dung."
+}
