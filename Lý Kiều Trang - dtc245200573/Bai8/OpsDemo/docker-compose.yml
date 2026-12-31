@@ -1,0 +1,36 @@
+services:
+  backendworker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROJECT_PATH: src/BackendWorker/BackendWorker.csproj
+        ENTRY_DLL: BackendWorker.dll
+    container_name: opsdemo-dtc245200573-worker
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+    ports:
+      - "5100:8080"
+    restart: unless-stopped
+
+  webapi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROJECT_PATH: src/WebApi/WebApi.csproj
+        ENTRY_DLL: WebApi.dll
+    container_name: opsdemo-dtc245200573-webapi
+    depends_on:
+      - backendworker
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+      - BackendUrl=http://backendworker:8080
+      - RunMode=docker-compose
+    ports:
+      - "5000:8080"
+    restart: unless-stopped
+    
+  
