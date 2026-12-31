@@ -136,3 +136,13 @@
 |:---:|:---|:---|:---|:---|:---:|
 | **PT1a** | Khi bật `lose-reply`, lần gửi đầu tiên của `POST /api/jobs` (không có `Idempotency-Key`) vẫn tạo task ở Backend nhưng trả `500`; `WebApi` tự thử lại nên Backend tạo thêm task thứ 2 bị trùng cho cùng 1 `jobId`. | Ca 12 (`lose-reply` x 1) → Ca 13 (`POST /api/jobs` không khóa) → Ca 16 (`GET /api/tasks`). | Ca 13 trả `201 Created` (`jobId: 48302`, `elapsedMs: 1122`, `taskNo: 2`); Ca 16 có `count: 2` gồm **2 task trùng nhau** (`taskNo: 1` và `taskNo: 2`) cùng thuộc `jobId: 48302`. | Đây là lỗi **bỏ sót khi gửi (send-omission)**: `opsdemo-dtc245200483-backendworker-1` đã xử lý xong `task #1` nhưng giả lập mất phản hồi (`500`). `StandardResilienceHandler` trong `opsdemo-dtc245200483-webapi-1` mặc định retry cả `POST`, gửi lại yêu cầu nên tạo thêm `task #2` trùng lặp. | ![PT1a](anh/PT1a.png) |
 | **PT1b** | Khi gửi `POST /api/jobs` có header `Idempotency-Key`, lần retry thứ 2 sẽ được Backend nhận ra qua khóa và trả lại kết quả cũ (`replay: true`) thay vì tạo task mới. | Ca 14 (`lose-reply` x 1) → Ca 15 (`POST /api/jobs` có `Idempotency-Key: dtc245200483-bai-01`) → Ca 16 (`GET /api/tasks`). | Ca 15 trả `200 OK` (`jobId: 48303`, `taskNo: 3`, `replay: true`, `elapsedMs: 969`); Ca 16 có `count: 3`, chỉ thêm **1 task duy nhất** (`taskNo: 3`) cho `jobId: 48303`. | Nhờ header `Idempotency-Key` được `WebApi` chuyển tiếp sang `BackendWorker`, `TaskStore` nhận ra khóa đã tồn tại ở lần gọi đầu tiên nên trả lại kết quả cũ (`replay: true`) — đảm bảo tính **lũy đẳng (idempotency)** khi retry `POST`. | ![PT1b](anh/PT1b.png) |
+
+---
+
+## PHẦN 3: BÀI 2 — `EduSubmit` TRONG DOCKER COMPOSE (`EduSubmitCompose`)
+
+### Bước E1 – Chép code Bài 7 sang Bài 8
+* **Thao tác:** Chép `src/`, `EventDrivenNotificationSystem.slnx` và `.gitignore` từ `Bai7/EventDrivenNotificationSystem` sang `Bai8/EduSubmitCompose/`, xóa `bin/` và `obj/`, kiểm tra `StudentInfo.cs` (`dtc245200483`), `RabbitMq__HostName` (2 dấu gạch dưới) trong `Grading.Worker/Program.cs`, `RabbitMq:HostName` trong 2 API và chạy `dotnet build`.
+* **Kiểm tra (`E1-1`):** `dotnet build` đạt `0 Warning(s), 0 Error(s)`.
+* **Minh chứng:**
+  ![Bai2_E1 - Chép code Bài 7 sang EduSubmitCompose và build thành công](anh/Bai2_E1.png)
