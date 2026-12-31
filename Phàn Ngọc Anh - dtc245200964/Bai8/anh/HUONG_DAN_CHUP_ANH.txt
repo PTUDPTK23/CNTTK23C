@@ -1,0 +1,25 @@
+DANH SÁCH ẢNH CẦN CHỤP TRÊN MÁY THẬT VÀ LƯU VÀO THƯ MỤC anh/
+(Lưu ý: Chụp toàn cửa sổ/màn hình thấy rõ đồng hồ hệ thống và MSSV của bạn. Xóa tệp hướng dẫn này trước khi nén nộp nếu muốn gọn.)
+
+--- PHẦN 2: OpsDemo ---
+1. B1.png   (Bước O3): 2 terminal đang dotnet run (BackendWorker, WebApi) + phản hồi ca 4 (200, "student":"<MSSV>")
+2. B2.png   (Bước O8): terminal docker compose ps thấy 2 container (healthy) tên opsdemo-<MSSV>-... + phản hồi ca 3 ("runMode":"docker-compose")
+3. B3.png   (Bước O9): phản hồi ca 6 (200, elapsedMs > 1000) + terminal docker compose logs -f webapi có "Thu lai lan 1", "Thu lai lan 2" mang [MSSV]
+
+--- PHẦN 3: EduSubmitCompose ---
+4. B4.png   (Bước E5): terminal docker compose ps thấy 4 container edusubmit-<MSSV>-..., 3 (healthy), cột PORTS
+5. B5.png   (Bước E6): terminal docker compose run --rm realtime-client nhận điểm + trình duyệt RabbitMQ tab Connections có tên kết nối mang MSSV và góc phải rabbit@rmq-<MSSV>
+6. B6.png   (Bước E7): VS Code có requests.http bên trái + phản hồi ca 5 (200, "status":"Graded", "studentId":"<MSSV>") bên phải
+
+--- PHẦN 4: Phá thử PT1–PT4 ---
+7.  PT1a.png: Phản hồi ca 13 (POST không có Idempotency-Key) + danh sách task ở ca 16 (kèm log WebApi nếu được)
+8.  PT1b.png: Phản hồi ca 15 (POST có Idempotency-Key) + danh sách task ở ca 16
+9.  PT2a.png: Terminal realtime-client (--no-deps) + RabbitMQ tab Queues, hàng edusubmit.grading.jobs (thấy cột Ready, Consumers = 0)
+10. PT2b.png: Log grading-worker sau khi docker compose start grading-worker (thấy mã bài nộp và giờ chấm)
+11. PT3a.png: Phản hồi ca 9, ca 1 + bảng docker compose ps khi rabbitmq đang stop
+12. PT3b.png: Nộp bài mới thành công sau khi start lại rabbitmq
+13. PT4.png : Dòng RabbitMq__HostName: localhost đã sửa tạm trong compose.yaml + docker compose ps -a + docker compose logs grading-worker
+             (NHỚ SỬA LẠI RabbitMq__HostName: rabbitmq SAU KHI CHỤP PT4!)
+
+--- PHẦN 5: Bài tập cộng điểm (nếu làm) ---
+14. B7.png  (Tùy chọn): Minh chứng BT3 / BT4
