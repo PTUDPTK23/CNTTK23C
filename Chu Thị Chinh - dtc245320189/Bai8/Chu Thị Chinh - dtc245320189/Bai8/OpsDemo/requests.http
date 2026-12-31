@@ -1,0 +1,84 @@
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1. Health - WebApi còn sống
+GET {{web}}/health
+
+### 2. Health Ready - WebApi gọi được Backend
+GET {{web}}/health/ready
+
+### 3. Cấu hình đang hiệu lực
+GET {{web}}/api/config
+
+### 4. Gọi Backend bình thường
+GET {{web}}/api/status
+
+### 5. Bật lỗi fail x 2 lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### 6. (Chụp B3) Mong đợi: 200 nhưng elapsedMs > 1000, log có "Thu lai lan 1", "Thu lai lan 2"
+GET {{web}}/api/status
+
+### 7. Bật lỗi chậm 3 giây x 1 lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "slow", "count": 1, "delayMs": 3000 }
+
+### 8. Mong đợi: 200 sau ~3 giây (TimeoutRejectedException)
+GET {{web}}/api/status
+
+### 9. Bật lỗi fail x 10 lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 10 }
+
+### 10. Mong đợi: 503 sau 4 lần thử
+GET {{web}}/api/status
+
+### 11. Tắt lỗi giả lập
+DELETE {{be}}/admin/fault
+
+### 12. (PT1a) Bật lose-reply x 1 lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13. (PT1a) POST KHÔNG có Idempotency-Key
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai khong co khoa" }
+
+### 14. (PT1b) Bật lại lose-reply x 1 lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. (PT1b) POST CÓ Idempotency-Key của Chu Thị Chinh
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245320189-bai-01
+
+{ "title": "Nop bai co khoa" }
+
+### 16. Xem danh sách task trong Backend
+GET {{be}}/api/tasks
+
+### 17. JSON hỏng -> 400
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title":
+
+### 18. Tạo job bình thường (jobId bắt đầu từ 18901)
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai binh thuong" }
