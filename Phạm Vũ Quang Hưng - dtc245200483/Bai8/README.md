@@ -1,0 +1,77 @@
+# BÁO CÁO THỰC HÀNH BÀI 8: VẬN HÀNH HỆ THỐNG PHÂN TÁN & DOCKER COMPOSE
+
+* **Họ và tên:** Phạm Vũ Quang Hưng
+* **MSSV:** `dtc245200483`
+* **Cấu trúc thư mục `Bai8`:**
+  * `OpsDemo/` (Phần 2 – Bài 1)
+  * `EduSubmitCompose/` (Phần 3 – Bài 2)
+  * `anh/` (Ảnh minh chứng từng bước `B1...B6`, `PT1a...PT4`, và ảnh các bước)
+  * `README.md`
+
+---
+
+## PHẦN 1: CHUẨN BỊ (BƯỚC 0)
+
+* **Kiểm tra môi trường:**
+  * `.NET SDK`: `10.0.403`
+  * `Docker`: `29.9.2`, `Docker Compose`: `v5.6.1`
+  * Đã có sẵn 4 image yêu cầu: `mcr.microsoft.com/dotnet/sdk:10.0`, `mcr.microsoft.com/dotnet/aspnet:10.0`, `mcr.microsoft.com/dotnet/runtime:10.0`, `rabbitmq:3-management`.
+
+---
+
+## PHẦN 2: BÀI 1 — `OpsDemo` (TÁM KỸ THUẬT VẬN HÀNH)
+
+### Bước O1 – Tạo solution, hai project và tệp MSSV dùng chung
+* **Thao tác:** Tạo `OpsDemo.slnx` với `WebApi` (`5000`), `BackendWorker` (`5100`), tệp dùng chung `src/Shared/StudentInfo.cs` (`Mssv = "dtc245200483"`, `IdBase = 48300`, `Tag = "[dtc245200483]"`), cấu hình `launchSettings.json`, `appsettings.json` và `.gitignore`.
+* **Kiểm tra (`O1-1`, `O1-2`):** `dotnet build` đạt `0 Warning(s), 0 Error(s)`; `OpsDemo.slnx` có đủ 2 project.
+* **Minh chứng:**
+  ![Bai1_O1 - Tạo solution OpsDemo và StudentInfo.cs](anh/Bai1_O1.png)
+
+---
+
+### Bước O2 – `BackendWorker`: một API nhỏ để được gọi
+* **Thao tác:** Viết endpoint `/` và `/api/work` (đếm số lần gọi bằng `Interlocked.Increment`) trong `src/BackendWorker/Program.cs`, chạy trên cổng `5100`.
+* **Kiểm tra (`O2-1` – `O2-3`):** `GET /` trả câu chào có `[dtc245200483]`; `GET /api/work` trả JSON `student`, `backend`, `processId`, `calls: 1`; terminal ghi log có cấu trúc `[dtc245200483] Nhan GET /api/work lan 1`.
+* **Minh chứng:**
+  ![Bai1_O2 - BackendWorker API nhỏ](anh/Bai1_O2.png)
+
+---
+
+### Bước O3 – `WebApi` gọi `BackendWorker` qua HTTP (`B1`)
+* **Thao tác:** Cấu hình `AddHttpClient("Backend")` đọc `BackendUrl` (`http://localhost:5100`), viết `GET /api/status` đo `elapsedMs` và bắt lỗi trả `503`. Tạo `requests.http` với ca 4.
+* **Kiểm tra (`O3-1` – `O3-3`):**
+  * `O3-1`, `O3-2`: Ca 4 trả `200`, `webapi` và `backend.backend` cùng tên máy `DESKTOP-P5FMOGL`.
+  * `O3-3`: Tắt `BackendWorker`, gửi lại ca 4 nhận `503 Backend khong tra loi` (`HttpRequestException`) — minh họa lỗi một phần.
+* **Minh chứng (`B1`):**
+  ![B1 - 2 terminal dotnet run và phản hồi ca 4 (200)](anh/B1.png)
+
+---
+
+### Bước O4 – Cấu hình phân lớp: nguồn nạp sau thắng nguồn nạp trước
+* **Thao tác:** Nạp `AddEnvironmentVariables("DEMO_")` và nạp lại `AddCommandLine(args)` trong `src/WebApi/Program.cs`, thêm `GET /api/config` và ca 3 vào `requests.http`.
+* **Kiểm tra (`O4-1` – `O4-4`):**
+  * Lần 1 (mặc định): `"runMode":"appsettings.json"`
+  * Lần 2 (`$env:DEMO_RunMode="bien-moi-truong"`): `"runMode":"bien-moi-truong"`
+  * Lần 3 (`--RunMode=dong-lenh`): `"runMode":"dong-lenh"` (đối số dòng lệnh thắng tất cả)
+* **Minh chứng:**
+  ![Bai1_O4 - Cấu hình phân lớp 3 nguồn](anh/Bai1_O4.png)
+
+---
+
+### Bước O5 – Health check: “còn sống?” và “làm được việc?”
+* **Thao tác:** Thêm chế độ tự khám `--health` cho Docker, `AddHealthChecks()` (`/health`) cho `BackendWorker` và `/health` + `/health/ready` (`BackendReachableCheck` dùng `BackendNoRetry`) cho `WebApi`; thêm ca 1, ca 2 vào `requests.http`.
+* **Kiểm tra (`O5-1` – `O5-3`):**
+  * `O5-1`, `O5-2`: Cả `BackendWorker` và `WebApi` đều trả `200 Healthy`.
+  * `O5-3`: Tắt `BackendWorker` → `/health` vẫn `200 Healthy` (tiến trình còn sống), `/health/ready` trả `503 Unhealthy` (không gọi được phụ thuộc).
+* **Minh chứng:**
+  ![Bai1_O5 - Health check /health và /health/ready](anh/Bai1_O5.png)
+
+---
+
+### Bước O6 – `BackendWorker` đầy đủ: công tắc lỗi, task, dịch vụ nền, dừng êm
+* **Thao tác:** Hoàn thiện `src/BackendWorker/Program.cs` với `FaultSwitch` (`fail`, `slow`, `lose-reply`), `TaskStore` hỗ trợ `Idempotency-Key`, `DemoWorkerService` (log có cấu trúc, `StopAsync` dừng êm với `ShutdownTimeout = 8s`). Thêm ca 5 và ca 11 vào `requests.http`.
+* **Kiểm tra (`O6-1` – `O6-3`):**
+  * `O6-1`, `O6-3`: Terminal ghi `[dtc245200483] Worker bat dau. PID=21740, May=DESKTOP-P5FMOGL` và `BAT loi gia lap: fail x 2 lan (delay 3000 ms)`.
+  * `O6-2`: Gửi ca 5, rồi gọi ca 4 ba lần → lần 1, 2 trả `503` (chưa có retry); lần 3 trả `200`.
+* **Minh chứng:**
+  ![Bai1_O6 - BackendWorker đầy đủ và công tắc lỗi](anh/Bai1_O6.png)
