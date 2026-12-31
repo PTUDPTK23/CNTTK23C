@@ -1,6 +1,5 @@
-// ===== THÔNG TIN CÁ NHÂN – SINH VIÊN BẮT BUỘC SỬA TRƯỚC KHI CHẠY =====
-// Đổi "dtcmau000457" thành MSSV của em (chữ thường). Sửa xong, sửa luôn MSSV trong tệp .env
-// (cùng thư mục với compose.yaml) cho khớp.
+// ===== THÔNG TIN CÁ NHÂN – Ma Thị Thanh Tú (dtc245200587) =====
+// MSSV dạng chữ thường, khớp với tệp .env (cùng thư mục với compose.yaml).
 // Từ MSSV, chương trình sinh ra:
 //   - mã job bắt đầu từ <4 số cuối MSSV> x 100 + 1   (MSSV ...0587 -> 58701, 58702, ...)
 //   - tiền tố [MSSV] ở đầu mỗi dòng log
