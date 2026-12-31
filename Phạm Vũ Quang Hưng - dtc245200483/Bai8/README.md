@@ -93,3 +93,15 @@
   * `O8-5`, `O8-6`: Dừng `backendworker` → `/health` vẫn `200 Healthy`, `/health/ready` trả `503 Unhealthy`; bật lại `backendworker` bình thường.
 * **Minh chứng (`B2`):**
   ![B2 - docker compose ps 2 container healthy và phản hồi ca 3](anh/B2.png)
+
+---
+
+### Bước O9 – Timeout và retry cho `HttpClient` (`B3`)
+* **Thao tác:** Cài `Microsoft.Extensions.Http.Resilience` (`10.11.1`) cho `WebApi`, cấu hình `AddStandardResilienceHandler` (`AttemptTimeout = 2s`, `TotalRequestTimeout = 15s`, `MaxRetryAttempts = 3`, `BackoffType = Exponential`, `Delay = 1s`, `UseJitter = true`, ghi log `OnRetry` với `[dtc245200483]`). Bổ sung ca 6–10 vào `requests.http` và chạy `docker compose up -d --build`.
+* **Kiểm tra (`O9-1` – `O9-5`):**
+  * `O9-1`, `O9-2` (Ca 5 → Ca 6): Phản hồi vẫn `200`, `elapsedMs: 1620` (thay vì 503 như O6-2); log `webapi` ghi rõ `Thu lai lan 1 ... Ly do: HTTP 503` và `Thu lai lan 2 ... Ly do: HTTP 503` mang `[dtc245200483]`.
+  * `O9-3` (Ca 7 → Ca 8): Backend chậm 3s (> `AttemptTimeout` 2s) 1 lần → `WebApi` thử lại và trả `200` sau `elapsedMs: 2431`.
+  * `O9-4` (Ca 9 → Ca 10): Lỗi 10 lần 503 (vượt quá 4 lần thử) → trả `503` `"Da thu toi da 4 lan trong 4144 ms. Loi cuoi: HttpRequestException"`.
+  * `O9-5` (Ca 11): `DELETE /admin/fault` trả `204`.
+* **Minh chứng (`B3`):**
+  ![B3 - Phản hồi ca 6 (200, elapsedMs > 1000) và log retry](anh/B3.png)
