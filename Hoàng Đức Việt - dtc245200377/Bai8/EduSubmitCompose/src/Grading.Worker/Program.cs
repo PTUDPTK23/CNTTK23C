@@ -17,7 +17,7 @@ var factory = new ConnectionFactory
     ClientProvidedName = $"Grading.Worker-{StudentInfo.Mssv}"
 };
 
-await using var connection = await factory.CreateConnectionAsync();
+await using var connection = await CreateConnectionWithRetryAsync(factory);
 await using var channel = await connection.CreateChannelAsync();
 
 // Vùng 1a: hàng đợi CÔNG VIỆC – giữ nguyên Bài 6
@@ -94,6 +94,27 @@ static async Task PublishGradedEventAsync(IChannel channel, SubmissionGradedEven
         mandatory: false,
         basicProperties: properties,
         body: body);
+}
+
+static async Task<IConnection> CreateConnectionWithRetryAsync(ConnectionFactory factory)
+{
+    int[] baseDelaysSec = [1, 2, 4, 8];
+    for (int attempt = 0; attempt <= baseDelaysSec.Length; attempt++)
+    {
+        try
+        {
+            return await factory.CreateConnectionAsync();
+        }
+        catch (Exception ex) when (attempt < baseDelaysSec.Length)
+        {
+            var jitterMs = Random.Shared.Next(100, 500);
+            var delayMs = baseDelaysSec[attempt] * 1000 + jitterMs;
+            Console.WriteLine(
+                $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Ket noi RabbitMQ ({factory.HostName}) that bai ({ex.GetType().Name}). Thu lai lan {attempt + 1} sau {delayMs} ms...");
+            await Task.Delay(delayMs);
+        }
+    }
+    return await factory.CreateConnectionAsync();
 }
 
 static int Grade(string answerText)

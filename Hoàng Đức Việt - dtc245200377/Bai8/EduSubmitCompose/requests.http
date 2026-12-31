@@ -40,3 +40,4 @@ POST {{api}}/api/submissions
 Content-Type: application/json
 
 { "assignmentId": 1, "studentId": "dtc245200377", "answerText": "Nop luc RabbitMQ tat" }
+
