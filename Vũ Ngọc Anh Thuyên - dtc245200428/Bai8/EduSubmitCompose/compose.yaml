@@ -54,6 +54,18 @@ services:
       rabbitmq:
         condition: service_healthy
 
+  analytics-worker:
+    build:
+      context: .
+      dockerfile: docker/Analytics.Worker.Dockerfile
+    image: edusubmit/analytics-worker:bai8
+    profiles: ["analytics"]                           # BT4: bật khi cần bằng: docker compose --profile analytics up -d --build
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
   realtime-client:
     build:
       context: .
