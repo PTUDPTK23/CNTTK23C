@@ -19,5 +19,8 @@ Content-Type: application/json
 
 { "mode": "fail", "count": 2 }
 
+### 6. Mong đợi: vẫn 200, elapsedMs hơn 1000, log có "Thu lai lan 1", "Thu lai lan 2"
+GET {{web}}/api/status
+
 ### 11. Tắt lỗi giả lập
 DELETE {{be}}/admin/fault
