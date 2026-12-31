@@ -1,0 +1,64 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiểm tra trạng thái cổng REST API biên ngoài (kỳ vọng 200 OK)
+GET {{baseUrl}}/
+
+### 2. Nộp bài hợp lệ — câu trả lời >= 40 ký tự (kỳ vọng 200 OK, 8 điểm)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Nộp bài hợp lệ — câu trả lời dài >= 80 ký tự (kỳ vọng 200 OK, 10 điểm)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC su dung giao thuc HTTP/2 va dinh dang nhi phan Protobuf giup giam kich thuoc goi tin, tang toc do truyen tai giua cac dich vu noi bo."
+}
+
+### 4. Nộp bài câu trả lời ngắn < 12 ký tự (kỳ vọng 200 OK, 3 điểm)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "ngan gon"
+}
+
+### 5. Nộp bài thiếu trường answerText (kỳ vọng 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 6. Gửi JSON sai cú pháp (kỳ vọng 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "thieu dau ngoac nhon dong"
+
+### 7. Kịch bản phá thử: Tắt dịch vụ Grading.GrpcService ở cổng 5101 rồi gửi lại bài
+# Cách thử: Tắt Grading.GrpcService (5101), giữ Submission.GrpcApi (5000) chạy rồi gửi yêu cầu dưới.
+# Kỳ vọng: 503 Service Unavailable ("Dich vu cham bai khong phan hoi" - gRPC Unavailable)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Kiem tra phan hoi 503 khi dich vu cham diem noi bo ngung hoat dong."
+}

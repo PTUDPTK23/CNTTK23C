@@ -1,0 +1,134 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "1. Submission.Api (5000)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build edusubmit",
+      "program": "${workspaceFolder}/AsyncQueueSubmissionSystem/src/Submission.Api/bin/Debug/net10.0/Submission.Api.dll",
+      "cwd": "${workspaceFolder}/AsyncQueueSubmissionSystem/src/Submission.Api",
+      "env": { "ASPNETCORE_URLS": "http://localhost:5000" },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "2. Grading.Worker - W1 (2s)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build edusubmit",
+      "program": "${workspaceFolder}/AsyncQueueSubmissionSystem/src/Grading.Worker/bin/Debug/net10.0/Grading.Worker.dll",
+      "cwd": "${workspaceFolder}/AsyncQueueSubmissionSystem/src/Grading.Worker",
+      "env": { "WORKER_NAME": "W1", "GRADING_DELAY_SECONDS": "2" },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "3. Grading.Worker - W2 (2s)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build edusubmit",
+      "program": "${workspaceFolder}/AsyncQueueSubmissionSystem/src/Grading.Worker/bin/Debug/net10.0/Grading.Worker.dll",
+      "cwd": "${workspaceFolder}/AsyncQueueSubmissionSystem/src/Grading.Worker",
+      "env": { "WORKER_NAME": "W2", "GRADING_DELAY_SECONDS": "2" },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "4. Grading.Worker - W3 (2s)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build edusubmit",
+      "program": "${workspaceFolder}/AsyncQueueSubmissionSystem/src/Grading.Worker/bin/Debug/net10.0/Grading.Worker.dll",
+      "cwd": "${workspaceFolder}/AsyncQueueSubmissionSystem/src/Grading.Worker",
+      "env": { "WORKER_NAME": "W3", "GRADING_DELAY_SECONDS": "2" },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "5. Grading.Worker - W1 cham 10s (BT3)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build edusubmit",
+      "program": "${workspaceFolder}/AsyncQueueSubmissionSystem/src/Grading.Worker/bin/Debug/net10.0/Grading.Worker.dll",
+      "cwd": "${workspaceFolder}/AsyncQueueSubmissionSystem/src/Grading.Worker",
+      "env": { "WORKER_NAME": "W1", "GRADING_DELAY_SECONDS": "10" },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "6. Notification.Worker - cung hang doi (BT4)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build edusubmit",
+      "program": "${workspaceFolder}/AsyncQueueSubmissionSystem/src/Notification.Worker/bin/Debug/net10.0/Notification.Worker.dll",
+      "cwd": "${workspaceFolder}/AsyncQueueSubmissionSystem/src/Notification.Worker",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "7. Notification.Worker - fanout (de xuat BT4)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build edusubmit",
+      "program": "${workspaceFolder}/AsyncQueueSubmissionSystem/src/Notification.Worker/bin/Debug/net10.0/Notification.Worker.dll",
+      "cwd": "${workspaceFolder}/AsyncQueueSubmissionSystem/src/Notification.Worker",
+      "args": ["fanout"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "8. TaskQueueDemo - MessageSender gui 5 viec",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build taskqueue",
+      "program": "${workspaceFolder}/TaskQueueDemo/src/MessageSender/bin/Debug/net10.0/MessageSender.dll",
+      "cwd": "${workspaceFolder}/TaskQueueDemo/src/MessageSender",
+      "args": ["5"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "9. TaskQueueDemo - MessageSender 3 gap 3 (uu tien 3)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build taskqueue",
+      "program": "${workspaceFolder}/TaskQueueDemo/src/MessageSender/bin/Debug/net10.0/MessageSender.dll",
+      "cwd": "${workspaceFolder}/TaskQueueDemo/src/MessageSender",
+      "args": ["3", "gap", "3"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "10. TaskQueueDemo - MessageSender tam-thoi (nack requeue)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build taskqueue",
+      "program": "${workspaceFolder}/TaskQueueDemo/src/MessageSender/bin/Debug/net10.0/MessageSender.dll",
+      "cwd": "${workspaceFolder}/TaskQueueDemo/src/MessageSender",
+      "args": ["1", "tam-thoi"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "11. TaskQueueDemo - MessageSender hong (JSON hong)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build taskqueue",
+      "program": "${workspaceFolder}/TaskQueueDemo/src/MessageSender/bin/Debug/net10.0/MessageSender.dll",
+      "cwd": "${workspaceFolder}/TaskQueueDemo/src/MessageSender",
+      "args": ["hong"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "12. TaskQueueDemo - TaskProcessor W1",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build taskqueue",
+      "program": "${workspaceFolder}/TaskQueueDemo/src/TaskProcessor/bin/Debug/net10.0/TaskProcessor.dll",
+      "cwd": "${workspaceFolder}/TaskQueueDemo/src/TaskProcessor",
+      "args": ["--Worker:Name=W1"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "13. TaskQueueDemo - TaskProcessor W2",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build taskqueue",
+      "program": "${workspaceFolder}/TaskQueueDemo/src/TaskProcessor/bin/Debug/net10.0/TaskProcessor.dll",
+      "cwd": "${workspaceFolder}/TaskQueueDemo/src/TaskProcessor",
+      "args": ["--Worker:Name=W2"],
+      "console": "integratedTerminal"
+    }
+  ]
+}

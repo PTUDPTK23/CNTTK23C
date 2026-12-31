@@ -1,0 +1,11 @@
+[15:37:16] [W1] Grading.Worker dang lang nghe hang doi 'edusubmit.grading.jobs' tai localhost (delay=2s, prefetch=1).
+Nhan Ctrl+C de dung worker.
+[15:37:16] [W1] Nhan #1003 (student=SV101, priority=1), cham 2s...
+[15:37:18] [W1] Da cham submission 1003: score=8, student=SV101, priority=1 (tong 1)
+[15:37:18] [W1] Da ACK submission 1003 (deliveryTag=1).
+[15:37:18] [W1] Nhan #1004 (student=SV102, priority=1), cham 2s...
+[15:37:20] [W1] Da cham submission 1004: score=8, student=SV102, priority=1 (tong 2)
+[15:37:20] [W1] Da ACK submission 1004 (deliveryTag=2).
+[15:37:20] [W1] Nhan #1005 (student=SV103, priority=1), cham 2s...
+[15:37:22] [W1] Da cham submission 1005: score=8, student=SV103, priority=1 (tong 3)
+[15:37:22] [W1] Da ACK submission 1005 (deliveryTag=3).

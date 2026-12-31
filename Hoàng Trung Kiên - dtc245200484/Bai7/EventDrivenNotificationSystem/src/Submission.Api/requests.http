@@ -1,0 +1,14 @@
+@host = http://localhost:5200
+
+### Nop bai
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200484",
+  "answerText": "Bai 7 - Event Driven Notification System"
+}
+
+### Kiem tra trang thai
+GET {{host}}/api/submissions/48401

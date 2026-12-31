@@ -1,0 +1,87 @@
+
+### 1. GET kiểm tra API
+GET http://localhost:5000/
+
+###
+
+### 2. GraphQL - Danh sách sinh viên
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+###
+
+### 3. GraphQL - Bảng điều khiển giảng viên
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+###
+
+### 4. Trường không hỗ trợ
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+###
+
+### 5. Phân biệt chữ hoa chữ thường
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { Title } }"
+}
+
+###
+
+### 6. Truy vấn lồng chưa hỗ trợ
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { title submissions { status } } }"
+}
+
+###
+
+### 7. Truy vấn sai dạng
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignment(id: 1) { title } }"
+}
+
+###
+
+### 8. Truy vấn rỗng
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+###
+
+### 9. GET GraphQL - Không hỗ trợ
+GET http://localhost:5000/graphql?query={assignments{id}}
+
+###
+### 10. Sai tên khóa JSON
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+  "q": "query { assignments { id title } }"
+}

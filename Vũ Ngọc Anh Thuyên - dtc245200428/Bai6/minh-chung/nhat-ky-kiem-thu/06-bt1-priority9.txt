@@ -1,0 +1,21 @@
+﻿=== [2026-12-17 14:53:21] BT1: POST /api/submissions voi priority=9 (ky vong 400) ===
+Request : POST http://localhost:5000/api/submissions
+Body    : {"assignmentId":1,"studentId":"SV002","answerText":"Thu gui muc uu tien khong hop le de kiem tra validation.","priority":9}
+HTTP/1.1 400 Bad Request (25 ms)
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 07:53:21 GMT
+Server: Kestrel
+Content-Type: application/json; charset=utf-8
+
+{"error":"priority chi nhan gia tri tu 1 den 3 (1: thuong, 2: cao, 3: khan)."}
+
+=== [2026-12-17 14:53:22] BT1: POST /api/submissions voi priority=0 (ky vong 400) ===
+Request : POST http://localhost:5000/api/submissions
+Body    : {"assignmentId":1,"studentId":"SV002","answerText":"Thu gui priority 0.","priority":0}
+HTTP/1.1 400 Bad Request (1 ms)
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 07:53:21 GMT
+Server: Kestrel
+Content-Type: application/json; charset=utf-8
+
+{"error":"priority chi nhan gia tri tu 1 den 3 (1: thuong, 2: cao, 3: khan)."}
