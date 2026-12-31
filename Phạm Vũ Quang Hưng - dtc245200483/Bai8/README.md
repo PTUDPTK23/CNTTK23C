@@ -207,3 +207,17 @@
 | **PT3a** | Dừng `rabbitmq` (phụ thuộc chung): `Submission.Api` không đẩy được job nên trả `500`, nhưng `/health` vẫn `200 Healthy` vì chỉ kiểm tra tiến trình. | `docker compose stop rabbitmq` → gửi ca 9 → gửi ca 1 → `docker compose ps`. | Ca 9 (`POST /api/submissions`) lỗi `500`; Ca 1 (`GET /health`) vẫn trả `200 Healthy`; `docker compose ps` không còn `rabbitmq-1` chạy. | RabbitMQ là **phụ thuộc chung** của hệ thống. `/health` chỉ hỏi tiến trình `Submission.Api` còn sống không nên vẫn `Healthy`, còn khi nhận bài thật thì lỗi `500`. | ![PT3a](anh/PT3a.png) |
 | **PT3b** | Bật lại `rabbitmq`, nộp bài mới bằng `realtime-client` chạy lại bình thường; bài `48306` lúc RabbitMQ tắt vẫn kẹt ở `Processing`. | `docker compose start rabbitmq` → chờ ~28s → `docker compose run --rm realtime-client` → gửi ca 6 cho `48306`. | `realtime-client` nộp `48307` và nhận `score=8` qua SignalR; Ca 6 của `48306` vẫn trả `"status":"Processing"`. | Các dịch vụ dùng kết nối mới khi publish (`Submission.Api`) hoặc `AutorecoveringConnection` (`Notification.Api`, `Grading.Worker`) tự phục hồi sau khi RabbitMQ bật lại; riêng bài `48306` không đẩy được lên queue lúc RabbitMQ tắt nên kẹt mãi ở `Processing`. | ![PT3b](anh/PT3b.png) |
 | **PT4** | Đặt `RabbitMq__HostName: localhost` trong container `grading-worker` làm worker kết nối vào chính nó thay vì container `rabbitmq` và bị crash. | Sửa `RabbitMq__HostName: localhost` → `docker compose up -d` → chờ 5s → `docker compose ps -a` + `logs grading-worker` → sửa lại `rabbitmq`. | `edusubmit-dtc245200483-grading-worker-1` thoát ngay với mã `Exited (139)` (`BrokerUnreachableException` tại `Program.cs:18`). Sau khi sửa lại `rabbitmq` và `up -d`, worker chạy `Up` bình thường. | Trong container, `localhost` là **chính container đó** (không có RabbitMQ). Ở Bài 7 chạy tay trên máy thật dùng `localhost` vẫn chạy vì RabbitMQ mở cổng ra máy thật; trong Docker Compose phải gọi đúng **tên service** `rabbitmq`. | ![PT4](anh/PT4.png) |
+
+---
+
+## PHẦN 5: BÀI TẬP CỘNG ĐIỂM (`BT3`, `BT4`)
+
+* **BT3 – Chịu lỗi khi RabbitMQ chưa sẵn sàng hoặc bị tắt:**
+  1. `Grading.Worker/Program.cs`: Bổ sung vòng lặp retry theo cấp số nhân (`1, 2, 4, 8` giây + jitter ngẫu nhiên `0–300 ms`) khi kết nối RabbitMQ lần đầu thất bại. Khi khởi động `grading-worker` trước `rabbitmq` rồi mới bật `rabbitmq`, worker tự thử lại và kết nối thành công (`Grading.Worker dang nghe job va se phat event submission.graded.`).
+  2. `compose.yaml`: Thêm `restart: on-failure` cho `submission-api`, `notification-api`, `grading-worker` và `analytics-worker`.
+  3. `Submission.Api/Program.cs`: Bắt lỗi `PublishAsync` khi RabbitMQ tắt, gọi `store.MarkFailed(submissionId)` và trả `503 Service Unavailable` kèm lý do rõ ràng (`Bai 48302 da danh dau Failed. Loi: BrokerUnreachableException`). Gọi `GET /api/submissions/48302` xác nhận `"status":"Failed"`.
+* **BT4 – Thêm dịch vụ mới (`Analytics.Worker`):**
+  * Tạo `docker/Analytics.Worker.Dockerfile` (multi-stage `sdk:10.0` + `runtime:10.0`) và thêm service `analytics-worker` vào `compose.yaml` (không sửa code `Grading.Worker` về nghiệp vụ event).
+  * Kiểm tra RabbitMQ `Exchanges → edusubmit.submission.events → Bindings` xác nhận có thêm hàng đợi `edusubmit.analytics.submission-events` bind với `submission.received` và `submission.graded`; log `analytics-worker-1` ghi nhận `Thong ke: da nhan 1 bai, da cham 1 bai`.
+* **Minh chứng (`B7`):**
+  ![B7 - Kết quả BT3 và BT4](anh/B7.png)

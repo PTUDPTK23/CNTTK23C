@@ -15,8 +15,25 @@ var factory = new ConnectionFactory
     ClientProvidedName = $"Grading.Worker-{StudentInfo.Mssv}"
 };
 
-await using var connection = await factory.CreateConnectionAsync();
-await using var channel = await connection.CreateChannelAsync();
+// BT3: Thử lại khi kết nối RabbitMQ lần đầu thất bại (1, 2, 4, 8 giây + jitter)
+IConnection? connection = null;
+int[] baseDelaysSec = [1, 2, 4, 8];
+for (var attempt = 0; ; attempt++)
+{
+    try
+    {
+        connection = await factory.CreateConnectionAsync();
+        break;
+    }
+    catch (Exception ex) when (attempt < baseDelaysSec.Length)
+    {
+        var delayMs = baseDelaysSec[attempt] * 1000 + Random.Shared.Next(0, 300);
+        Console.WriteLine($"{StudentInfo.Tag} Ket noi RabbitMQ ({rabbitMqHostName}) that bai (lan {attempt + 1}): {ex.GetType().Name}. Thu lai sau {delayMs} ms...");
+        await Task.Delay(delayMs);
+    }
+}
+await using var conn = connection!;
+await using var channel = await conn.CreateChannelAsync();
 
 // Hàng đợi CÔNG VIỆC - giữ nguyên Bài 6
 await channel.QueueDeclareAsync(
