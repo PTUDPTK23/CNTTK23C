@@ -1,0 +1,86 @@
+# ===== Bai 8 - PI 8.3: Ma nguon 8.14 (da chinh) - EduSubmit nhieu tien trinh bang Docker Compose =====
+# MSSV lay tu tep .env -> container: edusubmit-<MSSV>-submission-api-1, ... ; RabbitMQ: rabbit@rmq-<MSSV>
+name: edusubmit-${MSSV}
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    hostname: rmq-${MSSV}                 # ten node RabbitMQ hien o goc phai trang quan tri
+    restart: on-failure                   # Bai 8 - BT3
+    ports:
+      - "5672:5672"                       # AMQP - de chay thu dich vu bang dotnet run tu may that
+      - "15672:15672"                     # trang quan tri http://localhost:15672 (guest/guest)
+    healthcheck:
+      # "ping" chi cho biet tien trinh RabbitMQ con song - CHUA chac cong 5672 da nhan ket noi.
+      # "check_port_connectivity" thu ket noi vao cac cong (5672...) -> healthy = dich vu khac ket noi duoc.
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  submission-api:
+    build:
+      context: .
+      dockerfile: docker/Submission.Api.Dockerfile
+    image: edusubmit/submission-api:bai8
+    restart: on-failure                   # Bai 8 - BT3
+    ports:
+      - "5200:8080"                       # may that :5200 -> container :8080
+    environment:
+      RabbitMq__HostName: rabbitmq        # "__" = dau ":" -> khoa RabbitMq:HostName; "rabbitmq" = TEN service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy        # cho RabbitMQ KHOE (nhan ket noi), khong chi "container da chay"
+
+  notification-api:
+    build:
+      context: .
+      dockerfile: docker/Notification.Api.Dockerfile
+    image: edusubmit/notification-api:bai8
+    restart: on-failure                   # Bai 8 - BT3
+    ports:
+      - "5300:8080"
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  grading-worker:
+    build:
+      context: .
+      dockerfile: docker/Grading.Worker.Dockerfile
+    image: edusubmit/grading-worker:bai8
+    restart: on-failure                   # Bai 8 - BT3
+    environment:
+      RabbitMq__HostName: rabbitmq        # worker khong co "ports": no chi noi chuyen voi RabbitMQ
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  # Bai 8 - BT4: dich vu thu ba cua Bai 7 BT1
+  analytics-worker:
+    build:
+      context: .
+      dockerfile: docker/Analytics.Worker.Dockerfile
+    image: edusubmit/analytics-worker:bai8
+    restart: on-failure                   # Bai 8 - BT3
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  realtime-client:
+    build:
+      context: .
+      dockerfile: docker/Submission.RealtimeClient.Dockerfile
+    image: edusubmit/realtime-client:bai8
+    profiles: ["client"]                  # KHONG tu chay voi "up"; chay bang: docker compose run --rm realtime-client
+    command:
+      - "http://submission-api:8080"
+      - "http://notification-api:8080"
+    depends_on:
+      - submission-api
+      - notification-api
+      - grading-worker

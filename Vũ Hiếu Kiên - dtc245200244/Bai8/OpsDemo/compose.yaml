@@ -1,0 +1,28 @@
+# ===== Bai 8 - PI 8.2: Ma nguon 8.5-8.6 (da chinh) - he thong hai dich vu =====
+# Ten project lay MSSV tu tep .env -> container ten opsdemo-<MSSV>-webapi-1, opsdemo-<MSSV>-backendworker-1
+name: opsdemo-${MSSV}
+
+services:
+  webapi:
+    build:
+      context: .
+      dockerfile: src/WebApi/Dockerfile
+    ports:
+      - "5000:8080"                              # may that :5000  ->  container :8080
+    environment:
+      - BackendUrl=http://backendworker:8080     # TEN service, KHONG phai localhost
+      - DEMO_RunMode=docker-compose              # tien to DEMO_ ghi de RunMode trong appsettings.json
+      - DEMO_Logging__LogLevel__Default=Information
+    depends_on:
+      backendworker:
+        condition: service_healthy               # cho backend KHOE (HEALTHCHECK) chu khong chi "da chay"
+
+  backendworker:
+    build:
+      context: .
+      dockerfile: src/BackendWorker/Dockerfile
+    ports:
+      - "5100:8080"                              # mo ra may that CHI de hoc: bat loi gia lap qua /admin/fault
+    environment:
+      - TaskIntervalSeconds=5
+    stop_grace_period: 10s                       # docker stop cho 10 s roi moi SIGKILL
