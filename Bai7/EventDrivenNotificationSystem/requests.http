@@ -1,0 +1,39 @@
+@api = http://localhost:5200
+@notify = http://localhost:5300
+@mssv = dtc245120051
+@submissionId = 5101
+
+### 1 - Mong đợi: 200, co MSSV
+GET {{api}}/
+
+### 2 - Mong đợi: 200, {"service":"Notification.Api","student":"dtc245120051",...}
+GET {{notify}}/
+
+### 3 - Mong đợi: 202 Processing, {"submissionId":5101,"status":"Processing",...}
+# (moi lan bam se tang ma bai nop: 5101, 5102, 5103 ...)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "{{mssv}}",
+  "answerText": "Bai lam cua {{mssv}}"
+}
+
+### 4 - Mong đợi: 200 Processing (API van Processing sau khi worker da cham)
+GET {{api}}/api/submissions/{{submissionId}}
+
+### 5 - Mong đợi: 200 Graded, co score (doc tu Notification.Api)
+GET {{notify}}/api/submissions/{{submissionId}}/notifications
+
+### 6 - Mong đợi: 404 Not Found (khong co thong bao cho bai 99999)
+GET {{notify}}/api/submissions/99999/notifications
+
+### 7 - Mong đợi: 404 Not Found (khong co bai 99999 o Submission.Api)
+GET {{api}}/api/submissions/99999
+
+### 8 - Mong đợi: 400 Bad Request (JSON hong)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
