@@ -1,0 +1,17 @@
+@web = http://localhost:5000
+@worker = http://localhost:5100
+
+### Ca 1: Kiem tra BackendWorker
+GET {{worker}}/
+
+### Ca 2: Kiem tra WebApi
+GET {{web}}/
+
+### Ca 3: Dispatch binh thuong (kiem tra runMode)
+GET {{web}}/api/dispatch?taskId=ca3
+
+### Ca 4: Dispatch co MSSV trong taskId (chup B1.png)
+GET {{web}}/api/dispatch?taskId=dtc245200573-ca4
+
+### Ca 6: Gia lap loi 2 lan roi thanh cong (chup B3.png)
+GET {{web}}/api/dispatch?taskId=ca6-retry&failTimes=2&retries=3
