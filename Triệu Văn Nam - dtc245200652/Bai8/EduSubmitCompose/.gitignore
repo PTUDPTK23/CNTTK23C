@@ -4,7 +4,8 @@
 ## Get latest from `dotnet new gitignore`
 
 # dotenv files
-.env
+# Bài 8 – Phụ lục 2: CÓ đưa tệp .env (chứa MSSV) lên git, nên không bỏ qua .env
+!.env
 
 # User-specific files
 *.rsuser
