@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+option csharp_namespace = "WaterDeliveryGrpc";
+
+package water;
+
+// Dịch vụ tiếp nhận yêu cầu giao nước.
+service WaterDelivery {
+  // Gửi yêu cầu giao nước và nhận lại mã phiếu.
+  rpc RequestWater (WaterRequest) returns (WaterReply);
+}
+
+message WaterRequest {
+  string location = 1;
+  int32 bottles = 2;
+}
+
+message WaterReply {
+  string ticket_code = 1;
+}
