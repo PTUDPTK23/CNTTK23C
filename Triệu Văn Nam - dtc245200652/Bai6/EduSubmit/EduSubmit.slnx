@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EduSubmit.Api/EduSubmit.Api.csproj" />
+    <Project Path="src/EduSubmit.Contracts/EduSubmit.Contracts.csproj" />
+    <Project Path="src/EduSubmit.Worker/EduSubmit.Worker.csproj" />
+  </Folder>
+</Solution>

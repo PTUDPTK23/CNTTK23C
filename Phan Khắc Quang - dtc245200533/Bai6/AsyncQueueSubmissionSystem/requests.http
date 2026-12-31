@@ -1,0 +1,79 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra dich vu Submission.Api dang chay (ky vong: 200 OK)
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le mac dinh priority = 1, cau tra loi >= 40 ky tu (ky vong: 202 Accepted + Location + status Processing)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Hang doi RabbitMQ giup tach roi thoi gian giua Submission.Api va Grading.Worker."
+}
+
+### 3. BT1 - Nop bai hop le voi priority = 3 khan cap, cau tra loi >= 80 ky tu (ky vong: 202 Accepted)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "RabbitMQ su dung giao thuc AMQP 0-9-1 o cong 5672, ho tro durable queue, persistent message va manualBasicAck de khong mat bai nop.",
+  "priority": 3
+}
+
+### 4. Hoi trang thai bai nop #1001 (ky vong: 200 OK - Processing khi chua cham, Graded + score sau khi worker cham xong)
+GET {{baseUrl}}/api/submissions/1001
+
+### 5. Hoi trang thai bai nop khong ton tai #9999 (ky vong: 404 Not Found)
+GET {{baseUrl}}/api/submissions/9999
+
+### 6. BT1 - Loi nghiep vu: priority = 9 ngoai khoang 1..3 (ky vong: 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Kiem tra priority ngoai pham vi cho phep.",
+  "priority": 9
+}
+
+### 7. Loi nghiep vu - thieu truong answerText (ky vong: 400 Bad Request, khong dua vao hang doi)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 8. Loi dinh dang - JSON hong (ky vong: 400 Bad Request, Minimal API tu choi ngay khi doc body)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. Doi chieu dong bo 200 OK (cho ~2000 ms) vs hang doi 202 Accepted (~10 ms)
+POST {{baseUrl}}/api/submissions/sync-demo
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "So sanh thoi gian phan hoi HTTP giua xu ly dong bo (2000 ms) va hang doi bat dong bo (10 ms)."
+}
+
+### 10. Ghi chu ca pha thu: Tat RabbitMQ broker roi goi POST /api/submissions
+# Ky vong: 500 Internal Server Error (RabbitMQ.Client.Exceptions.BrokerUnreachableException)
+# Giai thich: Submission.Api phu thuoc vao broker RabbitMQ (:5672) de xep viec; khi broker tat thi API khong the publish.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Thu nop bai khi RabbitMQ broker o cong 5672 da tat."
+}

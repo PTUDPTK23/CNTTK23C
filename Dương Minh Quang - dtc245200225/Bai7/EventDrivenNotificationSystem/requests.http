@@ -1,0 +1,47 @@
+# Bài 7 · Dương Minh Quang · dtc245200225
+# @id lấy từ phản hồi ca 3.
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 22501
+
+### 1. Kiểm tra Submission.Api
+# Mong đợi: 200, tên dịch vụ và MSSV
+GET {{api}}/
+
+### 2. Kiểm tra Notification.Api
+# Mong đợi: 200, student = dtc245200225
+GET {{noti}}/
+
+### 3. Nộp bài
+# Mong đợi: 202 Processing, Location và submissionId
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200225", "answerText": "Su kien la mot su that da xay ra, publisher khong biet ai nhan." }
+
+### 4. Đọc ở API tiếp nhận
+# Mong đợi: 200 Processing kể cả sau khi worker đã chấm
+GET {{api}}/api/submissions/{{id}}
+
+### 5. Đọc thông báo sau ít nhất 2 giây
+# Mong đợi: 200 Graded, score = 8
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Chưa có kết quả
+# Mong đợi: 404
+GET {{noti}}/api/submissions/99999/notifications
+
+### 7. Mã bài không tồn tại
+# Mong đợi: 404
+GET {{api}}/api/submissions/99999
+
+### 8. JSON không hợp lệ
+# Mong đợi: 400
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. Kiểm tra SignalR
+# Mong đợi: 200, có connectionId và availableTransports
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1

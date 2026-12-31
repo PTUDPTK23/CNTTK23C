@@ -1,0 +1,57 @@
+### 1. Kiem tra REST API
+GET http://localhost:5000/
+
+### 2. Bai nop hop le
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Cau tra loi ngan "ok"
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "ok"
+}
+
+### 4. Thieu answerText
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002"
+}
+
+### 5. JSON sai dinh dang
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "thieu ngoac
+
+### 6. Dung thong tin 80 ky tu
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV003",
+  "answerText": "Bai nop nay co du so ky tu de dat muc diem cao nhat voi giai thich ro rang va cac vi du cu the."
+}
+
+### 7. lich su cua SV001
+GET http://localhost:5000/api/submissions/SV001/history
+
+### Chu y kiem tra HTTP 503
+# Tat Grading.GrpcService (port 5101), sau do chay lai request 2.
+# API se tra HTTP 503 voi thong tin dich vu cham bai khong san sang hoac timeout 3 giay.

@@ -1,0 +1,62 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra API dang chay (GET /)
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le (mac dinh priority = 1) -> Ky vong: 202 Accepted
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Day la bai lam hop le cua sinh vien SV001 voi do dai hon 40 ky tu."
+}
+
+### 3. Nop bai voi priority = 3 (BT1 - khan) -> Ky vong: 202 Accepted
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "Bai nop uu tien muc 3 khan cap, do dai tren 80 ky tu de dat diem toi da trong he thong cham bai.",
+  "priority": 3
+}
+
+### 4. Hoi trang thai bai nop (doi id theo phan hoi 202 o tren) -> Ky vong: 200 OK
+GET {{baseUrl}}/api/submissions/1001
+
+### 5. Hoi trang thai ma khong ton tai -> Ky vong: 404 Not Found
+GET {{baseUrl}}/api/submissions/9999
+
+### 6. BT1 - Sai priority (priority = 9) -> Ky vong: 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Bai nop co priority khong hop le",
+  "priority": 9
+}
+
+### 7. Pha thu - Thieu answerText -> Ky vong: 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV004"
+}
+
+### 8. Pha thu - JSON hong -> Ky vong: 400 Bad Request (khong vao hang doi)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. Ghi chu ca tat RabbitMQ (Pha thu):
+# Neu tat container RabbitMQ (docker stop edusubmit-rabbitmq) roi gui request so 2:
+# Ket qua that: HTTP 500 Internal Server Error (BrokerUnreachableException)
+# vi Submission.Api khong ket noi duoc toi broker tai localhost:5672.

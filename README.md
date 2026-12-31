@@ -3,6 +3,69 @@
 
 Thư mục nộp bài tập và dự án của sinh viên lớp Phát triển ứng dụng phân tán (K23.K1.D2.2627.CNTT K23C).
 
+# 📢 THÔNG BÁO: BÀI KIỂM TRA THƯỜNG XUYÊN SỐ 2
+
+Học phần Phát triển ứng dụng phân tán, lớp CNTT K23C
+
+## 1. ĐỀ BÀI
+
+Lớp có 2 đề, mỗi sinh viên làm đúng đề được phát:
+
+- **Đề 09** (mã ghi trong tên: `De09`)
+- **Đề 10** (mã ghi trong tên: `De10`)
+
+Thời gian làm bài: 45 phút.
+
+## 2. HẠN NỘP
+
+**Trước 15h10 ngày 31/12/2026.** Pull Request và commit cuối cùng đều phải trước giờ này.
+
+⚠️ **KHÔNG NỘP ĐÚNG HẠN: 0 ĐIỂM.**
+
+## 3. NƠI NỘP
+
+https://github.com/PTUDPTK23/CNTTK23C
+
+## 4. CÁCH NỘP
+
+**Bước 1:** Vào fork của mình, bấm **Sync fork** (chưa có fork thì bấm **Fork**).
+
+**Bước 2:** Trong thư mục `<Họ và tên> - <MSSV>` của mình, tạo thư mục `KT2_De09` hoặc `KT2_De10` theo đề được phát.
+
+**Bước 3:** Chép toàn bộ solution .NET vào đó, gồm project máy khách, dịch vụ gRPC, worker và tệp `.proto` dùng chung. KHÔNG nộp `bin/`, `obj/`, `.vs/`.
+
+**Bước 4:** Commit và push:
+
+```
+git add .
+git commit -m "KT2 - De09 - <MSSV> - <Họ và tên>"
+git push
+```
+
+**Bước 5:** Tạo Pull Request vào nhánh `main`, tiêu đề đúng mẫu:
+
+```
+KT2 - De09 - dtc245200xxx - Nguyễn Văn A
+```
+
+(làm đề 10 thì thay `De09` bằng `De10`)
+
+## 5. LƯU Ý
+
+- Ghi đúng mã đề ở cả tên thư mục, commit và tiêu đề Pull Request.
+- KHÔNG đặt tiêu đề là "Bai2" hay "Bài 2", hệ thống sẽ nhầm với Bài 2 cũ.
+- Nếu có bình luận tự động yêu cầu đổi tiêu đề theo mẫu "Bai..." thì BỎ QUA.
+- Chỉ thêm/sửa file trong thư mục của mình.
+- Cần sửa bài thì push thêm vào Pull Request cũ, không tạo cái mới, và phải xong trước 15h10.
+
+## 📢 Thông báo – Bài 7: Event-driven và pub/sub
+
+- **Hạn nộp (lớp CNTT K23C):** đến **17h40 ngày 24/12/2026**. **Không nộp đúng hạn: 0 điểm.**
+- Tên PR: `Bai7 - MSSV - Họ tên`; chỉ sửa trong thư mục của mình.
+- Thang 10: Chạy được 4 · Phá thử có ảnh 2 · Giải thích 2 · `requests.http` 1 · Git & PR 1; cộng tối đa 0,5.
+- Tiêu chí đầy đủ: [TieuChiCham_Bai7.md](TieuChiCham_Bai7.md)
+- Bảng điểm tạm: [BangDiem_Bai7.md](BangDiem_Bai7.md)
+
 ## 📢 Thông báo – Bài 6: RabbitMQ và Worker Service (cập nhật 17/12/2026)
 
 **Hạn nộp (lớp CNTT K23C): đến 17h40 ngày 17/12/2026.** Nộp sau 17h40 tối đa 8 điểm. Các bài nộp sau ngày 17/12/2026 tính 0 điểm. Không nộp: 0 điểm. Các bài cũ (Bài 1–5) không chấm trong đợt này.
@@ -20,44 +83,6 @@ Thư mục nộp bài tập và dự án của sinh viên lớp Phát triển �
 **Thang điểm (tối đa 10):** Chạy được 4 (chấm theo ảnh, giảng viên chạy thử một số bài để đối chiếu) · Phá thử có ảnh 2 (4 ca × 0,5) · Giải thích 2 · requests.http 1 · Git & PR 1 · bài nâng cao đúng cộng tối đa 0,5.
 
 Ca phá thử không có ảnh, ảnh không đọc được hoặc không khớp bảng: 0 điểm ca đó. Dùng ảnh của bạn khác, ảnh trong slide hoặc tài liệu giảng viên: 0 điểm tiêu chí phá thử. Giảng viên có thể yêu cầu chạy lại hoặc quay video ngắn để đối chiếu. Phúc khảo trong 3 ngày sau khi công bố điểm, bằng bình luận trên PR.
-
-
-## 📢 Thông báo – Bài 4: BookGraphql và EduSubmit (cập nhật 02/12/2026)
-
-Cho phép tất cả sinh viên nộp Bài 4. Hạn nộp của lớp CNTTK23C:
-
-| Nội dung | Hạn nộp đúng hạn |
-|---|---|
-| BookGraphql | trước 18h00 ngày 03/12/2026 |
-| EduSubmit | trước 21h00 ngày 03/12/2026 |
-| Hạn chót nhận bài | 12h00 ngày 05/12/2026 (sau giờ này không nhận bài) |
-
-Cách nộp: đặt bài trong thư mục `Bai4/` của mình (`<Họ tên> - <MSSV>/Bai4/`), mở một Pull Request duy nhất, tiêu đề `Bai4 - MSSV - Họ tên`. Nộp sau hạn đúng hạn nhưng trước 12h00 ngày 05/12/2026 vẫn được chấm, không được điểm tiêu chí "Nộp đúng quy cách". Hệ thống tự gắn nhãn Đúng hạn / Muộn / Quá hạn theo mốc 21h00 ngày 03/12/2026.
-
-### Thang điểm Bài 4: 5 tiêu chí, tổng 10 điểm
-
-| Tiêu chí | Điểm | Đạt điểm tối đa khi |
-|---|---|---|
-| Chạy đúng | 3 | Máy chủ và máy khách chạy được; 3 truy vấn BookGraphql và 2 truy vấn EduSubmit trả đúng JSON |
-| Đúng cơ chế GraphQL | 3 | Một điểm cuối /graphql, có bước kiểm tra truy vấn, phản hồi có data hoặc errors, submissionCount do resolver tính |
-| Xử lý lỗi | 2 | Truy vấn sai trả errors rõ ràng; máy khách đọc mã trạng thái và errors trước khi dùng data |
-| Thí nghiệm | 1 | Bảng Phá thử có dự đoán trước: tối thiểu 4 dòng (BookGraphql), 8 ca (EduSubmit) |
-| Nộp đúng quy cách | 1 | Thư mục Bai4, một PR, đúng hạn trước (12h và 21h) |
-| Tổng | 10 | |
-
-Phương án chấm: BookGraphql và EduSubmit mỗi bài chấm theo thang 10 điểm ở trên, tỷ lệ 50:50. Điểm Bài 4 = (điểm BookGraphql + điểm EduSubmit) / 2.
-
-## 📢 Thông báo – Hạn sửa Bài 1, Bài 2 (cập nhật 17/11/2026)
-
-1. Chỉ chấm những bạn **đã có Pull Request (PR)**. Bạn nào chưa nộp PR thì không chấm.
-2. PR đang bị "Changes requested" hoặc có nhận xét lỗi: đọc lý do cô ghi ở tab **Conversation**, sửa trong fork của em rồi **commit + push thêm vào đúng nhánh của PR đó**. **Không mở PR mới, không đóng PR cũ** (PR mới nộp sau hạn sẽ bị hệ thống tự đóng).
-3. Dòng "Quá hạn" do hệ thống tự gắn chỉ để ghi nhận. Bài sửa đến hạn bên dưới vẫn được chấm, không trừ điểm nộp muộn.
-4. **Hạn cuối để push bản sửa: 17h00 ngày 18/11/2026.** Sau giờ này cô không xem thêm.
-5. Trước khi push, tự kiểm: bài nằm trong `<Họ tên> - <MSSV>/Bai2/`; không có `bin/`, `obj/` (có `.gitignore`); `requests.http` đủ 7 request có 200, 201, 400, 404; README có lệnh chạy, ảnh/kết quả chạy, bảng phá thử, trả lời 3 câu hỏi.
-6. Sau khi push, bình luận 1 dòng trong PR để cô biết đã sửa.
-
-Tối 18/11 (sau 17h00) cô duyệt và chấm lần cuối cho Bài 1, Bài 2, sau đó chuyển sang Bài 3. Bài 3 sẽ có hạn nộp cố định, rõ ràng, không nhắc và không chấm lại.
-
 
 ## Hướng dẫn nộp bài (Fork + Pull Request)
 > Sinh viên chỉ có quyền **xem** repo này, **không push trực tiếp** được. Mọi bài nộp đều gửi qua **Pull Request (PR)**; giảng viên kiểm tra rồi mới gộp vào.

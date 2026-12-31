@@ -1,0 +1,8 @@
+﻿2026-12-17T15:36:58.149+07:00  POST /api/submissions
+{"assignmentId": 1, "studentId": "SV001", "answerText": "Em dùng RabbitMQ để chuyển việc chấm bài sang worker.", "priority": 3}
+HTTP 202 Accepted
+Location: /api/submissions/1002
+{"submissionId":1002,"status":"Processing","statusUrl":"/api/submissions/1002"}
+[15:36:58] [W1] Nhan #1002 (student=SV001, priority=3), cham 2s...
+[15:37:00] [W1] Da cham submission 1002: score=8, student=SV001, priority=3 (tong 2)
+[15:37:00] [W1] Da ACK submission 1002 (deliveryTag=2).

@@ -1,0 +1,46 @@
+@submissionUrl = http://localhost:5200
+@notificationUrl = http://localhost:5300
+@mssv = dtc245200867
+
+### 1. Kiem tra Submission.Api
+# Mong doi: 200
+GET {{submissionUrl}}/
+
+### 2. Kiem tra Notification.Api
+# Mong doi: 200, co "student":"dtc245200867"
+GET {{notificationUrl}}/
+
+### 3. Nop bai moi
+# Mong doi: 202 Processing
+# @name submit
+POST {{submissionUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "{{mssv}}",
+  "answerText": "Kien truc event-driven giup tach roi service bang RabbitMQ va SignalR."
+}
+
+### 4. Xem trang thai tai Submission.Api (ket qua khong quay ve API)
+# Mong doi: 200 Processing (ket qua khong quay ve API)
+GET {{submissionUrl}}/api/submissions/{{submit.response.body.submissionId}}
+
+### 5. Doi ~3 giay roi xem ket qua thong bao tai Notification.Api
+# Mong doi: 200 Graded + diem
+GET {{notificationUrl}}/api/submissions/{{submit.response.body.submissionId}}/notifications
+
+### 6. Tra cuu thong bao cho ma bai khong ton tai tai Notification.Api
+# Mong doi: 404
+GET {{notificationUrl}}/api/submissions/99999/notifications
+
+### 7. Tra cuu ma bai khong ton tai tai Submission.Api
+# Mong doi: 404
+GET {{submissionUrl}}/api/submissions/99999
+
+### 8. Gui JSON hong
+# Mong doi: 400
+POST {{submissionUrl}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "{{mssv}}"
