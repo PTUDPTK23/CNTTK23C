@@ -1,0 +1,164 @@
+// ===== Bước 7: Notification.Api + SignalR Hub đẩy realtime =====
+// Chạy: dotnet run --project src/Notification.Api (cổng 5300)
+using System.Collections.Concurrent;
+using System.Text;
+using System.Text.Json;
+using EduSubmit.Contracts;
+using Microsoft.AspNetCore.SignalR;
+using RabbitMQ.Client;
+using RabbitMQ.Client.Events;
+
+// ---- Bài 8: chế độ tự khám cho HEALTHCHECK của Docker (image aspnet không có curl) ----
+if (args.Contains("--health"))
+{
+    using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+    try { return (await probe.GetAsync("http://localhost:8080/health")).IsSuccessStatusCode ? 0 : 1; }
+    catch { return 1; }
+}
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton<NotificationStore>();
+builder.Services.AddSignalR();
+builder.Services.AddHostedService<RabbitMqGradedEventSubscriber>();
+builder.Services.AddHealthChecks(); // Bài 8 – Mã nguồn 8.8
+
+var app = builder.Build();
+app.MapHealthChecks("/health"); // Bài 8: Docker hỏi "còn sống không?"
+
+app.MapGet("/", () => Results.Ok(new
+{
+    service = "Notification.Api",
+    student = StudentInfo.Mssv,
+    machine = Environment.MachineName,
+    status = "running",
+    signalRHub = "/hubs/submissions"
+}));
+
+app.MapGet("/api/submissions/{submissionId:int}/notifications", (
+    int submissionId,
+    NotificationStore store) =>
+{
+    var message = store.Get(submissionId);
+    return message is null ? Results.NotFound() : Results.Ok(message);
+});
+
+app.MapHub<SubmissionHub>("/hubs/submissions");
+
+app.Run();
+return 0;
+
+public sealed class SubmissionHub : Hub
+{
+    public Task JoinSubmission(int submissionId) =>
+        Groups.AddToGroupAsync(Context.ConnectionId, $"submission-{submissionId}");
+
+    public Task JoinStudent(string studentId) =>
+        Groups.AddToGroupAsync(Context.ConnectionId, $"student-{studentId}");
+}
+
+public sealed class NotificationStore
+{
+    private readonly ConcurrentDictionary<int, SubmissionNotification> _items = new();
+
+    public void Save(SubmissionGradedEvent gradedEvent)
+    {
+        _items[gradedEvent.SubmissionId] = new SubmissionNotification(
+            gradedEvent.SubmissionId,
+            gradedEvent.StudentId,
+            gradedEvent.Score,
+            gradedEvent.Status,
+            gradedEvent.GradedAt);
+    }
+
+    public SubmissionNotification? Get(int submissionId) =>
+        _items.GetValueOrDefault(submissionId);
+}
+
+public sealed class RabbitMqGradedEventSubscriber(
+    IConfiguration configuration,
+    NotificationStore store,
+    IHubContext<SubmissionHub> hubContext,
+    ILogger<RabbitMqGradedEventSubscriber> logger) : BackgroundService
+{
+    private readonly string _hostName = configuration["RabbitMq:HostName"] ?? "localhost";
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        var factory = new ConnectionFactory
+        {
+            HostName = _hostName,
+            ClientProvidedName = $"Notification.Api-{StudentInfo.Mssv}"
+        };
+
+        await using var connection = await factory.CreateConnectionAsync(stoppingToken);
+        await using var channel = await connection.CreateChannelAsync(cancellationToken: stoppingToken);
+
+        await channel.ExchangeDeclareAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            type: ExchangeType.Topic,
+            durable: true,
+            autoDelete: false,
+            cancellationToken: stoppingToken);
+
+        await channel.QueueDeclareAsync(
+            queue: MessagingNames.NotificationQueue,
+            durable: true,
+            exclusive: false,
+            autoDelete: false,
+            arguments: null,
+            cancellationToken: stoppingToken);
+
+        await channel.QueueBindAsync(
+            queue: MessagingNames.NotificationQueue,
+            exchange: MessagingNames.SubmissionEventsExchange,
+            routingKey: MessagingNames.SubmissionGradedRoutingKey,
+            cancellationToken: stoppingToken);
+
+        var consumer = new AsyncEventingBasicConsumer(channel);
+        consumer.ReceivedAsync += async (_, eventArgs) =>
+        {
+            var json = Encoding.UTF8.GetString(eventArgs.Body.Span);
+            var gradedEvent = JsonSerializer.Deserialize<SubmissionGradedEvent>(json);
+            if (gradedEvent is null)
+            {
+                await channel.BasicNackAsync(
+                    eventArgs.DeliveryTag,
+                    multiple: false,
+                    requeue: false,
+                    cancellationToken: stoppingToken);
+                return;
+            }
+
+            store.Save(gradedEvent);
+            var notification = store.Get(gradedEvent.SubmissionId)!;
+
+            // Đẩy realtime qua SignalR tới client đang nghe bài nộp hoặc sinh viên đó
+            await hubContext.Clients
+                .Group($"student-{gradedEvent.StudentId}")
+                .SendAsync("SubmissionGraded", notification, stoppingToken);
+
+            await hubContext.Clients
+                .Group($"submission-{gradedEvent.SubmissionId}")
+                .SendAsync("SubmissionGraded", notification, stoppingToken);
+
+            logger.LogInformation(
+                "{Tag} Nhan event submission.graded submission {SubmissionId} score={Score} -> da luu & day SignalR",
+                StudentInfo.Tag, gradedEvent.SubmissionId, gradedEvent.Score);
+
+            await channel.BasicAckAsync(
+                eventArgs.DeliveryTag,
+                multiple: false,
+                cancellationToken: stoppingToken);
+        };
+
+        await channel.BasicConsumeAsync(
+            queue: MessagingNames.NotificationQueue,
+            autoAck: false,
+            consumer: consumer,
+            cancellationToken: stoppingToken);
+
+        logger.LogInformation("{Tag} Notification.Api dang nghe event {RoutingKey} + SignalR /hubs/submissions",
+            StudentInfo.Tag, MessagingNames.SubmissionGradedRoutingKey);
+        await Task.Delay(Timeout.InfiniteTimeSpan, stoppingToken);
+    }
+}
