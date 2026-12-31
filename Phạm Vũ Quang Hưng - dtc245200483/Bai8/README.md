@@ -178,3 +178,13 @@
   * `E5-2`: `docker compose ps` hiện đủ 4 container mang MSSV `edusubmit-dtc245200483-...` đang `Up`, 3 container (`rabbitmq`, `submission-api`, `notification-api`) ở trạng thái `(healthy)`, đúng các cổng `5200`, `5300`, `5672`, `15672`.
 * **Minh chứng (`B4`):**
   ![B4 - docker compose ps 4 container Up, 3 healthy](anh/B4.png)
+
+---
+
+### Bước E6 – Máy khách cũng là container (`B5`)
+* **Thao tác:** Chạy `docker compose run --rm realtime-client` và kiểm tra trang quản trị RabbitMQ (`http://localhost:15672`).
+* **Kiểm tra (`E6-1` – `E6-3`):**
+  * `E6-1`: `realtime-client` kết nối SignalR tới `http://notification-api:8080/hubs/submissions`, nộp `submission 48301` (`status=Processing`) và nhận kết quả qua SignalR sau ~2 giây (`score=8`).
+  * `E6-2`, `E6-3`: Trang quản trị RabbitMQ hiện node `rabbit@rmq-dtc245200483` và tab Connections có `Notification.Api-dtc245200483`, `Grading.Worker-dtc245200483`.
+* **Minh chứng (`B5`):**
+  ![B5 - realtime-client nhận điểm qua SignalR và RabbitMQ Connections](anh/B5.png)
