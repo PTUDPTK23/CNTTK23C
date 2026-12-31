@@ -146,3 +146,11 @@
 * **Kiểm tra (`E1-1`):** `dotnet build` đạt `0 Warning(s), 0 Error(s)`.
 * **Minh chứng:**
   ![Bai2_E1 - Chép code Bài 7 sang EduSubmitCompose và build thành công](anh/Bai2_E1.png)
+
+---
+
+### Bước E2 – Thêm `/health` cho hai API
+* **Thao tác:** Thêm chế độ tự khám `--health`, `AddHealthChecks()` + `MapHealthChecks("/health")`, `return 0;` và bổ sung `Environment.MachineName` vào trang chào `/` của cả `Submission.Api/Program.cs` và `Notification.Api/Program.cs`.
+* **Kiểm tra (`E2-1`):** `dotnet build` đạt `0 Warning(s), 0 Error(s)`.
+* **Minh chứng:**
+  ![Bai2_E2 - Thêm /health và --health cho 2 API](anh/Bai2_E2.png)
