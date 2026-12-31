@@ -1,0 +1,84 @@
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1. Mong doi: 200 "Healthy" - WebApi con song
+GET {{web}}/health
+
+### 2. Mong doi: 200 "Healthy" - WebApi goi duoc Backend (Unhealthy neu Backend tat)
+GET {{web}}/health/ready
+
+### 3. Mong doi: 200 - cau hinh dang hieu luc (runMode: appsettings.json / docker-compose / ...)
+GET {{web}}/api/config
+
+### 4. Mong doi: 200 - WebApi goi Backend, elapsedMs nho (vai chuc ms)
+GET {{web}}/api/status
+
+### 5. Bat loi: 2 lan toi Backend tra 503
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### 6. Mong doi: VAN 200 nhung elapsedMs ~1-3 giay; log WebApi co "Thu lai lan 1", "Thu lai lan 2"
+GET {{web}}/api/status
+
+### 7. Bat loi: Backend cham 3 giay (lon hon AttemptTimeout 2 giay) dung 1 lan
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "slow", "count": 1, "delayMs": 3000 }
+
+### 8. Mong doi: 200 sau ~3 giay; log "Thu lai lan 1 ... Ly do: TimeoutRejectedException"
+GET {{web}}/api/status
+
+### 9. Bat loi: 10 lan 503 (nhieu hon so lan thu)
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 10 }
+
+### 10. Mong doi: 503 "Backend khong tra loi" sau ~4-8 giay (da thu 4 lan)
+GET {{web}}/api/status
+
+### 11. Tat loi gia lap
+DELETE {{be}}/admin/fault
+
+### 12. Bat loi "lose-reply": Backend xu ly XONG roi moi tra 500 (mat phan hoi)
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13. (PT1a) POST KHONG co Idempotency-Key
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai khong co khoa" }
+
+### 14. Bat lai "lose-reply" 1 lan
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. (PT1b) POST CO Idempotency-Key
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200324-bai-01
+
+{ "title": "Nop bai co khoa" }
+
+### 16. Mong doi: 200 - danh sach task trong Backend
+GET {{be}}/api/tasks
+
+### 17. Mong doi: 400 - JSON hong
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title":
+
+### 18. Mong doi: 201 - tao job binh thuong, jobId = 32401
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai binh thuong" }
