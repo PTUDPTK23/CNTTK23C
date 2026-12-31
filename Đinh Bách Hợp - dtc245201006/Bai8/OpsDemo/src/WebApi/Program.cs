@@ -1,4 +1,4 @@
-﻿// Bài 8 - WebApi: cấu hình phân lớp, health check, timeout + retry
+﻿// Bài 8 - WebApi: cấu hình phân lớp, health check, timeout + retry, Idempotency-Key
 using System.Diagnostics;
 using System.Net;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -37,16 +37,15 @@ ILogger? retryLogger = null;
 builder.Services.AddHttpClient("Backend", client =>
 {
     client.BaseAddress = new Uri(backendUrl);
-    // Không đặt client.Timeout vì nó cắt ngang các lần thử lại
 })
 .AddStandardResilienceHandler(options =>
 {
-    options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(2);       // mỗi lần thử
-    options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(15); // cả chuỗi thử
-    options.Retry.MaxRetryAttempts = 3;                             // 1 lần đầu + 3 lần thử lại
-    options.Retry.BackoffType = DelayBackoffType.Exponential;       // chờ ~1s, ~2s, ~4s
+    options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(2);
+    options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(15);
+    options.Retry.MaxRetryAttempts = 3;
+    options.Retry.BackoffType = DelayBackoffType.Exponential;
     options.Retry.Delay = TimeSpan.FromSeconds(1);
-    options.Retry.UseJitter = true;                                 // cộng nhiễu ngẫu nhiên
+    options.Retry.UseJitter = true;
     options.Retry.OnRetry = args =>
     {
         var reason = args.Outcome.Exception?.GetType().Name
@@ -103,9 +102,42 @@ app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken c
     }
 });
 
+// POST: tạo job, chuyển sang Backend kèm Idempotency-Key nếu có
+var nextJobId = StudentInfo.IdBase;
+app.MapPost("/api/jobs", async (CreateJobRequest request, HttpRequest httpRequest, IHttpClientFactory factory, CancellationToken ct) =>
+{
+    var jobId = Interlocked.Increment(ref nextJobId);
+    var key = httpRequest.Headers["Idempotency-Key"].ToString();
+    using var message = new HttpRequestMessage(HttpMethod.Post, "/api/tasks")
+    {
+        Content = JsonContent.Create(new BackendTask(jobId, request.Title))
+    };
+    if (!string.IsNullOrWhiteSpace(key))
+        message.Headers.Add("Idempotency-Key", key);
+
+    var sw = Stopwatch.StartNew();
+    try
+    {
+        var http = factory.CreateClient("Backend");
+        using var response = await http.SendAsync(message, ct);
+        var body = await response.Content.ReadFromJsonAsync<BackendTaskResult>(ct);
+        app.Logger.LogInformation("{Tag} POST /api/jobs job={JobId} key={Key} -> Backend {Status} sau {ElapsedMs} ms",
+            StudentInfo.Tag, jobId, string.IsNullOrEmpty(key) ? "(khong co)" : key, (int)response.StatusCode, sw.ElapsedMilliseconds);
+        return Results.Json(new { student = StudentInfo.Mssv, jobId, idempotencyKey = key, elapsedMs = sw.ElapsedMilliseconds, backend = body },
+            statusCode: (int)response.StatusCode);
+    }
+    catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or Polly.Timeout.TimeoutRejectedException)
+    {
+        return Results.Problem(title: "Backend khong tra loi", detail: ex.GetType().Name, statusCode: 503);
+    }
+});
+
 app.Run();
 return 0;
 
+public sealed record CreateJobRequest(string Title);
+public sealed record BackendTask(int JobId, string Title);
+public sealed record BackendTaskResult(int TaskNo, int JobId, string Title, string Backend, bool Replay);
 public sealed record BackendWork(string Student, string Backend, int ProcessId, long Calls, int TasksReceived, int TasksProcessed);
 
 public sealed class BackendReachableCheck(IHttpClientFactory factory) : IHealthCheck
