@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+option csharp_namespace = "Test02Starter.Contracts";
+
+package water;
+
+service WaterService {
+  rpc RequestWater (WaterRequest) returns (WaterReply);
+}
+
+message WaterRequest {
+  string location = 1;
+  int32 bottles = 2;
+}
+
+message WaterReply {
+  string ticket_id = 1;
+}
