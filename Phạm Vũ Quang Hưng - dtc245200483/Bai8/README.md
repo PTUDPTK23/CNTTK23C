@@ -188,3 +188,17 @@
   * `E6-2`, `E6-3`: Trang quản trị RabbitMQ hiện node `rabbit@rmq-dtc245200483` và tab Connections có `Notification.Api-dtc245200483`, `Grading.Worker-dtc245200483`.
 * **Minh chứng (`B5`):**
   ![B5 - realtime-client nhận điểm qua SignalR và RabbitMQ Connections](anh/B5.png)
+
+---
+
+### Bước E7 – Kiểm thử bằng `requests.http` (`B6`)
+* **Thao tác:** Tạo `EduSubmitCompose/requests.http` gồm 9 ca, chạy lần lượt ca 1–8 (`@id = 48302`).
+* **Kiểm tra (`E7-1` – `E7-7`):**
+  * `E7-1` (Ca 1, 2): Cả `/health` của `Submission.Api` (`5200`) và `Notification.Api` (`5300`) đều trả `200 Healthy`.
+  * `E7-2` (Ca 3): `GET {{noti}}/` trả `"student":"dtc245200483"`, `"machine":"c0bdf5aee925"` (mã container 12 ký tự).
+  * `E7-3` (Ca 4): `POST /api/submissions` trả `202 Accepted`, `submissionId: 48302`, `"status":"Processing"`.
+  * `E7-4` (Ca 5, sau ~2s): `GET /api/submissions/48302/notifications` trả `200 OK`, `"status":"Graded"`, `"score":8`.
+  * `E7-5` (Ca 6): `GET /api/submissions/48302` trên `Submission.Api` vẫn `"status":"Processing"` (đúng thiết kế event-driven Bài 7).
+  * `E7-6`, `E7-7` (Ca 7, 8): Trả `404 Not Found` và `400 Bad Request`.
+* **Minh chứng (`B6`):**
+  ![B6 - requests.http và phản hồi ca 5 (200 Graded)](anh/B6.png)
