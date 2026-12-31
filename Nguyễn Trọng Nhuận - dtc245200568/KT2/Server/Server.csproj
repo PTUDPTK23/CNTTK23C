@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Grpc.AspNetCore" Version="2.64.0" />
+    <PackageReference Include="RabbitMQ.Client" Version="7.1.2" />
+  </ItemGroup>
+  <!-- [ĐÃ SỬA - Yêu cầu 2] Sinh lớp cơ sở phía máy chủ (GrpcServices="Server") từ tệp .proto dùng chung -->
+  <ItemGroup>
+    <Protobuf Include="..\Protos\exam_room.proto" GrpcServices="Server" Link="Protos\exam_room.proto" />
+  </ItemGroup>
+</Project>
