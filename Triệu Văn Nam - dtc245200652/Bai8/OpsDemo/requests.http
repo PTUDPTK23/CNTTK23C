@@ -78,7 +78,7 @@ Content-Type: application/json
 
 { "title": 
 
-### 18. Mong đợi: 201 – tạo job bình thường, jobId = 5201 (4 số cuối MSSV x 100 + 1)
+### 18. Mong đợi: 201 – tạo job bình thường, jobId = 65201 (4 số cuối MSSV x 100 + 1)
 POST {{web}}/api/jobs
 Content-Type: application/json
 
