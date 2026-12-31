@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+option csharp_namespace = "ExamRoomContract";
+
+package exam.room;
+
+// Dịch vụ chuẩn bị phòng thi: giáo vụ gửi yêu cầu bố trí bàn cho một phòng thi.
+service ExamRoom {
+  // RPC unary: nhận mã phòng và số bàn, trả về mã phiếu.
+  rpc PrepareExamRoom (PrepareExamRoomRequest) returns (PrepareExamRoomReply);
+}
+
+message PrepareExamRoomRequest {
+  string room_code = 1;
+  int32 table_count = 2;
+}
+
+message PrepareExamRoomReply {
+  string ticket_code = 1;
+}
