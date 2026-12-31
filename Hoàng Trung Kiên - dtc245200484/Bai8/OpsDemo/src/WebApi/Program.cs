@@ -1,4 +1,5 @@
-// ===== Bài 8 – PI 8.2: WebApi – cấu hình phân lớp, health check, gọi Backend có timeout + retry, Idempotency-Key =====
+
+// ===== Bai 8 - PI 8.2: WebApi - config, health check, timeout, retry, Idempotency-Key =====
 using System.Diagnostics;
 using System.Net;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -125,8 +126,69 @@ app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken c
     }
 });
 
+// O10: POST tao job, chuyen Idempotency-Key sang Backend
+var nextJobId = StudentInfo.IdBase;
+
+app.MapPost("/api/jobs", async (
+    CreateJobRequest request,
+    HttpRequest httpRequest,
+    IHttpClientFactory factory,
+    CancellationToken ct) =>
+{
+    var jobId = Interlocked.Increment(ref nextJobId);
+    var key = httpRequest.Headers["Idempotency-Key"].ToString();
+
+    using var message = new HttpRequestMessage(HttpMethod.Post, "/api/tasks")
+    {
+        Content = JsonContent.Create(new BackendTask(jobId, request.Title))
+    };
+
+    if (!string.IsNullOrWhiteSpace(key))
+        message.Headers.Add("Idempotency-Key", key);
+
+    var sw = Stopwatch.StartNew();
+
+    try
+    {
+        var http = factory.CreateClient("Backend");
+        using var response = await http.SendAsync(message, ct);
+        var body = await response.Content.ReadFromJsonAsync<BackendTaskResult>(ct);
+
+        app.Logger.LogInformation(
+            "{Tag} POST /api/jobs job={JobId} key={Key} -> Backend {Status} sau {ElapsedMs} ms",
+            StudentInfo.Tag,
+            jobId,
+            string.IsNullOrEmpty(key) ? "(khong co)" : key,
+            (int)response.StatusCode,
+            sw.ElapsedMilliseconds);
+
+        return Results.Json(new
+        {
+            student = StudentInfo.Mssv,
+            jobId,
+            idempotencyKey = key,
+            elapsedMs = sw.ElapsedMilliseconds,
+            backend = body
+        }, statusCode: (int)response.StatusCode);
+    }
+    catch (Exception ex) when (
+        ex is HttpRequestException or TaskCanceledException
+        or Polly.Timeout.TimeoutRejectedException)
+    {
+        return Results.Problem(
+            title: "Backend khong tra loi",
+            detail: ex.GetType().Name,
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+});
+
 app.Run();
 return 0;
+
+// Hợp đồng dữ liệu WebApi - BackendWorker
+public sealed record CreateJobRequest(string Title);
+public sealed record BackendTask(int JobId, string Title);
+public sealed record BackendTaskResult(int TaskNo, int JobId, string Title, string Backend, bool Replay);
 
 public sealed record BackendWork(
     string Student,

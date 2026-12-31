@@ -1,0 +1,85 @@
+# Bai 8 - PI 8.2 - OpsDemo
+@web = http://localhost:5000
+@be = http://localhost:5110
+
+### 1. WebApi health
+GET {{web}}/health
+
+### 2. WebApi readiness
+GET {{web}}/health/ready
+
+### 3. Config
+GET {{web}}/api/config
+
+### 4. Backend status
+GET {{web}}/api/status
+
+### 5. Bat loi fail 2 lan
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### 6. Retry thanh cong
+GET {{web}}/api/status
+
+### 7. Bat loi slow 3 giay
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "slow", "count": 1, "delayMs": 3000 }
+
+### 8. Retry sau timeout
+GET {{web}}/api/status
+
+### 9. Bat loi fail 10 lan
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 10 }
+
+### 10. Het retry - 503
+GET {{web}}/api/status
+
+### 11. Tat loi
+DELETE {{be}}/admin/fault
+
+### 12. Bat loi mat phan hoi
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13. PT1a - POST khong co Idempotency-Key
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai khong co khoa" }
+
+### 14. Bat lai lose-reply
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. PT1b - POST co Idempotency-Key
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtcmau000457-bai-01
+
+{ "title": "Nop bai co khoa" }
+
+### 16. Danh sach task
+GET {{be}}/api/tasks
+
+### 17. JSON hong - mong doi 400
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title":
+
+### 18. Tao job binh thuong - mong doi 201
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai binh thuong" }

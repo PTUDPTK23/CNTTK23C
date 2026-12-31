@@ -1,0 +1,62 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: edusubmit-rabbitmq-dtc245200484
+    hostname: rmq-dtc245200484
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5673:5672"
+      - "15673:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  submission-api:
+    build:
+      context: .
+      dockerfile: docker/Submission.Api.Dockerfile
+    environment:
+      RabbitMq__HostName: rabbitmq
+    ports:
+      - "5200:8080"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  notification-api:
+    build:
+      context: .
+      dockerfile: docker/Notification.Api.Dockerfile
+    environment:
+      RabbitMq__HostName: rabbitmq
+    ports:
+      - "5300:8080"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  grading-worker:
+    build:
+      context: .
+      dockerfile: docker/Grading.Worker.Dockerfile
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  realtime-client:
+    build:
+      context: .
+      dockerfile: docker/Submission.RealtimeClient.Dockerfile
+    command: ["http://submission-api:8080", "http://notification-api:8080"]
+    depends_on:
+      - submission-api
+      - notification-api
+      - grading-worker
+    profiles:
+      - client
