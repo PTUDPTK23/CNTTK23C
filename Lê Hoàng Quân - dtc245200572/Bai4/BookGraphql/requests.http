@@ -1,0 +1,64 @@
+@bookApi = http://localhost:5200
+
+### GET / - thông tin dịch vụ
+GET {{bookApi}}/
+Accept: application/json
+
+### Truy vấn hợp lệ: chỉ lấy id, title
+POST {{bookApi}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { id title } }"
+}
+
+### Truy vấn hợp lệ: lấy đủ 5 trường
+POST {{bookApi}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { id title author year genre } }"
+}
+
+### Lỗi: trường không được hỗ trợ
+POST {{bookApi}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { id price } }"
+}
+
+### Lỗi: query rỗng
+POST {{bookApi}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Lỗi: không có trường trong books
+POST {{bookApi}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { } }"
+}
+
+### Lỗi: GraphQL phân biệt chữ hoa/chữ thường (Title không hợp lệ)
+POST {{bookApi}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { Title } }"
+}
+
+### Sai HTTP method: GET /graphql
+GET {{bookApi}}/graphql
+Accept: application/json
+
+### Thiếu Content-Type: dự kiến HTTP 415
+POST {{bookApi}}/graphql
+
+{
+  "query": "{ books { id } }"
+}

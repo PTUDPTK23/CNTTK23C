@@ -1,0 +1,18 @@
+PS> $env:RABBITMQ_NODENAME = "rabbit@rmq-dtc245200244"
+PS> $env:ERL_INETRC = "$env:LOCALAPPDATA\Bai7-RabbitMQ\data\inetrc"
+PS> & "$env:LOCALAPPDATA\Bai6-RabbitMQ\rabbitmq_server-3.13.7\sbin\rabbitmq-server.bat"
+# (Docker Desktop khong chay -> dung RabbitMQ 3.13.7 portable nhu Bai 6, node rabbit@rmq-dtc245200244)
+  
+  2026-12-24 15:42:44.405000+07:00 [info] <0.249.0>  Starting RabbitMQ 3.13.7 on Erlang 26.2.5.11 [jit]
+  2026-12-24 15:42:44.411000+07:00 [info] <0.249.0>  node           : rabbit@rmq-dtc245200244
+  2026-12-24 15:42:44.411000+07:00 [info] <0.249.0>  config file(s) : c:/Users/hieuk/AppData/Local/Bai7-RabbitMQ/data/rabbitmq.conf
+  2026-12-24 15:42:44.411000+07:00 [info] <0.249.0>  data dir       : c:/Users/hieuk/AppData/Local/Bai7-RabbitMQ/data/rabbit@rmq-dtc245200244-mnesia
+  2026-12-24 15:42:47.601000+07:00 [info] <0.249.0> Running boot step rabbit_mgmt_reset_handler defined by app rabbitmq_management
+  2026-12-24 15:42:47.601000+07:00 [info] <0.249.0> Running boot step rabbit_mgmt_db_handler defined by app rabbitmq_management_agent
+  2026-12-24 15:42:47.721000+07:00 [info] <0.249.0> Running boot step rabbit_management_load_definitions defined by app rabbitmq_management
+  2026-12-24 15:43:02.989000+07:00 [info] <0.737.0> Management plugin: HTTP (non-TLS) listener started on port 15672
+  2026-12-24 15:43:02.993000+07:00 [info] <0.793.0> started TCP listener on 127.0.0.1:5672
+  2026-12-24 15:43:03.411000+07:00 [info] <0.671.0> Server startup complete; 3 plugins started.
+  2026-12-24 15:43:03.411000+07:00 [info] <0.671.0>  * rabbitmq_management
+  2026-12-24 15:43:03.411000+07:00 [info] <0.671.0>  * rabbitmq_management_agent
+  2026-12-24 15:43:03.479000+07:00 [info] <0.9.0> Time to start RabbitMQ: 36013 ms
