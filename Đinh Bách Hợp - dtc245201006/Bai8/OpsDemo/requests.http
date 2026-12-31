@@ -1,0 +1,84 @@
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1. Mong đợi: 200 Healthy
+GET {{web}}/health
+
+### 2. Mong đợi: 200 Healthy
+GET {{web}}/health/ready
+
+### 3. Mong đợi: 200 - cấu hình đang hiệu lực
+GET {{web}}/api/config
+
+### 4. Mong đợi: 200 - WebApi gọi Backend
+GET {{web}}/api/status
+
+### 5. Bật lỗi: 2 lần trả 503
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### 6. Mong đợi: 200, có retry
+GET {{web}}/api/status
+
+### 7. Bật lỗi: chậm 3 giây, 1 lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "slow", "count": 1, "delayMs": 3000 }
+
+### 8. Mong đợi: 200 sau khoảng 3 giây
+GET {{web}}/api/status
+
+### 9. Bật lỗi: 10 lần 503
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 10 }
+
+### 10. Mong đợi: 503 sau khi thử 4 lần
+GET {{web}}/api/status
+
+### 11. Tắt lỗi giả lập
+DELETE {{be}}/admin/fault
+
+### 12. Bật lỗi lose-reply
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13. (PT1a) POST không có Idempotency-Key
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai khong co khoa" }
+
+### 14. Bật lại lose-reply
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. (PT1b) POST có Idempotency-Key
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245201006-bai-01
+
+{ "title": "Nop bai co khoa" }
+
+### 16. Danh sách task trong Backend
+GET {{be}}/api/tasks
+
+### 17. Mong đợi: 400 - JSON hỏng
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title":
+
+### 18. Mong đợi: 201 - tạo job bình thường
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai binh thuong" }
