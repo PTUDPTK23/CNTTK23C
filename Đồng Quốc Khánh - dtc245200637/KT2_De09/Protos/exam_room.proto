@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+option csharp_namespace = "ExamRoom.Contracts";
+
+package examroom;
+
+// Hợp đồng dùng chung cho Server và Client (Yêu cầu 1).
+service ExamRoomService {
+  // RPC kiểu unary: chuẩn bị phòng thi.
+  rpc PrepareExamRoom (PrepareExamRoomRequest) returns (PrepareExamRoomReply);
+}
+
+message PrepareExamRoomRequest {
+  string room_code = 1;
+  int32 desk_count = 2;
+}
+
+message PrepareExamRoomReply {
+  string ticket_id = 1;
+}
