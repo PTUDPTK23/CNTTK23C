@@ -3,6 +3,61 @@
 
 Thư mục nộp bài tập và dự án của sinh viên lớp Phát triển ứng dụng phân tán (K23.K1.D2.2627.CNTT K23C).
 
+# 📢 THÔNG BÁO: BÀI KIỂM TRA THƯỜNG XUYÊN SỐ 2
+
+Học phần Phát triển ứng dụng phân tán, lớp CNTT K23C
+
+## 1. ĐỀ BÀI
+
+Lớp có 2 đề, mỗi sinh viên làm đúng đề được phát:
+
+- **Đề 09** (mã ghi trong tên: `De09`)
+- **Đề 10** (mã ghi trong tên: `De10`)
+
+Thời gian làm bài: 45 phút.
+
+## 2. HẠN NỘP
+
+**Trước 15h10 ngày 31/12/2026.** Pull Request và commit cuối cùng đều phải trước giờ này.
+
+⚠️ **KHÔNG NỘP ĐÚNG HẠN: 0 ĐIỂM.**
+
+## 3. NƠI NỘP
+
+https://github.com/PTUDPTK23/CNTTK23C
+
+## 4. CÁCH NỘP
+
+**Bước 1:** Vào fork của mình, bấm **Sync fork** (chưa có fork thì bấm **Fork**).
+
+**Bước 2:** Trong thư mục `<Họ và tên> - <MSSV>` của mình, tạo thư mục `KT2_De09` hoặc `KT2_De10` theo đề được phát.
+
+**Bước 3:** Chép toàn bộ solution .NET vào đó, gồm project máy khách, dịch vụ gRPC, worker và tệp `.proto` dùng chung. KHÔNG nộp `bin/`, `obj/`, `.vs/`.
+
+**Bước 4:** Commit và push:
+
+```
+git add .
+git commit -m "KT2 - De09 - <MSSV> - <Họ và tên>"
+git push
+```
+
+**Bước 5:** Tạo Pull Request vào nhánh `main`, tiêu đề đúng mẫu:
+
+```
+KT2 - De09 - dtc245200xxx - Nguyễn Văn A
+```
+
+(làm đề 10 thì thay `De09` bằng `De10`)
+
+## 5. LƯU Ý
+
+- Ghi đúng mã đề ở cả tên thư mục, commit và tiêu đề Pull Request.
+- KHÔNG đặt tiêu đề là "Bai2" hay "Bài 2", hệ thống sẽ nhầm với Bài 2 cũ.
+- Nếu có bình luận tự động yêu cầu đổi tiêu đề theo mẫu "Bai..." thì BỎ QUA.
+- Chỉ thêm/sửa file trong thư mục của mình.
+- Cần sửa bài thì push thêm vào Pull Request cũ, không tạo cái mới, và phải xong trước 15h10.
+
 ## 📢 Thông báo – Bài 7: Event-driven và pub/sub
 
 - **Hạn nộp (lớp CNTT K23C):** đến **17h40 ngày 24/12/2026**. **Không nộp đúng hạn: 0 điểm.**
