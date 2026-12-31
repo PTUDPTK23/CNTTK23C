@@ -1,0 +1,25 @@
+# .NET build
+**/bin/
+**/obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.cache
+
+# IDE
+.vscode/
+
+# Logs
+*.log
+logs/
+
+# Test results
+TestResults/
+
+# Temporary files
+*.tmp
+*.bak
+Thumbs.db
+.DS_Store
