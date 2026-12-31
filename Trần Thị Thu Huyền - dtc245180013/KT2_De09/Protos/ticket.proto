@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+option csharp_namespace = "Test02Starter.Contracts";
+
+package ticket;
+
+service TicketService {
+  rpc PrepareExamRoom (TicketRequest) returns (TicketReply);
+}
+
+message TicketRequest {
+  string room_code = 1;
+  int32 desk_count = 2;
+}
+
+message TicketReply {
+  string ticket_id = 1;
+}
