@@ -1,7 +1,7 @@
-// ===== Bài 8 – PI 8.2: WebApi – cấu hình phân lớp, health check, gọi Backend có timeout + retry =====
-// Mã nguồn 8.2, 8.8, 8.10 (giáo trình) + phần mở rộng để quan sát được retry.
-// Chạy thường: dotnet run --project src/WebApi (cổng 5000, xem Properties/launchSettings.json)
-// Chạy Docker: docker compose up -d --build (xem compose.yaml)
+// ===== Bài 8 – PI 8.2: WebApi – cấu hình phân lớp, health check, gọi Backend có timeout + retry, Idempotency-Key =====
+// Mã nguồn 8.2, 8.8, 8.10 (giáo trình) + phần mở rộng để quan sát được retry và lũy đẳng.
+// Chạy thường: dotnet run --project src/WebApi   (cổng 5000, xem Properties/launchSettings.json)
+// Chạy Docker: docker compose up -d --build     (xem compose.yaml)
 using System.Diagnostics;
 using System.Net;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -9,6 +9,8 @@ using Microsoft.Extensions.Http.Resilience;
 using Polly;
 
 // ---- Vùng 0: chế độ "tự khám sức khỏe" cho HEALTHCHECK của Docker ----
+// Image aspnet:10.0 KHÔNG có curl, nên lệnh "curl -f http://localhost:8080/health" trong giáo trình sẽ báo lỗi.
+// Thay vào đó Docker gọi: dotnet WebApi.dll --health -> chương trình tự gọi /health rồi thoát với mã 0 (khỏe) / 1 (ốm).
 if (args.Contains("--health"))
 {
     using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
@@ -26,13 +28,18 @@ if (args.Contains("--health"))
 var builder = WebApplication.CreateBuilder(args);
 
 // ---- Vùng 1: cấu hình phân lớp (Mã nguồn 8.2) ----
+// Thứ tự nạp sẵn: appsettings.json -> appsettings.{Environment}.json -> biến môi trường -> đối số dòng lệnh.
+// Thêm: biến môi trường có tiền tố DEMO_ (DEMO_RunMode=... -> khóa RunMode).
 builder.Configuration.AddEnvironmentVariables("DEMO_");
+// Nguồn thêm SAU sẽ thắng. Nạp lại đối số dòng lệnh để nó vẫn là nguồn ưu tiên cao nhất.
 builder.Configuration.AddCommandLine(args);
 
 var backendUrl = builder.Configuration["BackendUrl"] ?? "http://localhost:5100";
 var runMode = builder.Configuration["RunMode"] ?? "(khong co)";
 
 // ---- Vùng 2: health check (Mã nguồn 8.8) ----
+// /health       = "tiến trình còn sống không?" (Docker dùng cái này)
+// /health/ready = "có làm việc được không?"     (kiểm tra thêm: gọi được Backend)
 builder.Services.AddHealthChecks()
     .AddCheck<BackendReachableCheck>("backend", tags: ["ready"]);
 
@@ -41,7 +48,7 @@ ILogger? retryLogger = null; // gán sau khi Build, dùng trong OnRetry
 builder.Services.AddHttpClient("Backend", client =>
 {
     client.BaseAddress = new Uri(backendUrl);
-    // KHÔNG đặt client.Timeout = 5s: Timeout của HttpClient bao trùm CẢ các lần thử lại,
+    // KHÔNG đặt client.Timeout = 5s như giáo trình: Timeout của HttpClient bao trùm CẢ các lần thử lại,
     // 5 giây sẽ cắt ngang retry. Thời gian chờ từng lần đặt ở AttemptTimeout bên dưới.
 })
 .AddStandardResilienceHandler(options =>
@@ -75,7 +82,7 @@ retryLogger = app.Logger;
 app.Logger.LogInformation("{Tag} WebApi khoi dong. RunMode={RunMode}, BackendUrl={BackendUrl}, May={Machine}",
     StudentInfo.Tag, runMode, backendUrl, Environment.MachineName);
 
-app.MapHealthChecks("/health", new() { Predicate = _ => false });
+app.MapHealthChecks("/health", new() { Predicate = _ => false }); // chỉ kiểm tra tiến trình
 app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") });
 
 app.MapGet("/", () => $"WebApi (Bai 8) {StudentInfo.Tag} dang chay tren may {Environment.MachineName}.");
@@ -111,10 +118,46 @@ app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken c
     }
 });
 
+// POST: tạo job, chuyển sang Backend. Nếu client gửi header Idempotency-Key thì chuyển tiếp header đó.
+// Chú ý: StandardResilienceHandler mặc định thử lại MỌI phương thức, kể cả POST (xem phá thử PT1).
+var nextJobId = StudentInfo.IdBase;
+app.MapPost("/api/jobs", async (CreateJobRequest request, HttpRequest httpRequest,
+    IHttpClientFactory factory, CancellationToken ct) =>
+{
+    var jobId = Interlocked.Increment(ref nextJobId);
+    var key = httpRequest.Headers["Idempotency-Key"].ToString();
+
+    using var message = new HttpRequestMessage(HttpMethod.Post, "/api/tasks")
+    {
+        Content = JsonContent.Create(new BackendTask(jobId, request.Title))
+    };
+    if (!string.IsNullOrWhiteSpace(key))
+        message.Headers.Add("Idempotency-Key", key);
+
+    var sw = Stopwatch.StartNew();
+    try
+    {
+        var http = factory.CreateClient("Backend");
+        using var response = await http.SendAsync(message, ct);
+        var body = await response.Content.ReadFromJsonAsync<BackendTaskResult>(ct);
+        app.Logger.LogInformation("{Tag} POST /api/jobs job={JobId} key={Key} -> Backend {Status} sau {ElapsedMs} ms",
+            StudentInfo.Tag, jobId, string.IsNullOrEmpty(key) ? "(khong co)" : key, (int)response.StatusCode, sw.ElapsedMilliseconds);
+        return Results.Json(new { student = StudentInfo.Mssv, jobId, idempotencyKey = key, elapsedMs = sw.ElapsedMilliseconds, backend = body },
+            statusCode: (int)response.StatusCode);
+    }
+    catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or Polly.Timeout.TimeoutRejectedException)
+    {
+        return Results.Problem(title: "Backend khong tra loi", detail: ex.GetType().Name, statusCode: 503);
+    }
+});
+
 app.Run();
 return 0;
 
 // ---- Hợp đồng dữ liệu giữa WebApi và BackendWorker ----
+public sealed record CreateJobRequest(string Title);
+public sealed record BackendTask(int JobId, string Title);
+public sealed record BackendTaskResult(int TaskNo, int JobId, string Title, string Backend, bool Replay);
 public sealed record BackendWork(string Student, string Backend, int ProcessId, long Calls, int TasksReceived, int TasksProcessed);
 
 // Kiểm tra "sẵn sàng": gọi /health của Backend 1 lần, không retry
