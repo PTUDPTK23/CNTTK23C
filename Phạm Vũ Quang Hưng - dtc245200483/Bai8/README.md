@@ -75,3 +75,10 @@
   * `O6-2`: Gửi ca 5, rồi gọi ca 4 ba lần → lần 1, 2 trả `503` (chưa có retry); lần 3 trả `200`.
 * **Minh chứng:**
   ![Bai1_O6 - BackendWorker đầy đủ và công tắc lỗi](anh/Bai1_O6.png)
+
+---
+
+### Bước O7 – `Dockerfile` hai giai đoạn: đóng code vào image
+* **Thao tác:** Tạo `.dockerignore`, `src/WebApi/Dockerfile` và `src/BackendWorker/Dockerfile` sử dụng multi-stage build (`sdk:10.0` để restore/publish, `aspnet:10.0` để chạy gọn nhẹ ~340 MB kèm `HEALTHCHECK` dùng `--health`).
+* **Minh chứng:**
+  ![Bai1_O7 - Dockerfile hai giai đoạn và .dockerignore](anh/Bai1_O7.png)
