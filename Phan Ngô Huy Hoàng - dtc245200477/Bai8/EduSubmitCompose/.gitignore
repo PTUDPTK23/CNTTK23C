@@ -485,3 +485,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Bài 8 yêu cầu đưa tệp .env (chứa MSSV) lên GitHub
+!.env
