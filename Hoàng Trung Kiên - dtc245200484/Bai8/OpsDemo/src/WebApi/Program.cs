@@ -1,8 +1,9 @@
-// ===== Bài 8 – WebApi, Bước O5: thêm health check =====
-
+// ===== Bài 8 – PI 8.2: WebApi – cấu hình phân lớp, health check, gọi Backend có timeout + retry, Idempotency-Key =====
 using System.Diagnostics;
 using System.Net;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Http.Resilience;
+using Polly;
 
 if (args.Contains("--health"))
 {
@@ -23,32 +24,59 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddEnvironmentVariables("DEMO_");
 builder.Configuration.AddCommandLine(args);
 
-var backendUrl = builder.Configuration["BackendUrl"] ?? "http://localhost:5110";
+var backendUrl = builder.Configuration["BackendUrl"] ?? "http://localhost:5100";
 var runMode = builder.Configuration["RunMode"] ?? "(khong co)";
 
 builder.Services.AddHealthChecks()
     .AddCheck<BackendReachableCheck>("backend", tags: ["ready"]);
 
+ILogger? retryLogger = null;
+
 builder.Services.AddHttpClient("Backend", client =>
 {
     client.BaseAddress = new Uri(backendUrl);
-    client.Timeout = TimeSpan.FromSeconds(5);
+})
+.AddStandardResilienceHandler(options =>
+{
+    options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(2);
+    options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(15);
+    options.Retry.MaxRetryAttempts = 3;
+    options.Retry.BackoffType = DelayBackoffType.Exponential;
+    options.Retry.Delay = TimeSpan.FromSeconds(1);
+    options.Retry.UseJitter = true;
+
+    options.Retry.OnRetry = args =>
+    {
+        var reason = args.Outcome.Exception?.GetType().Name
+                     ?? $"HTTP {(int)args.Outcome.Result!.StatusCode}";
+
+        retryLogger?.LogWarning(
+            "{Tag} Thu lai lan {Attempt} sau {DelayMs} ms. Ly do: {Reason}",
+            StudentInfo.Tag,
+            args.AttemptNumber + 1,
+            (int)args.RetryDelay.TotalMilliseconds,
+            reason);
+
+        return ValueTask.CompletedTask;
+    };
 });
 
-builder.Services.AddHttpClient("BackendNoRetry", client =>
+builder.Services.AddHttpClient("BackendNoRetry", c =>
 {
-    client.BaseAddress = new Uri(backendUrl);
-    client.Timeout = TimeSpan.FromSeconds(2);
+    c.BaseAddress = new Uri(backendUrl);
+    c.Timeout = TimeSpan.FromSeconds(2);
 });
 
 var app = builder.Build();
+retryLogger = app.Logger;
 
 app.Logger.LogInformation(
     "{Tag} WebApi khoi dong. RunMode={RunMode}, BackendUrl={BackendUrl}, May={Machine}",
     StudentInfo.Tag, runMode, backendUrl, Environment.MachineName);
 
 app.MapHealthChecks("/health", new() { Predicate = _ => false });
-app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") });
+app.MapHealthChecks("/health/ready",
+    new() { Predicate = c => c.Tags.Contains("ready") });
 
 app.MapGet("/", () =>
     $"WebApi (Bai 8) {StudentInfo.Tag} dang chay tren may {Environment.MachineName}.");
@@ -69,6 +97,11 @@ app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken c
     try
     {
         var backend = await http.GetFromJsonAsync<BackendWork>("/api/work", ct);
+
+        app.Logger.LogInformation(
+            "{Tag} /api/status OK sau {ElapsedMs} ms",
+            StudentInfo.Tag, sw.ElapsedMilliseconds);
+
         return Results.Ok(new
         {
             student = StudentInfo.Mssv,
@@ -77,11 +110,17 @@ app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken c
             backend
         });
     }
-    catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+    catch (Exception ex) when (
+        ex is HttpRequestException or TimeoutException or TaskCanceledException
+        or Polly.Timeout.TimeoutRejectedException)
     {
+        app.Logger.LogError(
+            "{Tag} /api/status THAT BAI sau {ElapsedMs} ms: {Error}",
+            StudentInfo.Tag, sw.ElapsedMilliseconds, ex.GetType().Name);
+
         return Results.Problem(
             title: "Backend khong tra loi",
-            detail: $"Sau {sw.ElapsedMilliseconds} ms. Loi: {ex.GetType().Name}",
+            detail: $"Da thu toi da 4 lan trong {sw.ElapsedMilliseconds} ms. Loi cuoi: {ex.GetType().Name}",
             statusCode: StatusCodes.Status503ServiceUnavailable);
     }
 });
