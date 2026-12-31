@@ -1,0 +1,84 @@
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1
+GET {{web}}/health
+
+### 2
+GET {{web}}/health/ready
+
+### 3
+GET {{web}}/api/config
+
+### 4
+GET {{web}}/api/status
+
+### 5
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### 6
+GET {{web}}/api/status
+
+### 7
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "slow", "count": 1, "delayMs": 3000 }
+
+### 8
+GET {{web}}/api/status
+
+### 9
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 10 }
+
+### 10
+GET {{web}}/api/status
+
+### 11
+DELETE {{be}}/admin/fault
+
+### 12
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai khong co khoa" }
+
+### 14
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtcmau000457-bai-01
+
+{ "title": "Nop bai co khoa" }
+
+### 16
+GET {{be}}/api/tasks
+
+### 17
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title":
+
+### 18
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai binh thuong" }
