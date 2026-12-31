@@ -39,7 +39,22 @@ app.MapPost("/api/submissions", async (
         request.AnswerText,
         DateTimeOffset.UtcNow);
 
-    await publisher.PublishAsync(job, cancellationToken);
+    try
+    {
+        await publisher.PublishAsync(job, cancellationToken);
+    }
+    catch (Exception ex)
+    {
+        // BT3: bắt lỗi không gửi được job -> đánh dấu Failed và trả 503 kèm lý do rõ ràng
+        store.MarkFailed(submissionId);
+        app.Logger.LogError(ex, "{Tag} Khong gui duoc job cho bai {SubmissionId} toi RabbitMQ -> danh dau Failed",
+            StudentInfo.Tag, submissionId);
+        return Results.Problem(
+            title: "RabbitMQ tam thoi khong san sang",
+            detail: $"Khong the day bai nop {submissionId} vao hang doi (da danh dau Failed). Loi: {ex.GetType().Name}",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+
     app.Logger.LogInformation("{Tag} Nhan bai {SubmissionId}, da day job vao hang doi",
         StudentInfo.Tag, submissionId);
 
@@ -76,6 +91,9 @@ public sealed class SubmissionStore
         _statuses[submissionId] = "Processing";
         return submissionId;
     }
+
+    public void MarkFailed(int submissionId) =>
+        _statuses[submissionId] = "Failed";
 
     public string? GetStatus(int submissionId) =>
         _statuses.GetValueOrDefault(submissionId);
