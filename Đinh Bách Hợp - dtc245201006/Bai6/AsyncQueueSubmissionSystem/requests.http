@@ -1,0 +1,99 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiểm tra dịch vụ hoạt động
+# Mong đợi: 200 OK, trả JSON thông tin service EduSubmit Submission.Api và queue edusubmit.grading.jobs
+GET {{baseUrl}}/
+
+### 2. Nộp bài hợp lệ (mặc định priority = 1)
+# Mong đợi: 202 Accepted, header Location: /api/submissions/{id}, JSON status="Processing"
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245201006",
+  "answerText": "Bai nop hop le dung de kiem thu luong bat dong bo qua RabbitMQ"
+}
+
+### 3. BT1: Nộp bài với priority = 3 (khẩn)
+# Mong đợi: 202 Accepted; Grading.Worker in priority=3 và chấm xong gửi ack
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245201006",
+  "answerText": "Bai nop uu tien khan cap de kiem thu BT1 trong Bai 6",
+  "priority": 3
+}
+
+### 4. Hỏi trạng thái bài nộp đã tạo
+# Mong đợi: 200 OK, JSON {"submissionId":1,"status":"Processing"}
+GET {{baseUrl}}/api/submissions/1
+
+### 5. Hỏi trạng thái mã bài nộp không tồn tại
+# Mong đợi: 404 Not Found
+GET {{baseUrl}}/api/submissions/9999
+
+### 6. Ca lỗi: thiếu answerText ở chế độ thường (BT1)
+# Mong đợi: 400 Bad Request, không đẩy thông điệp vào hàng đợi RabbitMQ
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245201006",
+  "answerText": ""
+}
+
+### 7. BT1: Ca lỗi priority = 9 ngoài phạm vi 1..3
+# Mong đợi: 400 Bad Request, báo lỗi priority chi nhan 1..3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245201006",
+  "answerText": "Bai nop sai gia tri priority",
+  "priority": 9
+}
+
+### 8. Ca lỗi: JSON hỏng cú pháp
+# Mong đợi: 400 Bad Request từ Minimal API, không đẩy vào hàng đợi
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. PT1: POST không có trường answerText khi chạy với PHA_THU=1
+# Mong đợi: 202 Accepted; Grading.Worker báo LOI NullReferenceException và kẹt Unacked = 1
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245201006",
+  "priority": 1
+}
+
+### 10. PT2: Tắt RabbitMQ (docker stop edusubmit-rabbitmq) rồi gửi POST hợp lệ
+# Mong đợi: 500 Internal Server Error kèm BrokerUnreachableException
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245201006",
+  "answerText": "Kiem thu PT2 khi tat RabbitMQ"
+}
+
+### 11. PT4: Tắt Grading.Worker, gửi ca 2 ba lần rồi bật lại worker
+# Mong đợi: 3 lần 202 Accepted, RabbitMQ Ready = 3; bật lại worker thì chấm hết và Ready = 0
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245201006",
+  "answerText": "Kiem thu PT4 tach roi thoi gian khi tat worker"
+}

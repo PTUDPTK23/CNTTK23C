@@ -1,0 +1,88 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiểm tra dịch vụ đang chạy
+# Mong đợi: 200 OK, trả JSON thông tin Submission.Api và tên hàng đợi edusubmit.grading.jobs
+GET {{baseUrl}}/
+
+### 2. Nộp bài hợp lệ - mặc định priority = 1
+# Mong đợi: 202 Accepted (~10-30 ms), có header Location: /api/submissions/{id} và status = "Processing"
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Day la bai lam hop le cua sinh vien de he thong cham diem tu dong qua hang doi RabbitMQ."
+}
+
+### 3. Nộp bài hợp lệ với priority = 3 - khẩn (BT1)
+# Mong đợi: 202 Accepted, Grading.Worker in log (priority=3) và chấm điểm bình thường
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "Bai nop khan cap co muc uu tien cao nhat (priority = 3) de worker in ra log.",
+  "priority": 3
+}
+
+### 4. Hỏi trạng thái bài nộp đã tồn tại
+# Mong đợi: 200 OK, trả JSON {"submissionId": 1001, "status": "Processing"}
+GET {{baseUrl}}/api/submissions/1001
+
+### 5. Hỏi trạng thái bài nộp không tồn tại
+# Mong đợi: 404 Not Found
+GET {{baseUrl}}/api/submissions/9999
+
+### 6. BT1 - Nộp bài sai priority = 9 (ngoài khoảng 1..3)
+# Mong đợi: 400 Bad Request, trả JSON {"error": "priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."}
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Bai lam co priority khong hop le (ngoai khoang 1..3).",
+  "priority": 9
+}
+
+### 7. Phá thử PT1 - POST thiếu answerText
+# Mong đợi: Trước BT1: API vẫn trả 202 Accepted, worker lỗi NullReferenceException trước ack (Unacked = 1 kẹt mãi). Sau BT1: 400 Bad Request {"error": "studentId va answerText la bat buoc."}
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV004"
+}
+
+### 8. Phá thử - POST JSON hỏng
+# Mong đợi: 400 Bad Request (Minimal API từ chối ngay khi đọc body, không đẩy vào hàng đợi)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. So sánh đồng bộ (sync-demo)
+# Mong đợi: 200 OK sau ~2000 ms, trả điểm và elapsedMs (~2000) để so sánh với 202 Accepted (~10 ms)
+POST {{baseUrl}}/api/submissions/sync-demo
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV005",
+  "answerText": "Bai lam thu nghiem che do cham dong bo de so sanh thoi gian phan hoi (~2000ms vs ~10ms)."
+}
+
+### 10. Phá thử PT2 - Tắt RabbitMQ rồi POST /api/submissions
+# Mong đợi: 500 Internal Server Error kèm ngoại lệ RabbitMQ.Client.Exceptions.BrokerUnreachableException (Connection failed, host 127.0.0.1:5672)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV006",
+  "answerText": "Thu gui bai khi RabbitMQ dang tat de kiem tra BrokerUnreachableException.",
+  "priority": 1
+}

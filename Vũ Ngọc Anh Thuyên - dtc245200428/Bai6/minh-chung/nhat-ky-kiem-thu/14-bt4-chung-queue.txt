@@ -1,0 +1,7 @@
+﻿POST 202 submissionId: 1017, 1018, 1019, 1020
+[15:38:45] [W1] Da cham submission 1017: score=8, student=SV401, priority=1 (tong 1)
+[15:38:49] [W1] Da cham submission 1019: score=8, student=SV403, priority=1 (tong 2)
+[15:38:45] [Notification] Ghi nhat ky: submission 1018 cua SV402 (priority=1) -> ACK (tong 1)
+[15:38:49] [Notification] Ghi nhat ky: submission 1020 cua SV404 (priority=1) -> ACK (tong 2)
+2026-12-17T15:38:51.866+07:00 GET /api/queues/%2F/edusubmit.grading.jobs
+edusubmit.grading.jobs   Ready=0   Unacked=0   Consumers=2

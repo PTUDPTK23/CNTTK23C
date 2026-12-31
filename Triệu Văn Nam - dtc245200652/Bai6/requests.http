@@ -1,0 +1,38 @@
+@baseUrl = http://localhost:5080
+
+### 1. Kiem tra API / danh sach bai nop
+GET {{baseUrl}}/api/submissions
+
+### 2. Nop bai hop le -> ky vong 202 Accepted + submissionId + statusUrl
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentCode": "SV001",
+  "assignmentCode": "LAB06-QUEUE",
+  "answerText": "Cau tra loi day du cho bai tap hang doi RabbitMQ va Worker Service."
+}
+
+### 3. Hoi trang thai mot bai nop cu the
+GET {{baseUrl}}/api/submissions/SUB-98D7A33E
+
+### 4. Kiem tra ma bai khong ton tai -> ky vong 404 Not Found
+GET {{baseUrl}}/api/submissions/SUB-KHONG-TON-TAI
+
+### 5. Thieu du lieu dau vao (thieu answerText / studentCode) -> pha thu
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentCode": "SV001",
+  "assignmentCode": "LAB06-QUEUE"
+}
+
+### 6. JSON hong -> ky vong 400 Bad Request, khong vao hang doi
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ khong-phai-json
+
+### 7. Ghi chu ca tat RabbitMQ:
+### Khi tat RabbitMQ va goi POST /api/submissions, API se khong publish duoc vao broker (tra loi loi ket noi broker).

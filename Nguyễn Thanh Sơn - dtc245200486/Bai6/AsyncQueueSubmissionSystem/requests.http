@@ -1,0 +1,76 @@
+### 1. Kiểm tra API đang chạy
+# Mong đợi: HTTP 200 OK - "Submission.Api (RabbitMQ) dang chay..."
+GET http://localhost:5000/
+
+### 2. Nộp bài hợp lệ (trả 202 Accepted ngay)
+# Mong đợi: HTTP 202 Accepted - {"submissionId":1001,"status":"Processing","statusUrl":"/api/submissions/1001"}
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Hang doi RabbitMQ giup tach viec nhan bai va cham bai ve thoi gian.",
+  "priority": 1
+}
+
+### 3. Nộp bài ưu tiên khẩn (BT1: priority = 3)
+# Mong đợi: HTTP 202 Accepted - worker in (priority=3)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "Bai nop khan cap voi do dai du 40 ky tu tro len de dat 8 diem.",
+  "priority": 3
+}
+
+### 4. Hỏi trạng thái bài nộp vừa gửi
+# Mong đợi: HTTP 200 OK - {"submissionId":1001,"status":"Processing"}
+GET http://localhost:5000/api/submissions/1001
+
+### 5. Hỏi trạng thái bài nộp không tồn tại
+# Mong đợi: HTTP 404 Not Found
+GET http://localhost:5000/api/submissions/9999
+
+### 6. BT1: Priority ngoài khoảng 1..3 (priority = 9)
+# Mong đợi: HTTP 400 Bad Request - {"error":"priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."}
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Noi dung bai nop hop le",
+  "priority": 9
+}
+
+### 7. PT1: Thiếu trường answerText
+# Mong đợi: HTTP 202 Accepted ở API, nhưng Grading.Worker lỗi NullReferenceException và hàng đợi giữ Unacked = 1
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV004"
+}
+
+### 8. JSON hỏng
+# Mong đợi: HTTP 400 Bad Request, không đưa thông điệp vào hàng đợi
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. PT2: Tắt RabbitMQ rồi gửi bài (chạy lại ca 2 khi broker đã tắt)
+# Mong đợi: HTTP 500 Internal Server Error - BrokerUnreachableException
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV005",
+  "answerText": "Test tat RabbitMQ",
+  "priority": 1
+}

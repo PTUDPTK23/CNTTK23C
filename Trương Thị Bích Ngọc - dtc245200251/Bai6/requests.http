@@ -1,0 +1,69 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiểm tra trạng thái API (GET /)
+# Mong đợi: 200 OK, trả về thông tin service Submission.Api đang Running
+GET {{baseUrl}}/
+
+### 2. Nộp bài hợp lệ - mức ưu tiên mặc định (priority = 1)
+# Mong đợi: 202 Accepted, trả về submissionId, status="Processing", statusUrl
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "DTC245200251",
+  "answerText": "Day la bai lam hop le cua sinh vien Truong Thi Bich Ngoc ve RabbitMQ va Worker Service."
+}
+
+### 3. Nộp bài hợp lệ - mức ưu tiên khẩn (BT1: priority = 3)
+# Mong đợi: 202 Accepted, worker nhận và in (priority=3)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "DTC245200251",
+  "answerText": "Bai lam uu tien khan cap muc 3 de kiem tra BT1.",
+  "priority": 3
+}
+
+### 4. Hỏi trạng thái bài nộp đã tồn tại
+# Mong đợi: 200 OK, trả về {"submissionId": 1, "status": "Processing"}
+GET {{baseUrl}}/api/submissions/1
+
+### 5. Hỏi trạng thái bài nộp không tồn tại
+# Mong đợi: 404 Not Found
+GET {{baseUrl}}/api/submissions/9999
+
+### 6. Phá thử PT1: Nộp thiếu answerText
+# Mong đợi: 400 Bad Request (sau khi thêm kiểm tra đầu vào BT1; trước BT1 trả 202 và worker lỗi)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "DTC245200251"
+}
+
+### 7. Kiểm tra BT1: Priority ngoài phạm vi 1..3 (priority = 9)
+# Mong đợi: 400 Bad Request với thông báo priority chỉ nhận 1..3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "DTC245200251",
+  "answerText": "Kiem tra priority khong hop le",
+  "priority": 9
+}
+
+### 8. Gửi JSON hỏng cú pháp
+# Mong đợi: 400 Bad Request, thông điệp không vào hàng đợi
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. Phá thử PT2: Tắt RabbitMQ rồi POST
+# Mong đợi: 500 Internal Server Error (BrokerUnreachableException) khi RabbitMQ dừng
+# (Dừng container edusubmit-rabbitmq rồi chạy lại request số 2 để kiểm chứng)
