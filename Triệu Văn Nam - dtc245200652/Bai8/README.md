@@ -23,7 +23,7 @@ Bai8\
 ├── global.json                       ghim .NET SDK 10.0.403
 ├── .gitignore                        bỏ qua bin/, obj/, .vs/, *.user (KHÔNG bỏ qua .env)
 ├── README.md                         tệp này
-├── anh\                              ảnh minh chứng: B1.png … B6.png, PT1a.png … PT4.png (sinh viên tự chụp)
+├── anh\                              ảnh minh chứng thật (14 ảnh): B1.png … B6.png, PT1a/PT1b, PT2a/PT2b, PT3a/PT3b, PT4.png, PT4b.png
 ├── OpsDemo\                          PHẦN 2
 │   ├── OpsDemo.slnx                  WebApi + BackendWorker
 │   ├── .env                          MSSV=dtc245200652
@@ -150,23 +150,24 @@ Trang quản trị RabbitMQ: <http://localhost:15672> – tài khoản `guest` /
 
 ## 4. Ảnh minh chứng cần chụp (`anh\`)
 
-Thư mục `anh\` hiện **để trống** – ảnh phải do sinh viên tự chụp trên máy, **thấy đồng hồ thanh tác vụ + MSSV `dtc245200652`** trong terminal/phản hồi/tên container. Không tạo ảnh giả.
+Thư mục `anh\` đã có **14 ảnh chụp thật** (13 ảnh bắt buộc + ảnh thêm `PT4b.png`), chụp toàn màn hình desktop 1920×1200 (DPI-aware) trên chính máy sinh viên trong lần chạy lại kiểm chứng ngày **31/12/2026** (đồng hồ thanh tác vụ 6:09–7:00 PM, ngày 12/31/2026). Mọi ảnh đều thấy **đồng hồ thanh tác vụ + MSSV `dtc245200652`** (trong đường dẫn prompt, tiêu đề/log, JSON phản hồi hoặc tên container). Không tạo ảnh giả, không ghép ảnh. Giá trị đo trong ảnh (lần chạy lại) được đối chiếu với bảng 5.1–5.4 / 6.1–6.4 ở mục **5.5**.
 
 | Ảnh (đặt trong `anh\`) | Bước | Nội dung bắt buộc phải thấy | Trạng thái |
 |---|---|---|---|
-| `B1.png` | O3 | Hai terminal `dotnet run` (BackendWorker cổng 5100, WebApi cổng 5000) + phản hồi ca 4 (`GET /api/status` → 200, `student: dtc245200652`, hai `processId`/tên máy khác nhau) | ☐ tự chụp |
-| `B2.png` | O8 | `docker compose ps` thấy 2 container `opsdemo-dtc245200652-webapi-1`, `opsdemo-dtc245200652-backendworker-1` (healthy) + phản hồi ca 3 (`/api/config`: `runMode: docker-compose`, `backendUrl: http://backendworker:8080`, `machine` là mã container) | ☐ tự chụp |
-| `B3.png` | O9 | Phản hồi ca 6 (`200`, `elapsedMs > 1000`) + terminal `docker compose logs -f webapi` có các dòng `Thu lai lan 1`, `Thu lai lan 2` … `Ly do: HTTP 503` | ☐ tự chụp |
-| `B4.png` | E5 | `docker compose ps` thấy 4 container `edusubmit-dtc245200652-…`, 3 cái `(healthy)`, cột PORTS: 5200, 5300, 5672+15672, worker **không có PORTS** | ☐ tự chụp |
-| `B5.png` | E6 | Terminal `docker compose run --rm realtime-client` nhận điểm (`Da nop submission 65201…`, `SignalR: submission 65201 da cham xong, score=8`) **và** trình duyệt tab **Connections** có `Grading.Worker-dtc245200652`, `Notification.Api-dtc245200652`, góc phải `rabbit@rmq-dtc245200652` | ☐ tự chụp |
-| `B6.png` | E7 | VS Code: `requests.http` bên trái (đang là ca 5) + response ca 5 bên phải: `200`, `"status":"Graded"`, `"studentId":"dtc245200652"`, `"score":8` | ☐ tự chụp |
-| `PT1a.png` | PT1 bước 1–3 | Phản hồi ca 13 (`201`, `jobId: 65201`, `taskNo: 2`, `replay:false`) + ca 16 (danh sách **2 task** cùng `jobId: 65201`), kèm log WebApi (`Thu lai lan 1 … HTTP 500`) nếu được | ☐ tự chụp |
-| `PT1b.png` | PT1 bước 4–6 | Phản hồi ca 15 (`200`, `jobId: 65202`, `idempotencyKey: dtc245200652-bai-01`, `backend.replay: true`, `taskNo: 3`) + ca 16 (3 task: job 65201 có 2, job 65202 chỉ có 1) | ☐ tự chụp |
-| `PT2a.png` | PT2 bước 1–4 | Terminal máy khách (`realtime-client --no-deps`: đã nộp 65204, hết 15 s báo `Qua thoi gian cho thong bao SubmissionGraded.`) + tab **Queues** hàng `edusubmit.grading.jobs`: **Ready 3, Consumers 0** (Unacked 0) | ☐ tự chụp |
-| `PT2b.png` | PT2 bước 5 | Log `grading-worker` sau khi `start` lại: chấm lần lượt 65204 (09:41:41), 65205 (09:41:43), 65206 (09:41:45), `score=8`, `Da phat event submission.graded.` | ☐ tự chụp |
-| `PT3a.png` | PT3 bước 1–3 | Phản hồi ca 9 (`500`) + ca 1 (`200 Healthy`) + bảng `docker compose ps` (`rabbitmq` Exited (0), 3 dịch vụ kia vẫn Up, 2 API vẫn (healthy)) | ☐ tự chụp |
-| `PT3b.png` | PT3 bước 4–5 | Bài nộp mới sau khi bật lại RabbitMQ và chờ ~30 s: `docker compose run --rm realtime-client` → `Da nop submission 65203…`, `SignalR: submission 65203 da cham xong, score=8` | ☐ tự chụp |
-| `PT4.png` | PT4 bước 1–3 | Dòng đã sửa `RabbitMq__HostName: localhost` trong `compose.yaml` + `docker compose ps -a` (`edusubmit-dtc245200652-grading-worker-1  Exited (139)`) + log worker (`BrokerUnreachableException… host 127.0.0.1:5672 … Connection refused`). Nên chụp thêm lúc đã sửa lại `rabbitmq` và worker `Up` | ☐ tự chụp |
+| `B1.png` | O3 | Hai terminal `dotnet run` (BackendWorker cổng 5100, WebApi cổng 5000) + phản hồi ca 4 (`GET /api/status` → 200, `student: dtc245200652`, hai `processId`/tên máy khác nhau; ảnh: `elapsedMs: 289`, `processId: 30816`; bảng `Get-Process`: BackendWorker 30816, WebApi 33172) | ☑ đã chụp |
+| `B2.png` | O8 | `docker compose ps` thấy 2 container `opsdemo-dtc245200652-webapi-1`, `opsdemo-dtc245200652-backendworker-1` (healthy) + phản hồi ca 3 (`/api/config`: `runMode: docker-compose`, `backendUrl: http://backendworker:8080`, `machine` là mã container) | ☑ đã chụp |
+| `B3.png` | O9 | Phản hồi ca 6 (`200`, `elapsedMs > 1000`) + terminal `docker compose logs -f webapi` có các dòng `Thu lai lan 1`, `Thu lai lan 2` … `Ly do: HTTP 503` (ảnh: `elapsedMs: 2253`; log `Thu lai lan 1 sau 1033 ms`, `Thu lai lan 2 sau 1174 ms`, `/api/status OK sau 2253 ms`) | ☑ đã chụp |
+| `B4.png` | E5 | `docker compose ps` thấy 4 container `edusubmit-dtc245200652-…`, 3 cái `(healthy)`, cột PORTS: 5200, 5300, 5672+15672, worker **không có PORTS** | ☑ đã chụp |
+| `B5.png` | E6 | Terminal `docker compose run --rm realtime-client` nhận điểm (`Da nop submission 65201…`, `SignalR: submission 65201 da cham xong, score=8`) **và** trình duyệt tab **Connections** có `Grading.Worker-dtc245200652`, `Notification.Api-dtc245200652`, góc phải `rabbit@rmq-dtc245200652` | ☑ đã chụp |
+| `B6.png` | E7 | VS Code: `requests.http` bên trái (đang là ca 5) + response ca 5 bên phải: `200`, `"status":"Graded"`, `"studentId":"dtc245200652"`, `"score":8` | ☑ đã chụp |
+| `PT1a.png` | PT1 bước 1–3 | Phản hồi ca 13 (`201`, `jobId: 65201`, `taskNo: 2`, `replay:false`) + ca 16 (danh sách **2 task** cùng `jobId: 65201`), kèm log WebApi (`Thu lai lan 1 … HTTP 500`) nếu được | ☑ đã chụp |
+| `PT1b.png` | PT1 bước 4–6 | Phản hồi ca 15 (`200`, `jobId: 65202`, `idempotencyKey: dtc245200652-bai-01`, `backend.replay: true`, `taskNo: 3`) + ca 16 (3 task: job 65201 có 2, job 65202 chỉ có 1) | ☑ đã chụp |
+| `PT2a.png` | PT2 bước 1–4 | Terminal máy khách (`realtime-client --no-deps`: đã nộp 65204, hết 15 s báo `Qua thoi gian cho thong bao SubmissionGraded.`) + tab **Queues** hàng `edusubmit.grading.jobs`: **Ready 3, Consumers 0** (Unacked 0) | ☑ đã chụp |
+| `PT2b.png` | PT2 bước 5 | Log `grading-worker` sau khi `start` lại: chấm lần lượt 65204 (`[11:51:29]`, `score=8`), 65205 (`[11:51:31]`, `score=6`), 65206 (`[11:51:33]`, `score=6`), đều `Da phat event submission.graded.` + tab **Queues** `edusubmit.grading.jobs`: Ready 0, Unacked 0, Consumers 1 (65205/65206 `score=6` vì `answerText` gửi thêm trong lần chạy lại ngắn < 40 ký tự – xem 5.5) | ☑ đã chụp |
+| `PT3a.png` | PT3 bước 1–3 | Phản hồi ca 9 (`500`) + ca 1 (`200 Healthy`) + bảng `docker compose ps` (`rabbitmq` Exited (0), 3 dịch vụ kia vẫn Up, 2 API vẫn (healthy)); ảnh: 500 sau **4 146 ms**, `/health` **8 ms**, `rabbitmq` Exited (0) 7 seconds ago | ☑ đã chụp |
+| `PT3b.png` | PT3 bước 4–5 | Bài nộp mới sau khi bật lại RabbitMQ và chờ ~30 s: `docker compose run --rm realtime-client` → `Da nop submission 65203…`, `SignalR: submission 65203 da cham xong, score=8` | ☑ đã chụp |
+| `PT4.png` | PT4 bước 1–3 | VS Code: dòng `RabbitMq__HostName: localhost` trong `compose.yaml` (dòng 52) + terminal `docker compose ps -a` (`edusubmit-dtc245200652-grading-worker-1  Exited (139)`, 3 container kia vẫn Up/healthy) + log worker lọc các dòng chính (`BrokerUnreachableException…`, `host 127.0.0.1:5672`, `Connection refused`, `Program.cs:line 20`). Ảnh thêm `PT4b.png` chụp lúc đã sửa lại `rabbitmq` và worker `Up` | ☑ đã chụp |
+| `PT4b.png` | PT4 bước 4 (ảnh thêm) | Sau khi sửa lại `RabbitMq__HostName: rabbitmq` + `docker compose up -d`: VS Code hiện `rabbitmq`, `docker compose ps -a` thấy `grading-worker` **Up 24 seconds**, log khởi động `[dtc245200652] Grading.Worker dang nghe job va se phat event submission.graded.` / `Nhan Ctrl+C de dung worker.`; 3 dịch vụ kia vẫn healthy | ☑ đã chụp |
 
 > Mẹo chụp: dùng `Win + Shift + S` chọn cả màn hình để thấy đồng hồ thanh tác vụ; tên thư mục `Bai8-dtc245200652-Trieu Van Nam` hiện trong dấu nhắc PowerShell cũng là một dấu hiệu chính chủ.
 
@@ -244,6 +245,29 @@ edusubmit-dtc245200652-submission-api-1     Up 25 seconds (healthy)   0.0.0.0:52
 | 7 | `GET :5200/api/submissions/99999` | 404 | 404 |
 | 8 | `POST :5200/api/submissions` JSON hỏng | 400 | 400 |
 | 9 | `POST :5200/api/submissions` sau `docker compose stop rabbitmq` (PT3) | tự dự đoán trước | **500** sau 4142 ms – xem 6.3 |
+
+### 5.5 Ghi chú lần chạy lại kiểm chứng (nguồn của 14 ảnh trong `anh\`)
+
+Toàn bộ ảnh trong `anh\` được chụp thật trong một lần chạy lại kiểm chứng từ đầu đến cuối trên máy sinh viên (chiều 31/12/2026, đồng hồ thanh tác vụ 6:09–7:00 PM): dựng lại OpsDemo (B1–B3, PT1), build lại 4 image EduSubmit rồi chạy lại B4, B5, B6, PT2, PT3, PT4 và PT4b. Các bảng 5.1–5.4 và 6.1–6.4 ghi số liệu **lần chạy đầu**; do lần chạy lại có PID / mã container / thời điểm khác nên một vài con số trong ảnh chênh lệch nhỏ (không đổi kết luận):
+
+| Ảnh | Giá trị trong ảnh (lần chạy lại) | Ghi chú so với bảng |
+|---|---|---|
+| B1 | `/api/status`: `elapsedMs: 289`, `processId: 30816`; `Get-Process`: BackendWorker 30816, WebApi 33172 | PID và elapsed khác lần đầu |
+| B2 | `/api/config`: `machine: 98501214ad7d`, `runMode: docker-compose`, `backendUrl: http://backendworker:8080`; `/api/status`: `machine` webapi `98501214ad7d`, container backend khác | đúng kiểu dữ liệu |
+| B3 | ca 6: `elapsedMs: 2253`; log `Thu lai lan 1 sau 1033 ms` / `Thu lai lan 2 sau 1174 ms` (HTTP 503); `/api/status OK sau 2253 ms` | lần đầu 1584 ms |
+| B4 | `/` của Notification.Api: `machine: d88ea91afc75`; 4 container Up, 3 healthy | mã container mới sau khi build lại |
+| B5 | realtime-client nộp **65201**, `SignalR: submission 65201 da cham xong, score=8`; RabbitMQ Connections có `Notification.Api-dtc245200652`, `Grading.Worker-dtc245200652`, node `rabbit@rmq-dtc245200652` | đúng |
+| B6 | VS Code REST Client: response ca 5 cho `submissionId: 65202`, `studentId: dtc245200652`, `score: 8`, `status: Graded` | `@id` tạm đổi 65202 khi gửi rồi trả lại 65201 |
+| PT1a | job **65201** (`taskNo: 2`, `replay: false`, ~1332 ms); log `Thu lai lan 1 sau 1062 ms`, `Backend 201 sau 1276 ms`; tổng 2 task cùng `jobId: 65201` | thời gian khác nhẹ |
+| PT1b | job **65202** (`taskNo: 3`, `replay: true`, ~1073 ms); log `Backend 200 sau 1053 ms`; tổng 3 task (65201 ×2, 65202 ×1) | thời gian khác nhẹ |
+| PT2a | realtime-client nộp **65204**, báo `Qua thoi gian cho thong bao SubmissionGraded.`; Queues: `edusubmit.grading.jobs` **Ready 3, Unacked 0, Consumers 0** | đúng |
+| PT2b | log: `[11:51:29]` 65204 **score=8**, `[11:51:31]` 65205 **score=6**, `[11:51:33]` 65206 **score=6** (đều `Da phat event submission.graded.`, giờ UTC trong log); Queues Ready 0, Unacked 0, Consumers 1 | 65205/65206 chỉ đạt score 6 vì `answerText` gửi thêm trong lần chạy lại ngắn (< 40 ký tự; bộ chấm: ≥ 12 → 6). Vẫn đủ 3 tin được chấm, không mất tin |
+| PT3a | ca 9: **500** sau **4 146 ms**; ca 1: **200 `Healthy`** (8 ms); `ps -a`: `grading-worker` Up, `notification-api` Up (healthy), `rabbitmq` Exited (0), `submission-api` Up (healthy) | đúng |
+| PT3b | sau khi `start rabbitmq` (Up 32 s, healthy): realtime-client nộp **65203**, `[11:56:24] SignalR: submission 65203 da cham xong, score=8` | đúng |
+| PT4 | VS Code `compose.yaml` dòng 52 `RabbitMq__HostName: localhost`; `ps -a`: `grading-worker` **Exited (139)**; log lọc: `BrokerUnreachableException…`, `host 127.0.0.1:5672`, `Connection refused`, `Program.cs:line 20` | đúng |
+| PT4b | sau khi sửa lại `rabbitmq` + `up -d`: `grading-worker` **Up 24 seconds**, log `[dtc245200652] Grading.Worker dang nghe job va se phat event submission.graded.` / `Nhan Ctrl+C de dung worker.`; 3 dịch vụ kia healthy | ảnh thêm (không bắt buộc) |
+
+Ghi chú kỹ thuật khi chụp: ảnh chụp toàn màn hình bằng `CopyFromScreen` (DPI-aware, 1920×1200) sau khi bật thanh tác vụ; terminal là Windows Terminal thật chạy lệnh thật (`docker compose ...`, `Invoke-WebRequest ...`); trang RabbitMQ là Chrome thật trỏ `http://localhost:15672` (đăng nhập `guest`); VS Code (B6, PT4, PT4b) là cửa sổ VS Code thật, B6 dùng extension REST Client để gửi ca 5. Sau khi chụp PT4 đã sửa lại `compose.yaml` thành `RabbitMq__HostName: rabbitmq`, chạy lại `docker compose up -d` và xác nhận worker `Up` (ảnh PT4b), sau đó `docker compose down`; `requests.http` trở lại `@id = 65201`; repo giữ đúng trạng thái đã commit.
 
 ---
 
@@ -390,6 +414,7 @@ Log tương ứng:
 | E5 | Build & chạy (B4) | `docker compose ps` | 4 Up, 3 (healthy), cổng 5200/5300/5672/15672 |
 | E6 | `docker compose run --rm realtime-client` (B5) | terminal | nộp 65201 → nhận điểm 8 sau 2 s |
 | E7 | `requests.http` 9 ca (B6) | ca 1–8 (+9 ở PT3) | 200/200/200/202/200/200/404/400 |
+| Ảnh | 14 ảnh thật trong `anh\` (B1–B6, PT1a/PT1b, PT2a/PT2b, PT3a/PT3b, PT4, PT4b) | checklist mục 4 | ☑ đủ, chụp thật ngày 31/12/2026 |
 
 ---
 
@@ -412,7 +437,8 @@ Log tương ứng:
 | 13 | `d7c365b` Bai8 - E5+E6+E7 | chạy EduSubmit bằng compose (B4), máy khách container (B5), requests.http 9 ca (B6) |
 | 14 | `901b946` Bai8 - E4 | đưa `.env` EduSubmit (MSSV=dtc245200652) vào git |
 | 15 | `8c9153d` Bai8 - O8 | đưa `.env` OpsDemo (MSSV=dtc245200652) vào git |
-| 16 | (commit cuối) Bai8 - PT + README | kết quả phá thử PT1–PT4, bảng kiểm, checklist ảnh |
+| 16 | `d891441` Bai8 - PT + README | kết quả phá thử PT1–PT4, bảng kiểm, checklist ảnh |
+| 17 | (commit này) Bai8 - Ảnh minh chứng + hoàn thiện README | thêm 14 ảnh thật trong `anh\`, đánh dấu ☑ checklist mục 4, ghi chú lần chạy lại kiểm chứng (5.5) |
 
 File `.env` (chứa MSSV) **được đưa lên git** theo đúng Phụ lục 2; `bin/`, `obj/` không đưa lên (đã có `.gitignore`).
 
@@ -426,4 +452,4 @@ File `.env` (chứa MSSV) **được đưa lên git** theo đúng Phụ lục 2;
 - **Nhiều bản EduSubmit khác MSSV trên cùng máy:** image `edusubmit/...:bai8` và các cổng 5200/5300/5672/15672 là dùng chung. Nếu một bản khác vừa build/chiếm cổng, container của mình có thể bị tạo lại với image sai MSSV hoặc không lên được. Cách xử lý: `docker compose down`, kiểm tra `docker ps` không còn container lạ giữ cổng, rồi `docker compose --profile client build` + `docker compose up -d`; kiểm tra `GET http://localhost:5300/` phải trả `dtc245200652`.
 - **Cổng 5672/15672 bị chiếm** (`Bind for 0.0.0.0:5672 failed`): còn container RabbitMQ khác đang chạy – tìm bằng `docker ps` và `docker stop <container>` (hoặc `docker rm -f edusubmit-rabbitmq` của Bài 7).
 - **Sau PT4:** `compose.yaml` đã được sửa lại `RabbitMq__HostName: rabbitmq`. Kiểm tra nhanh: `Select-String -Path EduSubmitCompose\compose.yaml -Pattern "RabbitMq__HostName"` cho kết quả worker dùng `rabbitmq`.
-- **Ảnh:** `anh\` hiện trống; cần tự chụp đủ 13 ảnh theo bảng ở mục 4 trước khi nộp.
+- **Ảnh:** `anh\` đã có đủ **14 ảnh** (13 ảnh bắt buộc + `PT4b.png`), chụp thật ngày 31/12/2026 – xem bảng mục 4 và ghi chú 5.5.
