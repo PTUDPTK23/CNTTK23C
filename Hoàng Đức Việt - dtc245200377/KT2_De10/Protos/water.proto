@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+option csharp_namespace = "WaterDelivery.Grpc";
+
+package water;
+
+service WaterService {
+  rpc RequestWater (RequestWaterRequest) returns (RequestWaterReply);
+}
+
+message RequestWaterRequest {
+  string delivery_location = 1;
+  int32 bottles = 2;
+}
+
+message RequestWaterReply {
+  string order_id = 1;
+}
