@@ -3,8 +3,8 @@
 ##
 ## Get latest from `dotnet new gitignore`
 
-# dotenv files
-.env
+# dotenv files (Bai 8: commit .env chua MSSV theo yeu cau Phu luc 2)
+!.env
 
 # User-specific files
 *.rsuser
