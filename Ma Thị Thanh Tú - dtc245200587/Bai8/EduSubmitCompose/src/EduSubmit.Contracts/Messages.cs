@@ -8,6 +8,7 @@ public static class MessagingNames
     public const string SubmissionGradedRoutingKey = "submission.graded";
 
     public const string NotificationQueue = "edusubmit.notifications.submission-graded";
+    public const string AnalyticsQueue = "edusubmit.analytics.submission-graded";
 }
 
 public sealed record SubmitAssignmentRequest(

@@ -57,6 +57,18 @@ services:
       rabbitmq:
         condition: service_healthy
 
+  analytics-worker:
+    build:
+      context: .
+      dockerfile: docker/Analytics.Worker.Dockerfile
+    image: edusubmit/analytics-worker:bai8
+    restart: on-failure                                # BT3 + BT4: tự khởi động lại khi thoát vì lỗi
+    environment:
+      RabbitMq__HostName: rabbitmq                     # đăng ký hàng đợi riêng trên exchange edusubmit.submission.events
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
   realtime-client:
     build:
       context: .
