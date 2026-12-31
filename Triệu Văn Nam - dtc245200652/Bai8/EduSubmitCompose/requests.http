@@ -1,6 +1,6 @@
 # Bài 8 – PI 8.3 – EduSubmit chạy bằng Docker Compose.
 # Trước khi gửi: docker compose up -d  rồi  docker compose ps  (4 container Up, 3 cái "healthy").
-# Đổi 45701 thành mã bài nộp  (4 số cuối MSSV x 100 + 1) -> dtc245200652: 65201.
+# @id = mã bài nộp đầu tiên (4 số cuối MSSV x 100 + 1) -> dtc245200652: 65201.
 @api = http://localhost:5200
 @noti = http://localhost:5300
 @id = 65201
