@@ -1,10 +1,18 @@
-﻿// Bài 8 - BackendWorker, Bước O2: API nhỏ để WebApi gọi (cổng 5100)
+﻿// Bài 8 - BackendWorker, Bước O5: health check
+if (args.Contains("--health")) // HEALTHCHECK của Docker
+{
+    using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+    try { return (await probe.GetAsync("http://localhost:8080/health")).IsSuccessStatusCode ? 0 : 1; }
+    catch { return 1; }
+}
+
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddHealthChecks();
 var app = builder.Build();
+app.MapHealthChecks("/health");
 
 app.MapGet("/", () => $"BackendWorker (Bai 8) {StudentInfo.Tag} dang chay tren may {Environment.MachineName}.");
 
-// Đếm số lần được gọi để thấy mỗi yêu cầu đến Backend
 long calls = 0;
 app.MapGet("/api/work", (ILogger<Program> log) =>
 {
@@ -20,3 +28,4 @@ app.MapGet("/api/work", (ILogger<Program> log) =>
 });
 
 app.Run();
+return 0;
