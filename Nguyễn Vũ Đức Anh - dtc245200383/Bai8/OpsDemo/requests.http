@@ -1,0 +1,68 @@
+# Bài 8 - PI 8.2 - OpsDemo
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1. WebApi còn sống
+GET {{web}}/health
+### 2. WebApi sẵn sàng gọi Backend
+GET {{web}}/health/ready
+### 3. Cấu hình hiệu lực
+GET {{web}}/api/config
+### 4. Gọi Backend
+GET {{web}}/api/status
+### 5. Bật 2 lỗi 503
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{"mode":"fail","count":2}
+### 6. Retry vẫn trả 200
+GET {{web}}/api/status
+### 7. Bật timeout một lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{"mode":"slow","count":1,"delayMs":3000}
+### 8. Retry sau timeout
+GET {{web}}/api/status
+### 9. Bật lỗi quá số lần retry
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{"mode":"fail","count":10}
+### 10. Hết retry trả 503
+GET {{web}}/api/status
+### 11. Tắt lỗi
+DELETE {{be}}/admin/fault
+### 12. Lose-reply
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{"mode":"lose-reply","count":1}
+### 13. POST không có khóa
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{"title":"Nop bai khong co khoa"}
+### 14. Bật lose-reply lại
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{"mode":"lose-reply","count":1}
+### 15. POST có Idempotency-Key
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200383-bai-01
+
+{"title":"Nop bai co khoa"}
+### 16. Danh sách task
+GET {{be}}/api/tasks
+### 17. JSON sai
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{"title":
+### 18. Job bình thường
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{"title":"Nop bai binh thuong"}
