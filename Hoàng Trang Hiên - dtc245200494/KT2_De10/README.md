@@ -106,3 +106,20 @@ curl -u guest:guest -H "content-type:application/json" -X POST \
 
 dotnet run --project Client --no-build -- "Phòng thí nghiệm C4" 10
 ```
+
+## Kết quả kiểm thử (Ảnh minh chứng)
+
+### 1. Luồng hợp lệ End-to-End (Yêu cầu 1–8)
+Worker khởi động trước Server, lắng nghe `office.water`; Client gửi yêu cầu và nhận mã phiếu trùng khớp với thông điệp Worker in ra:
+
+![Luồng hợp lệ Client - Server - Worker](images/01-valid-flow.png)
+
+### 2. Kiểm thử dữ liệu không hợp lệ `InvalidArgument` (Yêu cầu 4, 9)
+Địa điểm rỗng, chỉ chứa khoảng trắng hoặc số bình `< 1` bị Server trả lỗi `InvalidArgument` trước khi gửi lên RabbitMQ (Worker không nhận thêm tin nhắn):
+
+![Kiểm thử InvalidArgument](images/02-invalid-argument.jpg)
+
+### 3. Kiểm thử Deadline 3 giây (`DeadlineExceeded`) và JSON sai cú pháp với `autoAck: false`, `requeue: false` (Yêu cầu 9, 10)
+Client phân biệt rõ lỗi quá hạn 3 giây (`DeadlineExceeded`) với `InvalidArgument`; Worker bắt lỗi JSON sai cú pháp, từ chối với `requeue=false` và tiếp tục xử lý phiếu hợp lệ kế tiếp bình thường:
+
+![Kiểm thử DeadlineExceeded và JSON sai cú pháp](images/03-deadline-and-malformed-json.png)
