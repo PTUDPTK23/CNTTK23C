@@ -123,3 +123,8 @@ Worker khởi động trước Server, lắng nghe `office.water`; Client gửi 
 Client phân biệt rõ lỗi quá hạn 3 giây (`DeadlineExceeded`) với `InvalidArgument`; Worker bắt lỗi JSON sai cú pháp, từ chối với `requeue=false` và tiếp tục xử lý phiếu hợp lệ kế tiếp bình thường:
 
 ![Kiểm thử DeadlineExceeded và JSON sai cú pháp](images/03-deadline-and-malformed-json.png)
+
+### 4. Trạng thái hàng đợi `office.water` trên RabbitMQ Management UI (Yêu cầu 6, 7, 10)
+Hàng đợi `office.water` (`durable`, `running`) có `Ready = 0`, `Unacked = 0`, `Total = 0` sau khi xử lý xong các phiếu hợp lệ và từ chối thông điệp JSON lỗi với `requeue=false`:
+
+![Hàng đợi office.water trên RabbitMQ](images/04-rabbitmq-queue.jpg)
