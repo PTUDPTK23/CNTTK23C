@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Water.Grpc/Water.Grpc.csproj" />
+  <Project Path="src/Water.Client/Water.Client.csproj" />
+  <Project Path="src/Water.Worker/Water.Worker.csproj" />
+</Solution>
