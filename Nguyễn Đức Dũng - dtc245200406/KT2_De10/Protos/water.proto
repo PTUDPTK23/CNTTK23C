@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package water.v1;
+
+option csharp_namespace = "WaterApi";
+
+service Water {
+  rpc RequestWater (WaterRequest) returns (WaterReply);
+}
+
+message WaterRequest {
+  string location = 1;
+  int32 bottles = 2;
+}
+
+message WaterReply {
+  string receipt_code = 1;
+}
