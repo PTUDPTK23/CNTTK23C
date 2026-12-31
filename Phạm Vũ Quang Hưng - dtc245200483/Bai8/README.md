@@ -154,3 +154,10 @@
 * **Kiểm tra (`E2-1`):** `dotnet build` đạt `0 Warning(s), 0 Error(s)`.
 * **Minh chứng:**
   ![Bai2_E2 - Thêm /health và --health cho 2 API](anh/Bai2_E2.png)
+
+---
+
+### Bước E3 – Bốn `Dockerfile`
+* **Thao tác:** Tạo `.dockerignore` và 4 `Dockerfile` multi-stage trong `docker/` (`Submission.Api.Dockerfile`, `Notification.Api.Dockerfile` dùng `aspnet:10.0` kèm `HEALTHCHECK --start-period=15s`; `Grading.Worker.Dockerfile`, `Submission.RealtimeClient.Dockerfile` dùng `runtime:10.0`), chép `src/EduSubmit.Contracts/` trước khi `dotnet restore` để tận dụng cache.
+* **Minh chứng:**
+  ![Bai2_E3 - Bốn Dockerfile và .dockerignore cho EduSubmitCompose](anh/Bai2_E3.png)
