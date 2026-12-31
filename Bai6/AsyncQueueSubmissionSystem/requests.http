@@ -1,0 +1,36 @@
+### 1. Kiem tra API
+GET http://localhost:5000/
+
+### 2. Nop bai hop le (202 Accepted)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Day la bai lam mau dai hon 40 ky tu de duoc 8 diem",
+  "priority": 3
+}
+
+### 3. Hoi trang thai bai vua nop (200 OK)
+GET http://localhost:5000/api/submissions/1001
+
+### 4. Hoi bai khong ton tai (404 Not Found)
+GET http://localhost:5000/api/submissions/9999
+
+### 5. Thieu answerText hoac priority sai (400 Bad Request - sau khi lam BT1)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "",
+  "priority": 9
+}
+
+### 6. JSON hong (400 Bad Request)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{ abc
